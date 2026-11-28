@@ -390,7 +390,7 @@ export function AbastecimentoFormDrawer({
   // Cavalo inativo só aparece para a edição do abastecimento que já era dele.
   const opcoesCavalos = cavalos
     .filter((e) => e.ativo || normalizarPlaca(e.placa) === normalizarPlaca(saida?.placa))
-    .map((e) => ({ valor: e.placa ?? "", rotulo: `${normalizarPlaca(e.placa)} · ${e.rotulo}${e.ativo ? "" : " (inativo)"}` }));
+    .map((e) => ({ valor: e.placa ?? "", rotulo: `${e.rotulo}${e.ativo ? "" : " (inativo)"}` }));
   // Abastecimento antigo da EMT com placa que não é de cavalo (ou sem placa): edita sem trocar a placa.
   const placaOriginal = editando && normalizarPlaca(valores.placa) === normalizarPlaca(saida?.placa);
 
@@ -481,9 +481,10 @@ export function AbastecimentoFormDrawer({
     motivoVirada: dados.motivoVirada,
     anteriores: anterioresParaTrava(anteriores, saida, dados),
   });
+  // Ao digitar, só a leitura menor que a anterior avisa; obrigatório e motivo acusam ao lançar.
   const erroLeitura = (campo: "odometroKm" | "horimetroH" | "motivoVirada") =>
     erros[campo]?.message ??
-    (campo === "odometroKm" && !valores.odometroKm && kmObrigatorio ? undefined : problemasLeitura.find((p) => p.campo === campo)?.mensagem);
+    problemasLeitura.find((p) => p.campo === campo && p.mensagem.startsWith("Menor que a anterior"))?.mensagem;
 
   async function aoEnviar(dadosForm: SaidaFormInput) {
     if (carretaEmt && !cavalo && !placaOriginal) {

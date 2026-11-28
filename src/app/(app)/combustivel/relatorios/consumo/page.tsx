@@ -13,10 +13,11 @@ import { carregarOpcoesFiltroGlobal } from "@/modules/combustivel/painel/queries
 /** Lê todas as saídas e os trechos (página por página) e exporta o Excel: passa do teto padrão da Vercel. */
 export const maxDuration = 60;
 
-function numero(valor: number | null, casas: number): string {
-  return valor === null
-    ? "Sem trecho"
-    : valor.toLocaleString("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas });
+/** "12,35 km/L", ou "Sem trecho" quando ainda não há trecho com leitura (sem a unidade). */
+function numero(valor: number | null, casas: number, unidade = ""): string {
+  if (valor === null) return "Sem trecho";
+  const texto = valor.toLocaleString("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas });
+  return unidade ? `${texto} ${unidade}` : texto;
 }
 
 /**
@@ -56,14 +57,14 @@ export default async function PaginaConsumoCombustivel({
           <GradeKpis id="combustivel.consumo.indicadores" titulo="Indicadores" className="mb-4">
             <KpiAnalitico
               titulo="Frota em km"
-              valor={`${numero(frota?.kmPorL ?? null, 2)} km/L`}
-              detalhe={`${numero(frota?.lPorKm ?? null, 3)} L/km`}
+              valor={numero(frota?.kmPorL ?? null, 2, "km/L")}
+              detalhe={numero(frota?.lPorKm ?? null, 3, "L/km")}
               explicacao="Soma dos litros dos trechos válidos dividida pelos km rodados, de todos os veículos do recorte."
             />
             <KpiAnalitico
               titulo="Frota em horas"
-              valor={`${numero(frota?.lPorH ?? null, 2)} L/h`}
-              detalhe={`${numero(frota?.h ?? null, 1)} h trabalhadas`}
+              valor={numero(frota?.lPorH ?? null, 2, "L/h")}
+              detalhe={frota && frota.h > 0 ? `${numero(frota.h, 1, "h")} trabalhadas` : "Nenhum trecho com horímetro"}
               explicacao="Soma dos litros dos trechos com horímetro dividida pelas horas."
             />
             <KpiAnalitico
