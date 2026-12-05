@@ -5,7 +5,7 @@
 -- (LAN-2026-8576, R$ 2.500,00) da folha, pagos na mesma conta e dia.
 --
 -- Rodar dentro de begin/rollback, depois da migration
--- 20261205150000_conciliacao_casar_varios: termina sem erro quando tudo passa
+-- 20261205204408_conciliacao_casar_varios: termina sem erro quando tudo passa
 -- e nao deixa nada gravado.
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"c66fca9f-5428-4fb9-855f-dcff548764df","role":"authenticated"}', true);
@@ -38,7 +38,7 @@ begin
    where l.numero = 'LAN-2026-8576';
   if v_sal is null or v_grat is null then raise exception 'Prova: lancamentos da Izete nao encontrados'; end if;
 
-  v_saldo_antes := public.fn_conciliacao_saldo_banco_interno(v_conta, '2026-11-30');
+  v_saldo_antes := public.fn_conciliacao_painel(v_conta, '2026-11-01', '2026-11-30')->'saldo';
   v_imp_antes := public.fn_conciliacao_importacoes();
 
   -- 1. Um so lancamento: recusa (isso e o casar comum).
@@ -77,9 +77,9 @@ begin
   end if;
 
   -- 4. Saldo do banco e contagem da importacao nao mudam.
-  v_saldo_depois := public.fn_conciliacao_saldo_banco_interno(v_conta, '2026-11-30');
-  if v_saldo_depois->'saldo' is distinct from v_saldo_antes->'saldo' then
-    raise exception 'Prova 4: o saldo do banco mudou de % para %', v_saldo_antes->'saldo', v_saldo_depois->'saldo';
+  v_saldo_depois := public.fn_conciliacao_painel(v_conta, '2026-11-01', '2026-11-30')->'saldo';
+  if v_saldo_depois->'banco' is distinct from v_saldo_antes->'banco' then
+    raise exception 'Prova 4: o saldo do banco mudou de % para %', v_saldo_antes->'banco', v_saldo_depois->'banco';
   end if;
   v_imp_depois := public.fn_conciliacao_importacoes();
   if (select sum((x->>'inseridas')::int + (x->>'pendentes')::int) from jsonb_array_elements(v_imp_depois) x)
@@ -126,10 +126,10 @@ begin
   select count(*) into v_n from jsonb_array_elements(v_painel->'pagasNaConta') x
    where x->>'id' in (v_sal::text, v_grat::text);
   if v_n <> 2 then raise exception 'Prova 7: os dois lancamentos nao voltaram para fora do banco'; end if;
-  if public.fn_conciliacao_saldo_banco_interno(v_conta, '2026-11-30')->'saldo' is distinct from v_saldo_antes->'saldo' then
+  if v_painel->'saldo'->'banco' is distinct from v_saldo_antes->'banco' then
     raise exception 'Prova 7: o saldo do banco mudou depois de desfazer';
   end if;
 
-  raise notice 'Prova do casamento de varios: 7 de 7 passaram';
+  raise notice 'Prova do casamento de varios: 7 de 7 passaram (saldo do banco %)', v_saldo_antes->'banco';
 end
 $prova$;

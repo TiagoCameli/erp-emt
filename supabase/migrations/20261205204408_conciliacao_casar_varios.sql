@@ -1,3 +1,8 @@
+-- Aplicada em produção pelo MCP (apply_migration) em 2026-12-05, versão
+-- 20261205204408 no ledger, depois de ensaio em transação desfeita com a
+-- prova supabase/provas/conciliacao_casar_varios.sql (7 de 7). Este arquivo é
+-- o registro versionado; NÃO rode `supabase db push` neste projeto.
+--
 -- Conciliacao: casar UM movimento do extrato com VARIOS lancamentos do app
 -- (pedido do Tiago, 05/12/2026).
 --
