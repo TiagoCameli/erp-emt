@@ -35,6 +35,7 @@ const debito: TransacaoPainel = {
   estorno: null,
   fatura: null,
   lancado: null,
+  partes: [],
 };
 
 const compra = (parcelaId: string, valor: number, vencimento = "2026-09-28") => ({

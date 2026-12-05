@@ -103,6 +103,15 @@ const transacaoSchema = z.object({
     .nullable()
     .optional()
     .transform((l) => l ?? null),
+  /**
+   * Casamento de vários (05/12/2026): os lançamentos que, somados, são este
+   * movimento. Cada parte é a fatia do banco que casou com um lançamento.
+   */
+  partes: z
+    .array(z.object({ id: z.string(), valor: numero, parcela: parcelaVinculadaSchema }))
+    .nullable()
+    .optional()
+    .transform((p) => p ?? []),
   /** Fatura do cartão paga por este débito (várias compras num movimento). */
   fatura: z
     .object({
