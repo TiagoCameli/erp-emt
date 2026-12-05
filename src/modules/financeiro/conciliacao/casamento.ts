@@ -759,3 +759,92 @@ export function gruposEquivalentes(
   }
   return grupos;
 }
+
+/**
+ * Uma combinação de lançamentos que, somados, dão o valor de UM movimento do
+ * extrato (casamento múltiplo, 05/12/2026): o banco fez uma transferência só
+ * e o app tem o salário e a gratificação em lançamentos separados.
+ */
+export interface Combinacao<C extends CandidatoCasavel = CandidatoCasavel> {
+  candidatos: C[];
+  /** Quantos dos candidatos têm o nome no histórico do banco. */
+  nomesQueBatem: number;
+  /** Soma dos dias de distância de cada um até o movimento. */
+  dias: number;
+}
+
+/** Quantos lançamentos uma combinação sugerida junta, no máximo. */
+export const MAXIMO_NA_COMBINACAO = 4;
+/** Candidatos mais próximos que entram na busca (o resto fica de fora). */
+const CANDIDATOS_NA_BUSCA = 24;
+
+/**
+ * Procura 2 a 4 lançamentos pagos NESTA conta, do mesmo sentido, que somados
+ * dão o valor exato do movimento. Só o que já está pago aqui entra: casar
+ * vários de uma vez não troca conta nem dá baixa (isso continua no casar de
+ * um por um, que mostra o efeito na linha).
+ *
+ * Ordem: mais nomes batendo com o histórico, menos lançamentos, mais perto
+ * da data. Sem combinação exata devolve lista vazia: diferença de centavo em
+ * soma de vários não se sugere.
+ */
+export function sugerirCombinacoes<C extends CandidatoCasavel>(
+  movimento: MovimentoCasavel,
+  candidatos: readonly C[],
+  { janelaDias = JANELA_SUGESTAO_DIAS, limite = 3 }: { janelaDias?: number; limite?: number } = {},
+): Combinacao<C>[] {
+  const sentido = sentidoDo(movimento);
+  const alvo = centavos(movimento.valor);
+  if (alvo <= 0) return [];
+
+  const elegiveis = candidatos
+    .filter(
+      (c) =>
+        c.especie === "parcela" &&
+        c.grupo === "paga_na_conta" &&
+        c.sentido === sentido &&
+        centavos(c.valor) > 0 &&
+        centavos(c.valor) < alvo,
+    )
+    .map((c) => ({
+      c,
+      cent: centavos(c.valor),
+      dias: diasEntre(c.data, movimento.dataMovimento),
+      nome: false,
+    }))
+    .filter((x) => x.dias <= janelaDias)
+    .map((x) => ({ ...x, nome: nomeConfereComCandidato(movimento.memo, x.c) }))
+    .sort((a, b) => Number(b.nome) - Number(a.nome) || a.dias - b.dias)
+    .slice(0, CANDIDATOS_NA_BUSCA);
+
+  const achadas: Combinacao<C>[] = [];
+  const escolhidos: typeof elegiveis = [];
+  const procurar = (inicio: number, falta: number) => {
+    if (falta === 0 && escolhidos.length >= 2) {
+      achadas.push({
+        candidatos: escolhidos.map((x) => x.c),
+        nomesQueBatem: escolhidos.filter((x) => x.nome).length,
+        dias: escolhidos.reduce((s, x) => s + x.dias, 0),
+      });
+      return;
+    }
+    if (escolhidos.length >= MAXIMO_NA_COMBINACAO || falta <= 0) return;
+    for (let i = inicio; i < elegiveis.length; i++) {
+      const x = elegiveis[i]!;
+      if (x.cent > falta) continue;
+      escolhidos.push(x);
+      procurar(i + 1, falta - x.cent);
+      escolhidos.pop();
+    }
+  };
+  procurar(0, alvo);
+
+  return achadas
+    .sort(
+      (a, b) =>
+        b.nomesQueBatem - a.nomesQueBatem ||
+        a.candidatos.length - b.candidatos.length ||
+        a.dias - b.dias,
+    )
+    .slice(0, limite);
+}

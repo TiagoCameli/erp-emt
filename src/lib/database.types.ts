@@ -3626,6 +3626,7 @@ export type Database = {
           chave_dedup: string | null;
           conciliada: boolean;
           cartao_fatura_id: string | null;
+          desdobrado_de: string | null;
           conciliacao_automatica: boolean;
           conciliado_em: string | null;
           conciliado_por: string | null;
@@ -3649,6 +3650,7 @@ export type Database = {
           chave_dedup?: string | null;
           conciliada?: boolean;
           cartao_fatura_id?: string | null;
+          desdobrado_de?: string | null;
           conciliacao_automatica?: boolean;
           conciliado_em?: string | null;
           conciliado_por?: string | null;
@@ -3672,6 +3674,7 @@ export type Database = {
           chave_dedup?: string | null;
           conciliada?: boolean;
           cartao_fatura_id?: string | null;
+          desdobrado_de?: string | null;
           conciliacao_automatica?: boolean;
           conciliado_em?: string | null;
           conciliado_por?: string | null;
@@ -11000,6 +11003,10 @@ export type Database = {
           p_transacao_id: string;
         };
         Returns: string;
+      };
+      fn_conciliacao_casar_varios: {
+        Args: { p_parcela_ids: string[]; p_transacao_id: string };
+        Returns: undefined;
       };
       fn_conciliacao_compras_do_cartao: {
         Args: { p_cartao_id: string; p_transacao_id: string };

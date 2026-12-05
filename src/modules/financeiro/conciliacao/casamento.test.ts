@@ -7,6 +7,7 @@ import {
   nomeConfere,
   palavrasEmComum,
   pareceAplicacaoAutomatica,
+  sugerirCombinacoes,
   sugerirParaMovimento,
   sugestoesSeguras,
   type CandidatoCasavel,
@@ -611,5 +612,69 @@ describe("gruposEquivalentes (Bloco J)", () => {
         [folha("c1", "JOAO X"), { ...folha("c2", "PEDRO Y"), grupo: "aberta" as const }],
       ),
     ).toEqual([]);
+  });
+});
+
+describe("sugerirCombinacoes", () => {
+  // Caso real (BB 102.124-9, 26/11/2026): uma transferência só para a Izete,
+  // e no app o salário e a gratificação da folha em lançamentos separados.
+  const izete = mov(
+    "m1",
+    -10500,
+    "TRANSFERÊNCIA ENVIADA - 26/11 09:23 IZETE DE CASTRO MELO",
+    "2026-11-26",
+  );
+
+  it("acha os dois lançamentos que somam a transferência", () => {
+    const [melhor] = sugerirCombinacoes(izete, [
+      parcela("sal", 8000, "Izete de Castro Melo", "2026-11-26"),
+      parcela("grat", 2500, "Izete de Castro Melo", "2026-11-26"),
+      parcela("outro", 2500, "Maria Raimunda", "2026-11-26"),
+    ]);
+    expect(melhor?.candidatos.map((c) => c.id).sort()).toEqual(["grat", "sal"]);
+    expect(melhor?.nomesQueBatem).toBe(2);
+  });
+
+  it("prefere a combinação em que os nomes batem com o histórico", () => {
+    const combinacoes = sugerirCombinacoes(izete, [
+      parcela("a", 8000, "Fulano de Tal", "2026-11-26"),
+      parcela("sal", 8000, "Izete de Castro Melo", "2026-11-26"),
+      parcela("grat", 2500, "Izete de Castro Melo", "2026-11-26"),
+    ]);
+    expect(combinacoes[0]?.candidatos.map((c) => c.id).sort()).toEqual(["grat", "sal"]);
+  });
+
+  it("não sugere quando a soma não é exata", () => {
+    expect(
+      sugerirCombinacoes(izete, [
+        parcela("sal", 8000, "Izete de Castro Melo", "2026-11-26"),
+        parcela("grat", 2499.99, "Izete de Castro Melo", "2026-11-26"),
+      ]),
+    ).toEqual([]);
+  });
+
+  it("só junta o que está pago nesta conta, no mesmo sentido e dentro da janela", () => {
+    expect(
+      sugerirCombinacoes(izete, [
+        parcela("sal", 8000, "Izete", "2026-11-26", "paga_outra_conta"),
+        parcela("grat", 2500, "Izete", "2026-11-26"),
+        parcela("cred", 8000, "Izete", "2026-11-26", "paga_na_conta", "credito"),
+        parcela("longe", 8000, "Izete", "2026-10-01"),
+      ]),
+    ).toEqual([]);
+  });
+
+  it("nunca sugere um lançamento sozinho (isso é o casar comum)", () => {
+    expect(sugerirCombinacoes(izete, [parcela("um", 10500, "Izete", "2026-11-26")])).toEqual([]);
+  });
+
+  it("junta até quatro lançamentos", () => {
+    const quatro = sugerirCombinacoes(izete, [
+      parcela("a", 5000, "Izete", "2026-11-26"),
+      parcela("b", 3000, "Izete", "2026-11-26"),
+      parcela("c", 2000, "Izete", "2026-11-26"),
+      parcela("d", 500, "Izete", "2026-11-26"),
+    ]);
+    expect(quatro[0]?.candidatos).toHaveLength(4);
   });
 });

@@ -71,7 +71,7 @@ export async function listarExtratos(): Promise<ExtratoLista[]> {
   const { data, error } = await supabase
     .from("extratos_ofx")
     .select(
-      "id, conta_bancaria_id, nome_arquivo, periodo_inicio, periodo_fim, importado_em, contas_bancarias(nome), extrato_transacoes(conciliada)",
+      "id, conta_bancaria_id, nome_arquivo, periodo_inicio, periodo_fim, importado_em, contas_bancarias(nome), extrato_transacoes(conciliada, desdobrado_de)",
     )
     .order("importado_em", { ascending: false });
 
@@ -80,7 +80,9 @@ export async function listarExtratos(): Promise<ExtratoLista[]> {
   }
 
   return (data ?? []).map((extrato) => {
-    const transacoes = extrato.extrato_transacoes ?? [];
+    // As partes de um movimento casado com vários lançamentos não são
+    // movimentos do banco: não contam.
+    const transacoes = (extrato.extrato_transacoes ?? []).filter((t) => t.desdobrado_de === null);
     return {
       id: extrato.id,
       contaBancariaId: extrato.conta_bancaria_id,

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 
-import { casar, resumoDoLancamento } from "@/modules/financeiro/conciliacao/actions";
+import { casar, casarVarios, resumoDoLancamento } from "@/modules/financeiro/conciliacao/actions";
 import type {
   CandidatoDoPainel,
   ParcelaLivre,
@@ -11,6 +11,7 @@ import { CasarDialog, opcoesDeAjuste } from "./casar-dialog";
 
 vi.mock("@/modules/financeiro/conciliacao/actions", () => ({
   casar: vi.fn(async () => ({ ok: true })),
+  casarVarios: vi.fn(async () => ({ ok: true })),
   resumoDoLancamento: vi.fn(async () => ({ erro: "Sem permissão para ver lançamentos" })),
 }));
 
@@ -43,6 +44,7 @@ const transacao: TransacaoPainel = {
   estorno: null,
   fatura: null,
   lancado: null,
+  partes: [],
 };
 
 function candidato(id: string, valor: number, grupo: CandidatoDoPainel["grupo"]): CandidatoDoPainel {
@@ -163,5 +165,82 @@ describe("opcoesDeAjuste", () => {
 
   it("origem de RH só oferece o financeiro", () => {
     expect(opcoesDeAjuste(0.01, true).map((o) => o.valor)).toEqual(["financeiro"]);
+  });
+});
+
+// Caso real (BB 102.124-9, 26/11/2026): uma transferência só para a Izete,
+// e no app o salário e a gratificação da folha em lançamentos separados.
+describe("Casar vários", () => {
+  const izete: TransacaoPainel = {
+    ...transacao,
+    id: "c37c0596-8bf5-4197-a2f3-5e7c16ba3816",
+    dataMovimento: "2026-11-26",
+    valor: -10500,
+    memo: "TRANSFERÊNCIA ENVIADA - 26/11 09:23 IZETE DE CASTRO MELO",
+  };
+  function daIzete(id: string, valor: number, numero: string): CandidatoDoPainel {
+    const base = candidato(id, valor, "paga_na_conta");
+    const registro = {
+      ...base.registro!,
+      lancamentoNumero: numero,
+      nome: "IZETE DE CASTRO MELO",
+      descricao: "Folha 11/2026",
+      dataPagamento: "2026-11-26",
+    };
+    return {
+      especie: "parcela",
+      grupo: "paga_na_conta",
+      id,
+      data: "2026-11-26",
+      valor,
+      sentido: "debito",
+      nomes: [registro.nome],
+      registro,
+    };
+  }
+  const salario = daIzete("00000000-0000-4000-8000-000000008575", 8000, "LAN-2026-8575");
+  const gratificacao = daIzete("00000000-0000-4000-8000-000000008576", 2500, "LAN-2026-8576");
+
+  it("abre em vários, sugere a combinação e casa os dois de uma vez", async () => {
+    render(
+      <CasarDialog
+        aberto
+        onAbertoChange={() => {}}
+        transacao={izete}
+        candidatos={[salario, gratificacao]}
+      />,
+    );
+    expect(screen.getByRole("button", { name: "Vários lançamentos" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    const casarBotao = screen.getByRole("button", { name: "Casar" });
+    expect(casarBotao).toBeDisabled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Marcar sugestão" }));
+    expect(screen.getByText("Soma bate com o extrato")).toBeInTheDocument();
+    expect(casarBotao).toBeEnabled();
+
+    fireEvent.click(casarBotao);
+    await waitFor(() => expect(casarVarios).toHaveBeenCalledTimes(1));
+    expect(vi.mocked(casarVarios).mock.calls[0]?.[0]).toEqual({
+      transacaoId: izete.id,
+      parcelaIds: expect.arrayContaining([salario.id, gratificacao.id]),
+    });
+    expect(casar).not.toHaveBeenCalled();
+  });
+
+  it("mostra a diferença e não deixa casar com a soma errada", () => {
+    render(
+      <CasarDialog
+        aberto
+        onAbertoChange={() => {}}
+        transacao={izete}
+        candidatos={[salario, gratificacao]}
+      />,
+    );
+    fireEvent.click(screen.getByLabelText("Marcar LAN-2026-8575 · IZETE DE CASTRO MELO"));
+    expect(screen.getByText(/Diferença R\$\s?2\.500,00 \(falta marcar\)/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Casar" })).toBeDisabled();
   });
 });

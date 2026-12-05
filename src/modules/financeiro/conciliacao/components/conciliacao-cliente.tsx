@@ -64,6 +64,7 @@ import {
   gruposEquivalentes,
   type GrupoEquivalente,
   pareceAplicacaoAutomatica,
+  sugerirCombinacoes,
   sugerirParaMovimento,
   sugestoesSeguras,
   type MovimentoCasavel,
@@ -160,6 +161,14 @@ function quantos(n: number, um: string, varios: string): string {
 
 /** Texto curto do que está no app para um movimento casado. */
 function vinculoDe(transacao: TransacaoPainel): string {
+  if (transacao.partes.length > 0) {
+    // Casamento de vários: um movimento do banco, vários lançamentos.
+    const numeros = transacao.partes.map((p) => p.parcela.lancamentoNumero ?? "-").join(" + ");
+    const nomes = [...new Set(transacao.partes.map((p) => p.parcela.nome).filter(Boolean))];
+    return [`${transacao.partes.length} lançamentos: ${numeros}`, nomes.join(", ")]
+      .filter(Boolean)
+      .join(" · ");
+  }
   if (transacao.parcela) {
     const p = transacao.parcela;
     return [p.lancamentoNumero, p.nome, p.descricao]
@@ -1004,6 +1013,22 @@ function TabelaFaltam({
     return mapa;
   }, [transacoes, candidatos]);
 
+  // Casar vários (05/12/2026): sem um lançamento que bata sozinho, procura
+  // dois ou mais pagos nesta conta que somem o valor exato.
+  const combinacoes = React.useMemo(() => {
+    const mapa = new Map<string, number>();
+    for (const t of transacoes) {
+      if (t.conciliada || sugestoes.get(t.id)?.diferenca === 0) continue;
+      const melhor = sugerirCombinacoes(
+        { id: t.id, dataMovimento: t.dataMovimento, valor: t.valor, memo: t.memo },
+        candidatos,
+        { limite: 1 },
+      )[0];
+      if (melhor) mapa.set(t.id, melhor.candidatos.length);
+    }
+    return mapa;
+  }, [transacoes, candidatos, sugestoes]);
+
   // Facetado (ver `_shared/filtros-facetados`): tipo e "no app" só oferecem o
   // que existe nas transações que a busca e o outro filtro deixaram.
   //
@@ -1017,7 +1042,8 @@ function TabelaFaltam({
         tipo: { selecionados: selecao(tipo), chave: (t) => t.tipo },
         noApp: {
           selecionados: selecao(noApp),
-          chave: (t) => (t.lancado || sugestoes.get(t.id) ? "tem" : "nao"),
+          chave: (t) =>
+            t.lancado || sugestoes.get(t.id) || combinacoes.has(t.id) ? "tem" : "nao",
         },
       },
       [
@@ -1036,7 +1062,7 @@ function TabelaFaltam({
           ),
       ],
     );
-  }, [transacoes, busca, tipo, noApp, sugestoes]);
+  }, [transacoes, busca, tipo, noApp, sugestoes, combinacoes]);
 
   const validos = selecionados.filter((id) =>
     transacoes.some((t) => t.id === id),
@@ -1134,6 +1160,10 @@ function TabelaFaltam({
                 <StatusBadge status="aprovado" rotulo="Segura" className="mr-1.5" />
               ) : null}
               {texto}
+            </span>
+          ) : combinacoes.has(row.original.id) ? (
+            <span className="text-status-pendente">
+              {combinacoes.get(row.original.id)} lançamentos somam o valor: casar vários
             </span>
           ) : (
             <span className="text-muted-foreground">Nada parecido: lançar</span>
@@ -1286,6 +1316,7 @@ function TabelaFaltam({
     ],
     [
       sugestoes,
+      combinacoes,
       idsSeguros,
       movimentosParaEstorno,
       regraPorMovimento,
@@ -1730,6 +1761,7 @@ function TabelaCasados({
               t.transferencia?.destinoNome,
               t.estorno?.memo,
               t.fatura?.cartaoNome,
+              t.partes.map((p) => [p.parcela.lancamentoNumero, p.parcela.nome, p.parcela.descricao]),
               t.automatica ? "automatico" : "manual",
               { valor: t.valor },
               { valor: t.parcela?.valorLiquido },

@@ -20,8 +20,9 @@ import { Input } from "@/components/ui/input";
 import { casaBusca, textoPesquisavel } from "@/lib/busca";
 import { formatarBRL, formatarData } from "@/lib/formatadores";
 import { cn } from "@/lib/utils";
-import { casar } from "@/modules/financeiro/conciliacao/actions";
+import { casar, casarVarios } from "@/modules/financeiro/conciliacao/actions";
 import {
+  sugerirCombinacoes,
   sugerirParaMovimento,
   type GrupoCandidato,
   type Sugestao,
@@ -30,6 +31,7 @@ import type {
   CandidatoDoPainel,
   TransacaoPainel,
 } from "@/modules/financeiro/conciliacao/painel";
+import { CasarVarios, candidatosParaVarios, resumoDaMarcacao } from "./casar-varios";
 import { ResumoLancamentoDialog } from "./resumo-lancamento-dialog";
 import { ValorMovimento } from "./valor-movimento";
 
@@ -127,6 +129,9 @@ export function CasarDialog({
   const [ajuste, setAjuste] = React.useState<"financeiro" | "custo" | null>(null);
   const [busca, setBusca] = React.useState("");
   const [enviando, setEnviando] = React.useState(false);
+  // Casar vários (05/12/2026): um movimento do banco, vários lançamentos.
+  const [modo, setModo] = React.useState<"um" | "varios" | null>(null);
+  const [marcados, setMarcados] = React.useState<Set<string>>(() => new Set());
 
   const sugestoes = React.useMemo<Sugestao<CandidatoDoPainel>[]>(() => {
     if (!transacao) return [];
@@ -166,6 +171,30 @@ export function CasarDialog({
     ).slice(0, 50);
   }, [transacao, candidatos, busca]);
 
+  const combinacoes = React.useMemo(() => {
+    if (!transacao) return [];
+    return sugerirCombinacoes(
+      {
+        id: transacao.id,
+        dataMovimento: transacao.dataMovimento,
+        valor: transacao.valor,
+        memo: transacao.memo,
+      },
+      candidatos,
+    );
+  }, [transacao, candidatos]);
+  // Abre em "vários" quando nenhum lançamento sozinho bate o valor e uma
+  // combinação bate: o caso da transferência única para salário + gratificação.
+  const temUmExato = sugestoes.some((s) => s.diferenca === 0) && busca.trim() === "";
+  const modoAtual = modo ?? (!temUmExato && combinacoes.length > 0 ? "varios" : "um");
+  const marcadosLista = transacao
+    ? candidatosParaVarios(transacao, candidatos).filter((c) => marcados.has(c.id))
+    : [];
+  const variosProntos =
+    !!transacao &&
+    marcadosLista.length >= 2 &&
+    resumoDaMarcacao(transacao, marcadosLista).diferenca === 0;
+
   const escolhida = sugestoes.find(
     (s) => `${s.candidato.especie}:${s.candidato.id}` === selecionado,
   );
@@ -184,7 +213,25 @@ export function CasarDialog({
     onAbertoChange(novo);
   }
 
+  async function confirmarVarios() {
+    if (!transacao || !variosProntos) return;
+    setEnviando(true);
+    const resposta = await casarVarios({
+      transacaoId: transacao.id,
+      parcelaIds: marcadosLista.map((c) => c.id),
+    });
+    setEnviando(false);
+    if ("erro" in resposta) {
+      toast.error(resposta.erro);
+      return;
+    }
+    toast.success(`Movimento casado com ${marcadosLista.length} lançamentos`);
+    onAbertoChange(false);
+    router.refresh();
+  }
+
   async function confirmar() {
+    if (modoAtual === "varios") return confirmarVarios();
     if (!transacao || !escolhida) return;
     setEnviando(true);
     const resposta = await casar({
@@ -211,7 +258,9 @@ export function CasarDialog({
         <DialogHeader>
           <DialogTitle>Casar movimento do extrato</DialogTitle>
           <DialogDescription>
-            Escolha o lançamento ou a transferência do app que é este movimento.
+            {modoAtual === "varios"
+              ? "Marque os lançamentos pagos nesta conta que, somados, são este movimento."
+              : "Escolha o lançamento ou a transferência do app que é este movimento."}
           </DialogDescription>
         </DialogHeader>
 
@@ -227,6 +276,35 @@ export function CasarDialog({
           </div>
         ) : null}
 
+        <div
+          role="group"
+          aria-label="Como casar"
+          className="inline-flex w-fit rounded-md border border-border p-0.5 text-sm"
+        >
+          {(
+            [
+              ["um", "Um lançamento"],
+              ["varios", "Vários lançamentos"],
+            ] as const
+          ).map(([valor, rotulo]) => (
+            <button
+              key={valor}
+              type="button"
+              aria-pressed={modoAtual === valor}
+              onClick={() => setModo(valor)}
+              className={cn(
+                "foco-anel rounded px-3 py-1",
+                modoAtual === valor ? "bg-primary text-primary-foreground" : "hover:bg-surface",
+              )}
+            >
+              {rotulo}
+              {valor === "varios" && combinacoes.length > 0 && modoAtual !== "varios"
+                ? " (sugestão)"
+                : ""}
+            </button>
+          ))}
+        </div>
+
         <div className="relative">
           <Search
             className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
@@ -241,6 +319,17 @@ export function CasarDialog({
           />
         </div>
 
+        {modoAtual === "varios" && transacao ? (
+          <CasarVarios
+            transacao={transacao}
+            candidatos={candidatos}
+            combinacoes={combinacoes}
+            busca={busca}
+            marcados={marcados}
+            onMarcadosChange={setMarcados}
+            onVerResumo={setResumoId}
+          />
+        ) : (
         <div
           role="radiogroup"
           aria-label="Candidatos"
@@ -331,8 +420,9 @@ export function CasarDialog({
             })
           )}
         </div>
+        )}
 
-        {precisaAjuste && escolhida ? (
+        {modoAtual === "um" && precisaAjuste && escolhida ? (
           <Alert>
             <CircleAlert aria-hidden="true" />
             <AlertDescription>
@@ -381,7 +471,10 @@ export function CasarDialog({
             type="button"
             onClick={() => void confirmar()}
             disabled={
-              !escolhida || enviando || ajusteImpossivel || (precisaAjuste && !ajuste)
+              enviando ||
+              (modoAtual === "varios"
+                ? !variosProntos
+                : !escolhida || ajusteImpossivel || (precisaAjuste && !ajuste))
             }
           >
             {enviando ? <LoaderCircle className="animate-spin" /> : <Link2 />}

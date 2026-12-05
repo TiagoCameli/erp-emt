@@ -488,6 +488,50 @@ export async function casar(
   return { ok: true };
 }
 
+const casarVariosSchema = z.object({
+  transacaoId: idSchema,
+  parcelaIds: z
+    .array(idSchema)
+    .min(2, "Marque ao menos dois lançamentos")
+    .max(50)
+    .refine((ids) => new Set(ids).size === ids.length, "O mesmo lançamento foi marcado duas vezes"),
+});
+
+/**
+ * Casa UM movimento do extrato com VÁRIOS lançamentos pagos nesta conta que,
+ * somados, dão o valor exato (05/12/2026): a transferência única da Izete
+ * contra o salário e a gratificação da folha. O banco desdobra o movimento em
+ * partes, uma por lançamento; desfazer é pelo mesmo botão de sempre.
+ */
+export async function casarVarios(
+  entrada: z.input<typeof casarVariosSchema>,
+): Promise<ResultadoAcao> {
+  try {
+    await exigirPermissao(RECURSO, "editar");
+  } catch {
+    return { erro: "Sem permissão para conciliar" };
+  }
+  const dados = casarVariosSchema.safeParse(entrada);
+  if (!dados.success) {
+    return { erro: dados.error.issues[0]?.message ?? "Dados do casamento inválidos" };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("fn_conciliacao_casar_varios", {
+    p_transacao_id: dados.data.transacaoId,
+    p_parcela_ids: dados.data.parcelaIds,
+  });
+  if (error) {
+    return erroAcao(
+      "financeiro.conciliacao.casarVarios",
+      error,
+      mensagem(error, "Não foi possível casar os lançamentos"),
+    );
+  }
+  revalidatePath(ROTA);
+  return { ok: true };
+}
+
 const casarEstornoSchema = z.object({
   transacaoId: idSchema,
   parId: idSchema,

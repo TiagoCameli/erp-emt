@@ -60,6 +60,7 @@ const painel: PainelConciliacao = {
       estorno: null,
       fatura: null,
       lancado: null,
+      partes: [],
     },
     {
       id: "t2",
@@ -76,6 +77,7 @@ const painel: PainelConciliacao = {
       estorno: null,
       fatura: null,
       lancado: null,
+      partes: [],
     },
   ],
   pagasNaConta: [
