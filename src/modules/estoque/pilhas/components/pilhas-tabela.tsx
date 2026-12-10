@@ -12,6 +12,7 @@ import {
   EmptyState,
   FiltroBusca,
   FiltroSelect,
+  FiltroSelectMulti,
   StatusBadge,
 } from "@/components/canonicos";
 import { toast } from "@/components/canonicos/toast";
@@ -31,6 +32,26 @@ const OPCOES_STATUS = [
   { valor: "ativas", rotulo: "Ativas" },
   { valor: "inativas", rotulo: "Zeradas" },
 ];
+
+/** O filtro múltiplo guarda os ids juntos numa string só na sessão (uuid não tem vírgula). */
+function lista(valor: string): string[] {
+  return valor === "" ? [] : valor.split(",");
+}
+
+/** Opções distintas de um campo das pilhas, em ordem alfabética. */
+function opcoesDistintas(
+  pilhas: PilhaLinha[],
+  campo: (pilha: PilhaLinha) => { id: string | null; nome: string | null },
+): { valor: string; rotulo: string }[] {
+  const mapa = new Map<string, string>();
+  for (const pilha of pilhas) {
+    const { id, nome } = campo(pilha);
+    if (id && nome) mapa.set(id, nome);
+  }
+  return [...mapa]
+    .map(([valor, rotulo]) => ({ valor, rotulo }))
+    .sort((a, b) => a.rotulo.localeCompare(b.rotulo, "pt-BR"));
+}
 
 function Quantidade({ valor, unidade }: { valor: number; unidade: string | null }) {
   return (
@@ -85,6 +106,16 @@ export function PilhasTabela({
   const router = useRouter();
   const [busca, setBusca] = useFiltroSessao("busca", "");
   const [status, setStatus] = useFiltroSessao<FiltroStatus>("status", "ativas", ["ativas", "inativas", "todas"]);
+  const [material, setMaterial] = useFiltroSessao("material", "");
+  const [local, setLocal] = useFiltroSessao("local", "");
+  const materiais = React.useMemo(
+    () => opcoesDistintas(pilhas, (pilha) => ({ id: pilha.insumoId, nome: pilha.insumoNome })),
+    [pilhas],
+  );
+  const locais = React.useMemo(
+    () => opcoesDistintas(pilhas, (pilha) => ({ id: pilha.localidadeId, nome: pilha.localidadeNome })),
+    [pilhas],
+  );
   const [editando, setEditando] = React.useState<PilhaLinha | null>(null);
   const [drawerAberto, setDrawerAberto] = React.useState(false);
   const [excluindo, setExcluindo] = React.useState<PilhaLinha | null>(null);
@@ -97,6 +128,8 @@ export function PilhasTabela({
           selecionados: status === "todas" ? [] : [status],
           casa: (pilha, valor) => (valor === "ativas") === pilha.ativo,
         },
+        material: { selecionados: lista(material), chave: (pilha) => pilha.insumoId },
+        local: { selecionados: lista(local), chave: (pilha) => pilha.localidadeId },
       },
       [
         (pilha) =>
@@ -114,7 +147,7 @@ export function PilhasTabela({
           ),
       ],
     );
-  }, [pilhas, busca, status]);
+  }, [pilhas, busca, status, material, local]);
 
   async function aoConfirmarExclusao(motivo?: string) {
     if (!excluindo) return;
@@ -242,6 +275,36 @@ export function PilhasTabela({
               />
             ),
           },
+          {
+            id: "material",
+            rotulo: "Material",
+            temValor: material !== "",
+            onLimpar: () => setMaterial(""),
+            elemento: (
+              <FiltroSelectMulti
+                valores={lista(material)}
+                onValoresChange={(novos) => setMaterial(novos.join(","))}
+                opcoes={opcoes("material", materiais)}
+                placeholder="Material"
+                todosRotulo="Todos os materiais"
+              />
+            ),
+          },
+          {
+            id: "local",
+            rotulo: "Local",
+            temValor: local !== "",
+            onLimpar: () => setLocal(""),
+            elemento: (
+              <FiltroSelectMulti
+                valores={lista(local)}
+                onValoresChange={(novos) => setLocal(novos.join(","))}
+                opcoes={opcoes("local", locais)}
+                placeholder="Local"
+                todosRotulo="Todos os locais"
+              />
+            ),
+          },
         ]}
         acoesLinha={
           podeEditar || podeExcluir || podeVerMovimentacoes
@@ -281,7 +344,7 @@ export function PilhasTabela({
             descricao={
               status === "ativas"
                 ? "Crie a pilha e dê entrada do agregado na aba Entradas. As pilhas zeradas ficam no status Zeradas"
-                : "Ajuste a busca ou o status"
+                : "Ajuste a busca, o status, o material ou o local"
             }
             className="border-none bg-transparent"
           />
