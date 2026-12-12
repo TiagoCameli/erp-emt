@@ -7,7 +7,8 @@ import { getUsuarioLogado, temPermissao } from "@/lib/permissoes";
 import { diaValido } from "@/modules/combustivel/relatorios/periodo";
 import { montarPainel, normalizarPlaca, periodoPadrao } from "@/modules/frete/carretas-emt/calculo";
 import { PainelCarretasEmt } from "@/modules/frete/carretas-emt/components/painel-carretas";
-import { carregarCarretasEmt } from "@/modules/frete/carretas-emt/queries";
+import { lancamentosNoRecorte } from "@/modules/frete/carretas-emt/lancamentos";
+import { carregarCarretasEmt, carregarLancamentosCarretasEmt } from "@/modules/frete/carretas-emt/queries";
 import { TIPOS_FRETE } from "@/modules/frete/fretes/schemas";
 
 /** A página hospeda a exportação em Excel (src/app/max-duration-de-quem-exporta.test.ts). */
@@ -43,7 +44,12 @@ export default async function PaginaCarretasEmt({
     />
   );
 
-  const { dados, erro } = await carregarCarretasEmt();
+  // O detalhe por lançamento mostra descrição e fornecedor: só para quem também vê o Financeiro.
+  const veLancamentos = temPermissao(usuario, "financeiro.lancamentos", "ver");
+  const [{ dados, erro }, detalhe] = await Promise.all([
+    carregarCarretasEmt(),
+    veLancamentos ? carregarLancamentosCarretasEmt() : Promise.resolve(null),
+  ]);
   if (!dados) {
     return (
       <>
@@ -91,6 +97,8 @@ export default async function PaginaCarretasEmt({
         de={`${de}-01`}
         ate={ultimoDia(ate)}
         podeConferirAlertas={temPermissao(usuario, "frete.carretas-emt", "editar")}
+        lancamentos={detalhe ? (detalhe.linhas ? lancamentosNoRecorte(detalhe.linhas, { de: mes || de, ate: mes || ate, placa }) : null) : undefined}
+        erroLancamentos={detalhe?.erro ?? null}
       />
     </>
   );
