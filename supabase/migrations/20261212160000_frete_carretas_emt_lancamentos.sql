@@ -2,7 +2,7 @@
 --
 -- PEDIDO DO TIAGO (12/12/2026): "tem que criar um painel que mostra todos os pagamentos feitos
 -- que estão entrando no relatorio". A aba só tinha agregado (mês x carreta x categoria), e não
--- dava para conferir se uma compra (ex.: os pneus da Xapuri) entrou ou não.
+-- dava para conferir se uma compra entrou ou não.
 --
 -- Esta função devolve, uma linha por item, exatamente o que `fn_frete_carretas_emt` soma:
 --   gasto ........ cada rateio do centro raiz e das etapas, de lançamento a pagar não cancelado

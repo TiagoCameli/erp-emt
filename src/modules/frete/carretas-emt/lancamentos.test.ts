@@ -9,12 +9,12 @@ const BRUTO = [
     origem: "gasto",
     chave: "r1",
     lancamento_id: "l1",
-    numero: "LAN-2026-8861",
+    numero: "LAN-2026-0100",
     centro_id: "c1",
     placa: "SQS7E01",
     mes: "2026-12",
     data: "2026-12-09",
-    fornecedor: "XAPURI PNEUS LTDA",
+    fornecedor: "Fornecedor de pneus",
     descricao: "10 PNEUS 295/80R22.5",
     categoria: "Manutenção de equipamentos",
     status: "a_pagar",
@@ -66,7 +66,7 @@ const BRUTO = [
     mes: "2026-10",
     data: "2026-10-01",
     fornecedor: null,
-    descricao: "André",
+    descricao: "Motorista",
     categoria: "Diesel do tanque",
     status: null,
     pago: null,
@@ -97,7 +97,7 @@ describe("lancamentosNoRecorte", () => {
 
   it("recorta pelo período e ordena do mais recente", () => {
     const r = lancamentosNoRecorte(linhas, { de: "2026-11", ate: "2026-12", placa: "" });
-    expect(r.map((l) => l.numero)).toEqual(["LAN-2026-0002", "LAN-2026-8861", "LAN-2026-0001"]);
+    expect(r.map((l) => l.numero)).toEqual(["LAN-2026-0002", "LAN-2026-0100", "LAN-2026-0001"]);
   });
 
   it("com placa escolhida, o gasto da frota sai", () => {
