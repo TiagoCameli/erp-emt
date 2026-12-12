@@ -36,6 +36,7 @@ import {
   type LinhaMensal,
   type PainelCarretas,
 } from "@/modules/frete/carretas-emt/calculo";
+import type { LancamentoCarreta } from "@/modules/frete/carretas-emt/lancamentos";
 
 import {
   ComparativoCarretasGrafico,
@@ -45,6 +46,7 @@ import {
 } from "./graficos";
 import type { SerieCarreta } from "./graficos-impl";
 import { RotasCarretas } from "./rotas-carretas";
+import { TabelaLancamentosCarretas } from "./tabela-lancamentos";
 
 function numero(valor: number, casas = 0): string {
   return valor.toLocaleString("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas });
@@ -438,6 +440,12 @@ export interface PainelCarretasProps {
   mesSelecionado?: string;
   /** Desempenho de todas as carretas no recorte, para o comparativo destacar a escolhida. */
   comparativo?: Desempenho[];
+  /**
+   * Cada linha que o relatório soma no recorte. Ausente = sem financeiro.lancamentos/ver (a seção
+   * some); null = a leitura falhou (a seção mostra `erroLancamentos`).
+   */
+  lancamentos?: LancamentoCarreta[] | null;
+  erroLancamentos?: string | null;
 }
 
 export function PainelCarretasEmt({
@@ -449,6 +457,8 @@ export function PainelCarretasEmt({
   mesesPeriodo = painel.meses,
   mesSelecionado = "",
   comparativo = painel.desempenhos,
+  lancamentos,
+  erroLancamentos = null,
 }: PainelCarretasProps) {
   const { setMuitos } = useFiltrosUrl();
   const [exportando, setExportando] = React.useState(false);
@@ -728,6 +738,20 @@ export function PainelCarretasEmt({
         <Secao larguraPadrao={12} titulo="Gastos por categoria" descricao="Lançamentos do Financeiro nas carretas no período, sem os financiamentos">
           <TabelaCategorias painel={painel} />
         </Secao>
+
+        {lancamentos !== undefined ? (
+          <Secao
+            larguraPadrao={12}
+            titulo="Lançamentos do relatório"
+            descricao="Cada gasto do Financeiro, parcela de financiamento e abastecimento do tanque que entra nos números acima, no mesmo recorte de período e carreta"
+          >
+            {lancamentos ? (
+              <TabelaLancamentosCarretas linhas={lancamentos} />
+            ) : (
+              <p className="py-2 text-detalhe text-status-rejeitado">{erroLancamentos ?? "Não foi possível carregar os lançamentos."}</p>
+            )}
+          </Secao>
+        ) : null}
 
         <Secao
           larguraPadrao={12}

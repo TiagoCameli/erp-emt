@@ -11863,6 +11863,26 @@ export type Database = {
         Returns: string;
       };
       fn_frete_carretas_emt: { Args: never; Returns: Json };
+      fn_frete_carretas_emt_lancamentos: {
+        Args: never;
+        Returns: {
+          categoria: string;
+          centro_id: string;
+          chave: string;
+          data: string;
+          descricao: string | null;
+          fornecedor: string | null;
+          lancamento_id: string | null;
+          litros: string | null;
+          mes: string;
+          numero: string | null;
+          origem: string;
+          pago: boolean | null;
+          placa: string | null;
+          status: string | null;
+          valor: string;
+        }[];
+      };
       fn_frete_carretas_conferir: {
         Args: { p_chaves: string[]; p_conferida: boolean; p_motivo?: string };
         Returns: number;
