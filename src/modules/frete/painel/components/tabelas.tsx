@@ -356,6 +356,7 @@ export function AbastecimentosTabela({ dados, semPermissao }: { dados: ReturnTyp
         data={nos}
         idDaLinha={(no) => no.id}
         subLinhas={filhosDoNo}
+        arvoreRecolhida
         classeDaLinha={classeDoGrupo}
         rodape={{
           rotulo: rotuloTotal("Total geral"),
@@ -478,6 +479,7 @@ export function SaldoPedreiraTabela({
           data={nos}
           idDaLinha={(no) => no.id}
           subLinhas={filhosDoNo}
+          arvoreRecolhida
           classeDaLinha={classeDoGrupo}
           rodape={{
             rotulo: rotuloTotal("Total geral"),
@@ -595,6 +597,7 @@ export function CustoMaterialFreteTabela({
           data={nos}
           idDaLinha={(no) => no.id}
           subLinhas={filhosDoNo}
+          arvoreRecolhida
           classeDaLinha={classeDoGrupo}
           rodape={{
             rotulo: rotuloTotal("Total geral"),
@@ -669,6 +672,7 @@ export function GastoTransporteTabela({
           data={nos}
           idDaLinha={(no) => no.id}
           subLinhas={filhosDoNo}
+          arvoreRecolhida
           classeDaLinha={classeDoGrupo}
           rodape={{
             rotulo: rotuloTotal("Total geral"),
