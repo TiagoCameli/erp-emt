@@ -872,6 +872,13 @@ export interface DataTableProps<TData> {
    */
   subLinhas?: (registro: TData) => TData[] | undefined;
   /**
+   * Faz a árvore nascer recolhida, só com as linhas de topo à vista; o
+   * "Expandir tudo" e o chevron de cada linha abrem o galho. **Opt-in**: sem
+   * esta prop a árvore nasce aberta, como sempre foi. Só vale com `subLinhas`.
+   * A busca continua abrindo tudo enquanto tiver texto.
+   */
+  arvoreRecolhida?: boolean;
+  /**
    * Mostra todas as linhas, sem paginação nem a barra "1 a 25 de N". É o modo
    * dos relatórios: o DRE ou o aging cortado na linha 25 esconderia o total
    * que a pessoa veio ler. **Opt-in**; não combina com paginação no servidor.
@@ -1193,6 +1200,7 @@ export function DataTable<TData>({
   podeExpandir,
   idDaLinha,
   subLinhas,
+  arvoreRecolhida,
   semPaginacao,
   classeDaLinha,
   linhaInteira,
@@ -2470,7 +2478,7 @@ export function DataTable<TData>({
    */
   const expansivel = linhaExpandida !== undefined;
   const [expandidas, setExpandidas] = React.useState<ExpandedState>(() =>
-    arvoreAtiva ? true : {},
+    arvoreAtiva && arvoreRecolhida !== true ? true : {},
   );
   /**
    * Texto de busca da árvore, espelhado à parte do filtro de coluna do

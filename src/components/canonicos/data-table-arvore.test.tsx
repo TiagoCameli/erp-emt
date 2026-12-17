@@ -117,6 +117,24 @@ describe("DataTable com subLinhas", () => {
     expect(screen.getAllByRole("row")).toHaveLength(65);
   });
 
+  it("arvoreRecolhida faz a árvore nascer só com as raízes; 'Expandir tudo' abre", () => {
+    render(
+      <DataTable
+        columns={COLUNAS}
+        data={DADOS}
+        subLinhas={subLinhas}
+        arvoreRecolhida
+      />,
+    );
+
+    // cabeçalho + 01 + 02
+    expect(screen.getAllByRole("row")).toHaveLength(3);
+    expect(screen.queryByText("01.01")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Expandir tudo" }));
+    expect(screen.getAllByRole("row")).toHaveLength(65);
+  });
+
   it("a busca mostra o achado com os ancestrais e força tudo aberto, escondendo quem não casa", () => {
     render(
       <DataTable
