@@ -13,6 +13,7 @@ import {
   FiltroSelect,
   StatusBadge,
   useFiltrosUrl,
+  FiltroSelectMulti,
 } from "@/components/canonicos";
 import { formatarData, formatarQuantidade } from "@/lib/formatadores";
 import { STATUS_PONTO, type StatusPonto } from "@/modules/rh/_shared/formato";
@@ -24,11 +25,13 @@ import {
   restringirOpcoes,
   selecao,
   type FacetasPresentes,
+  selecaoMulti,
 } from "@/modules/_shared/filtros-facetados";
 import type {
   FacetaPontos,
   PontoLista,
 } from "@/modules/rh/apontamentos/queries";
+import { escreverListaNaUrl } from "@/modules/financeiro/_shared/listas-na-url";
 
 const OPCOES_STATUS = (Object.keys(STATUS_PONTO) as StatusPonto[]).map(
   (valor) => ({ valor, rotulo: STATUS_PONTO[valor].rotulo }),
@@ -136,7 +139,7 @@ export function PontosTabela({
     valor: string,
   ): O[] {
     if (!facetas) return [...base];
-    return restringirOpcoes(base, new Set(facetas[id]), selecao(valor));
+    return restringirOpcoes(base, new Set(facetas[id]), selecaoMulti(valor));
   }
 
   const opcoesObra = obras.map((obra) => ({
@@ -170,11 +173,9 @@ export function PontosTabela({
             // Filtro principal da tela: ponto se trabalha por obra.
             fixo: true,
             elemento: (
-              <FiltroSelect
-                valor={obraId}
-                onValorChange={(valor) =>
-                  setMuitos({ obra: valor === "" ? null : valor, pagina: "1" })
-                }
+              <FiltroSelectMulti
+                valores={selecaoMulti(obraId)}
+                onValoresChange={(valores) => setMuitos({ obra: escreverListaNaUrl(valores), pagina: "1" })}
                 opcoes={facetar("obra", opcoesObra, obraId)}
                 placeholder="Obra"
                 todosRotulo="Todas as obras"
@@ -187,11 +188,9 @@ export function PontosTabela({
             temValor: status !== "",
             onLimpar: () => setMuitos({ status: null, pagina: "1" }),
             elemento: (
-              <FiltroSelect
-                valor={status}
-                onValorChange={(valor) =>
-                  setMuitos({ status: valor === "" ? null : valor, pagina: "1" })
-                }
+              <FiltroSelectMulti
+                valores={selecaoMulti(status)}
+                onValoresChange={(valores) => setMuitos({ status: escreverListaNaUrl(valores), pagina: "1" })}
                 opcoes={facetar("status", OPCOES_STATUS, status)}
                 placeholder="Status"
                 todosRotulo="Todos os status"
@@ -226,14 +225,9 @@ export function PontosTabela({
             temValor: encarregadoId !== "",
             onLimpar: () => setMuitos({ encarregado: null, pagina: "1" }),
             elemento: (
-              <FiltroSelect
-                valor={encarregadoId}
-                onValorChange={(valor) =>
-                  setMuitos({
-                    encarregado: valor === "" ? null : valor,
-                    pagina: "1",
-                  })
-                }
+              <FiltroSelectMulti
+                valores={selecaoMulti(encarregadoId)}
+                onValoresChange={(valores) => setMuitos({ encarregado: escreverListaNaUrl(valores), pagina: "1" })}
                 opcoes={facetar("encarregado", opcoesColaborador, encarregadoId)}
                 placeholder="Encarregado"
                 todosRotulo="Todos os encarregados"

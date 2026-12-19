@@ -5,6 +5,7 @@ import { todasAsLinhas } from "@/lib/supabase/todas-as-linhas";
 import {
   facetasNoServidor,
   type FacetasPresentes,
+  selecaoMulti,
 } from "@/modules/_shared/filtros-facetados";
 import type { JornadaHoras } from "@/modules/cadastros/jornadas/formato";
 import {
@@ -13,6 +14,7 @@ import {
   type TipoApontamento,
 } from "@/modules/rh/_shared/formato";
 import type { ColaboradorOpcao } from "@/modules/rh/_shared/queries";
+import { lerListaDaUrl, lerUuidsDaUrl } from "@/modules/financeiro/_shared/listas-na-url";
 
 /** Tamanho padrão de página da listagem de pontos. */
 export const TAMANHO_PADRAO = 25;
@@ -202,6 +204,7 @@ export type FiltrosPontos = Omit<ListarPontosParams, "pagina" | "tamanho">;
 /** O pedaço do builder do PostgREST que os filtros dos pontos usam. */
 interface ConsultaFiltravelPontos<T> {
   eq: (coluna: string, valor: string) => T;
+  in: (coluna: string, valores: readonly string[]) => T;
   gte: (coluna: string, valor: string) => T;
   lte: (coluna: string, valor: string) => T;
 }
@@ -215,13 +218,14 @@ export function aplicarFiltrosPontos<T extends ConsultaFiltravelPontos<T>>(
   filtros: FiltrosPontos,
 ): T {
   let consulta = consultaInicial;
-  if (filtros.obraId) consulta = consulta.eq("obra_id", filtros.obraId);
-  if (filtros.status) consulta = consulta.eq("status", filtros.status);
+  // Obra, status e encarregado aceitam vários valores juntos por vírgula (marcação múltipla).
+  if (filtros.obraId) consulta = consulta.in("obra_id", selecaoMulti(filtros.obraId));
+  if (filtros.status) consulta = consulta.in("status", selecaoMulti(filtros.status));
   // `data` é DATE no banco: a string yyyy-MM-dd compara direto, sem fuso.
   if (filtros.de) consulta = consulta.gte("data", filtros.de);
   if (filtros.ate) consulta = consulta.lte("data", filtros.ate);
   if (filtros.encarregadoId) {
-    consulta = consulta.eq("encarregado_id", filtros.encarregadoId);
+    consulta = consulta.in("encarregado_id", selecaoMulti(filtros.encarregadoId));
   }
   return consulta;
 }
@@ -462,6 +466,16 @@ function tipoApontamento(valor: string): TipoApontamento {
 }
 
 /** Lê um uuid de filtro da query string (ignora valores inválidos). */
+/** Vários ids na URL (`?obra=a,b`), válidos e juntos por vírgula; nenhum = undefined. */
+export function uuidsParam(valor: string | string[] | undefined): string | undefined {
+  return lerUuidsDaUrl(valor).join(",") || undefined;
+}
+
+/** Vários status na URL, os do catálogo, juntos por vírgula; nenhum = undefined. */
+export function statusListaParam(valor: string | string[] | undefined): string | undefined {
+  return lerListaDaUrl(valor, (item) => item in STATUS_PONTO).join(",") || undefined;
+}
+
 export function uuidParam(
   valor: string | string[] | undefined,
 ): string | undefined {

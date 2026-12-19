@@ -19,6 +19,7 @@ interface Linha {
 interface EmMemoria {
   linhas: Linha[];
   eq: (coluna: string, valor: string) => EmMemoria;
+  in: (coluna: string, valores: readonly string[]) => EmMemoria;
   gte: (coluna: string, valor: string) => EmMemoria;
   lte: (coluna: string, valor: string) => EmMemoria;
 }
@@ -28,6 +29,7 @@ function emMemoria(linhas: Linha[]): EmMemoria {
   return {
     linhas,
     eq: (nome, valor) => emMemoria(linhas.filter((l) => coluna(l, nome) === valor)),
+    in: (nome, valores) => emMemoria(linhas.filter((l) => valores.includes(coluna(l, nome) as string))),
     gte: (nome, valor) => emMemoria(linhas.filter((l) => coluna(l, nome) >= valor)),
     lte: (nome, valor) => emMemoria(linhas.filter((l) => coluna(l, nome) <= valor)),
   };

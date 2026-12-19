@@ -9,9 +9,9 @@ import {
   dataParam,
   facetasPontos,
   listarPontos,
-  statusParam,
+  statusListaParam,
   TAMANHO_PADRAO,
-  uuidParam,
+  uuidsParam,
 } from "@/modules/rh/apontamentos/queries";
 
 export default async function PaginaApontamentos({
@@ -35,9 +35,10 @@ export default async function PaginaApontamentos({
     Number.isInteger(tamanhoParam) && tamanhoParam > 0
       ? tamanhoParam
       : TAMANHO_PADRAO;
-  const obraId = uuidParam(params.obra);
-  const status = statusParam(params.status);
-  const encarregadoId = uuidParam(params.encarregado);
+  // Marcação múltipla: `?obra=a,b`.
+  const obraId = uuidsParam(params.obra);
+  const status = statusListaParam(params.status);
+  const encarregadoId = uuidsParam(params.encarregado);
   // Período invertido é trocado de lado: senão a lista volta vazia e o usuário
   // não tem como saber por quê.
   let de = dataParam(params.de);
