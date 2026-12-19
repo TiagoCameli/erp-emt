@@ -13,6 +13,7 @@ import {
   MoneyText,
   StatusBadge,
   useFiltrosUrl,
+  FiltroSelectMulti,
 } from "@/components/canonicos";
 import { semDerrubarSucesso } from "@/components/canonicos/acao-sem-silencio";
 import { toast } from "@/components/canonicos/toast";
@@ -20,13 +21,14 @@ import { Button } from "@/components/ui/button";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { restaurarContrato } from "@/modules/medicao/contratos/actions";
 import type { ContratoLista, FacetaContratos } from "@/modules/medicao/contratos/queries";
-import { restringirOpcoes, selecao, type FacetasPresentes } from "@/modules/_shared/filtros-facetados";
+import { restringirOpcoes, selecao, type FacetasPresentes, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 import {
   ROTULO_STATUS_CONTRATO,
   ROTULO_TIPO_CONTRATANTE,
   STATUS_CONTRATO,
   TIPOS_CONTRATANTE,
 } from "@/modules/medicao/_shared/rotulos";
+import { escreverListaNaUrl } from "@/modules/financeiro/_shared/listas-na-url";
 
 const CHAVE = { status: "status", tipo: "tipo", lixeira: "lixeira" } as const;
 
@@ -143,13 +145,13 @@ export function ContratosTabela({
   // Cada filtro só oferece o que existe com os outros aplicados (ver `_shared/filtros-facetados`).
   function facetar(id: FacetaContratos, base: { valor: string; rotulo: string }[], valor: string) {
     if (!facetas) return base;
-    return restringirOpcoes(base, new Set(facetas[id]), selecao(valor));
+    return restringirOpcoes(base, new Set(facetas[id]), selecaoMulti(valor));
   }
 
   const filtroSelect = (chave: string, valor: string, opcoes: { valor: string; rotulo: string }[], todos: string) => (
-    <FiltroSelect
-      valor={valor}
-      onValorChange={(novo) => setMuitos({ [chave]: novo === "" ? null : novo })}
+    <FiltroSelectMulti
+      valores={selecaoMulti(valor)}
+      onValoresChange={(valores) => setMuitos({ [chave]: escreverListaNaUrl(valores) })}
       opcoes={opcoes}
       todosRotulo={todos}
     />

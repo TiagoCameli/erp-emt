@@ -10,6 +10,7 @@ import { LancamentosTabela } from "@/modules/medicao/lancamentos/components/lanc
 import { facetasLancamentos, listarLancamentos, servicosParaLancar } from "@/modules/medicao/lancamentos/queries";
 import { carregarMedicoes } from "@/modules/medicao/medicoes/queries";
 import { FiltroContrato } from "@/modules/medicao/_shared/seletor-contrato";
+import { lerListaDaUrl } from "@/modules/financeiro/_shared/listas-na-url";
 
 const RECURSO = "medicao.lancamentos" as const;
 const TITULO = "Lançamentos";
@@ -61,12 +62,12 @@ export default async function PaginaLancamentos({
   const contrato = await carregarContrato(contratoId);
   if (!contrato) notFound();
 
-  const medicaoParam = primeiro(params.medicao);
-  const medicaoNumero = medicaoParam !== "" && /^\d+$/.test(medicaoParam) ? Number(medicaoParam) : undefined;
+  // Marcação múltipla: `?medicao=3,4&item=a,b`.
+  const medicoesNumero = lerListaDaUrl(params.medicao, (m) => /^\d+$/.test(m)).map(Number);
+  const medicaoNumero = medicoesNumero.length > 0 ? medicoesNumero : undefined;
   const de = primeiro(params.de) || undefined;
   const ate = primeiro(params.ate) || undefined;
-  const itemParam = primeiro(params.item);
-  const itemId = idSchema.safeParse(itemParam).success ? itemParam : undefined;
+  const itemId = lerListaDaUrl(params.item, (i) => idSchema.safeParse(i).success).join(",") || undefined;
   const busca = primeiro(params.busca) || undefined;
 
   const filtrosLista = { contratoId, medicao: medicaoNumero, de, ate, itemId, busca };

@@ -58,12 +58,13 @@ export interface ServicoParaLancar {
 /** Filtros de `listarLancamentos`, todos opcionais além do contrato. */
 export interface FiltrosLancamentos {
   contratoId: string;
-  /** Número da medição (não o id): é o que a URL recebe da tela de Medições. */
-  medicao?: number;
+  /** Números das medições (não o id): é o que a URL recebe da tela de Medições. Marcação múltipla. */
+  medicao?: readonly number[];
   /** yyyy-mm-dd. */
   de?: string;
   /** yyyy-mm-dd. */
   ate?: string;
+  /** Itens marcados, juntos por vírgula. */
   itemId?: string;
   /** Busca livre: código, descrição, estaca, local ou observação. */
   busca?: string;
