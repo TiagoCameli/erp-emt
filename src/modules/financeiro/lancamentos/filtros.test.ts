@@ -50,7 +50,7 @@ describe("lerFiltrosLancamentos", () => {
     expect(filtros.tipo).toBe("a_receber");
     expect(filtros.status).toBe("pago");
     expect(filtros.revisao).toBe("nao_revisado");
-    expect(filtros.origem).toBe("oc");
+    expect(filtros.origens).toEqual(["oc"]);
     expect(filtros.fornecedorIds).toEqual([FORNECEDOR]);
     // O `?mes=` de um link antigo vira uma JANELA de um mês só, desde que o
     // filtro da barra passou a ser intervalo (30/08/2026). O `mesCompetencia`
@@ -95,7 +95,7 @@ describe("lerFiltrosLancamentos", () => {
     expect(filtros.tipo).toBe(TIPO_PADRAO);
     expect(valores.tipo).toBe(TIPO_PADRAO);
     expect(filtros.status).toBeUndefined();
-    expect(filtros.origem).toBeUndefined();
+    expect(filtros.origens).toBeUndefined();
     expect(filtros.revisao).toBeUndefined();
     // E não pode aparecer preenchido na barra como se estivesse valendo.
     expect(valores.status).toBe("");

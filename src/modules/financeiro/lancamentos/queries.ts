@@ -154,6 +154,12 @@ export interface ListarLancamentosParams {
    * lancamento_parcelas, então também vira consulta de ids + `in`.
    */
   contaBancariaId?: string;
+  /**
+   * Várias contas marcadas no filtro da barra. O `contaBancariaId` de cima só
+   * fica preenchido quando a escolha é UMA conta, porque o recorte da posição
+   * bancária e o saldo inicial são de uma conta só.
+   */
+  contaBancariaIds?: string[];
   formaPagamentoIds?: string[];
   /** Inclui também os lançamentos SEM forma de pagamento informada. */
   semForma?: boolean;
@@ -166,6 +172,8 @@ export interface ListarLancamentosParams {
    */
   statusIn?: string[];
   origem?: OrigemLancamento;
+  /** Várias origens marcadas no filtro da barra. */
+  origens?: OrigemLancamento[];
   /** Faixa de valor do lançamento, em reais (comparação gte/lte no banco). */
   valorDe?: number;
   valorAte?: number;
@@ -1353,7 +1361,11 @@ function aplicarFiltrosLancamentos<T extends ConsultaFiltravelLancamentos<T>>(
   // significado não mudar: hoje "tem parcela nesta conta" E "tem parcela no
   // recorte" são duas condições independentes, e juntá-las num embed só passaria
   // a exigir que fossem a MESMA parcela.
-  if (params.contaBancariaId) {
+  if (params.contaBancariaIds?.length) {
+    consulta = consulta
+      .in("conta_parcelas.conta_bancaria_id", params.contaBancariaIds)
+      .not("conta_parcelas", "is", null);
+  } else if (params.contaBancariaId) {
     consulta = consulta
       .eq("conta_parcelas.conta_bancaria_id", params.contaBancariaId)
       .not("conta_parcelas", "is", null);
@@ -1407,7 +1419,8 @@ function aplicarFiltrosLancamentos<T extends ConsultaFiltravelLancamentos<T>>(
   if (params.statusIn?.length) {
     consulta = consulta.in("status", params.statusIn);
   }
-  if (params.origem) consulta = consulta.eq("origem", params.origem);
+  if (params.origens?.length) consulta = consulta.in("origem", params.origens);
+  else if (params.origem) consulta = consulta.eq("origem", params.origem);
   if (params.valorDe !== undefined) {
     consulta = consulta.gte("valor", params.valorDe);
   }
