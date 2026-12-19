@@ -1,4 +1,6 @@
-import { ehStatusAjuste, type StatusAjuste } from "@/modules/frete/ajustes/regras";
+import { selecaoMulti } from "@/modules/_shared/filtros-facetados";
+import { lerListaDaUrl } from "@/modules/financeiro/_shared/listas-na-url";
+import { ehStatusAjuste } from "@/modules/frete/ajustes/regras";
 import { SINAIS_AJUSTE, type SinalAjuste } from "@/modules/frete/ajustes/schemas";
 
 /**
@@ -16,8 +18,10 @@ export const CHAVES_FILTRO_AJUSTES = {
 } as const;
 
 export interface FiltrosAjustes {
+  /** Transportadoras marcadas, juntas por vírgula (marcação múltipla). */
   transportadoraId?: string;
-  status?: StatusAjuste;
+  /** Status marcados, juntos por vírgula. */
+  status?: string;
   sinal?: SinalAjuste;
   /** AAAA-MM-DD, dia de Rio Branco. */
   de?: string;
@@ -32,14 +36,14 @@ function primeiro(valor: string | string[] | undefined): string {
 }
 
 export function lerFiltrosAjustes(params: Record<string, string | string[] | undefined>): FiltrosAjustes {
-  const transportadora = primeiro(params[CHAVES_FILTRO_AJUSTES.transportadora]);
-  const status = primeiro(params[CHAVES_FILTRO_AJUSTES.status]);
+  const transportadora = lerListaDaUrl(params[CHAVES_FILTRO_AJUSTES.transportadora], (item) => UUID.test(item)).join(",");
+  const status = lerListaDaUrl(params[CHAVES_FILTRO_AJUSTES.status], (item) => ehStatusAjuste(item)).join(",");
   const sinal = primeiro(params[CHAVES_FILTRO_AJUSTES.sinal]);
   const de = primeiro(params[CHAVES_FILTRO_AJUSTES.de]);
   const ate = primeiro(params[CHAVES_FILTRO_AJUSTES.ate]);
   return {
-    transportadoraId: UUID.test(transportadora) ? transportadora : undefined,
-    status: ehStatusAjuste(status) ? status : undefined,
+    transportadoraId: transportadora || undefined,
+    status: status || undefined,
     sinal: (SINAIS_AJUSTE as readonly string[]).includes(sinal) ? (sinal as SinalAjuste) : undefined,
     de: DIA.test(de) ? de : undefined,
     ate: DIA.test(ate) ? ate : undefined,
@@ -81,6 +85,7 @@ export function limitesDoPeriodo(filtros: FiltrosAjustes): { desde?: string; ant
 /** O pedaço do builder do PostgREST que os filtros dos ajustes usam. */
 interface ConsultaFiltravelAjustes<T> {
   eq: (coluna: string, valor: string) => T;
+  in: (coluna: string, valores: readonly string[]) => T;
   gte: (coluna: string, valor: string) => T;
   lt: (coluna: string, valor: string) => T;
 }
@@ -93,8 +98,8 @@ interface ConsultaFiltravelAjustes<T> {
 export function aplicarFiltrosAjustes<T extends ConsultaFiltravelAjustes<T>>(consultaInicial: T, filtros: FiltrosAjustes): T {
   const { desde, antes } = limitesDoPeriodo(filtros);
   let consulta = consultaInicial;
-  if (filtros.transportadoraId) consulta = consulta.eq("transportadora_id", filtros.transportadoraId);
-  if (filtros.status) consulta = consulta.eq("status", filtros.status);
+  if (filtros.transportadoraId) consulta = consulta.in("transportadora_id", selecaoMulti(filtros.transportadoraId));
+  if (filtros.status) consulta = consulta.in("status", selecaoMulti(filtros.status));
   if (filtros.sinal) consulta = consulta.eq("sinal", filtros.sinal);
   if (desde) consulta = consulta.gte("data", desde);
   if (antes) consulta = consulta.lt("data", antes);

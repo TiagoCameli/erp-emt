@@ -15,6 +15,7 @@ import {
   MoneyText,
   StatusBadge,
   useFiltrosUrl,
+  FiltroSelectMulti,
 } from "@/components/canonicos";
 import { toast } from "@/components/canonicos/toast";
 import { Button } from "@/components/ui/button";
@@ -31,10 +32,11 @@ import {
   type DetectorId,
   type Severidade,
 } from "@/modules/frete/anomalias/detect";
-import { filtrarFacetado, selecao } from "@/modules/_shared/filtros-facetados";
+import { filtrarFacetado, selecao, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 import { linkDoFrete } from "@/modules/frete/anomalias/links";
 import type { AnomaliaFreteLista, FreteDaAnomalia } from "@/modules/frete/anomalias/queries";
 import { MAXIMO_MOTIVO, type Situacao } from "@/modules/frete/anomalias/schemas";
+import { escreverListaNaUrl } from "@/modules/financeiro/_shared/listas-na-url";
 
 /** Severidade no selo canônico: crítica no vermelho, atenção no âmbar, informação no cinza. */
 const STATUS_DA_SEVERIDADE: Record<Severidade, string> = {
@@ -61,8 +63,10 @@ function toneladas(valor: number): string {
 export interface AnomaliasFreteTabelaProps {
   anomalias: AnomaliaFreteLista[];
   situacao: Situacao;
-  severidade: Severidade | "";
-  regra: DetectorId | "";
+  /** Severidades marcadas, juntas por vírgula ("" = todas). */
+  severidade: string;
+  /** Regras marcadas, juntas por vírgula ("" = todas). */
+  regra: string;
   /** Recorte pela data da anomalia (yyyy-MM-dd), vazio = sem limite. */
   de: string;
   ate: string;
@@ -102,8 +106,8 @@ export function AnomaliasFreteTabela({
           selecionados: situacao === "todas" ? [] : [situacao],
           casa: (a, valor) => (valor === "conferidas" ? a.conferencia !== null : a.conferencia === null),
         },
-        severidade: { selecionados: selecao(severidade), chave: (a) => a.severity },
-        regra: { selecionados: selecao(regra), chave: (a) => a.detector },
+        severidade: { selecionados: selecaoMulti(severidade), chave: (a) => a.severity },
+        regra: { selecionados: selecaoMulti(regra), chave: (a) => a.detector },
       },
       [
         (a) => !de || a.data >= de,
@@ -292,9 +296,9 @@ export function AnomaliasFreteTabela({
             temValor: regra !== "",
             onLimpar: () => setMuitos({ regra: null }),
             elemento: (
-              <FiltroSelect
-                valor={regra}
-                onValorChange={(valor) => setMuitos({ regra: valor === "" ? null : valor })}
+              <FiltroSelectMulti
+                valores={selecaoMulti(regra)}
+                onValoresChange={(valores) => setMuitos({ regra: escreverListaNaUrl(valores) })}
                 opcoes={opcoes("regra", OPCOES_REGRA)}
                 todosRotulo="Todas as regras"
               />
@@ -307,9 +311,9 @@ export function AnomaliasFreteTabela({
             temValor: severidade !== "",
             onLimpar: () => setMuitos({ severidade: null }),
             elemento: (
-              <FiltroSelect
-                valor={severidade}
-                onValorChange={(valor) => setMuitos({ severidade: valor === "" ? null : valor })}
+              <FiltroSelectMulti
+                valores={selecaoMulti(severidade)}
+                onValoresChange={(valores) => setMuitos({ severidade: escreverListaNaUrl(valores) })}
                 opcoes={opcoes("severidade", OPCOES_SEVERIDADE)}
                 todosRotulo="Todas as severidades"
               />

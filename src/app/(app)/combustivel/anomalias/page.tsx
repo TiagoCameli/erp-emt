@@ -10,6 +10,7 @@ import type { DetectorId, Severidade } from "@/modules/combustivel/anomalias/det
 import { carregarAnomalias, listarSemSuprimento } from "@/modules/combustivel/anomalias/queries";
 import { situacaoDaUrl } from "@/modules/combustivel/anomalias/schemas";
 import { periodoOpcionalDaUrl, pontasDoPeriodo, SEM_LIMITE } from "@/modules/combustivel/_shared/filtro-global";
+import { lerCatalogoDaUrl } from "@/modules/financeiro/_shared/listas-na-url";
 
 /**
  * A detecção lê todas as saídas (o D3 e o D5 olham o banco inteiro, como na origem),
@@ -48,10 +49,9 @@ export default async function PaginaAnomalias({
   const modo = modoDaUrl(params.modo);
   const situacao = situacaoDaUrl(params.situacao);
   const revisao = situacaoDaUrl(params.revisao);
-  const severidadeUrl = primeiro(params.severidade);
-  const detectorUrl = primeiro(params.detector);
-  const severidade = (SEVERIDADES as readonly string[]).includes(severidadeUrl) ? (severidadeUrl as Severidade) : "";
-  const detector = (DETECTORES as readonly string[]).includes(detectorUrl) ? (detectorUrl as DetectorId) : "";
+  // Marcação múltipla: `?severidade=a,b`. Só passa o que é do catálogo.
+  const severidade = lerCatalogoDaUrl(params.severidade, SEVERIDADES).join(",");
+  const detector = lerCatalogoDaUrl(params.detector, DETECTORES).join(",");
 
   const [resultado, semSuprimento] = await Promise.all([carregarAnomalias(periodo, modo), listarSemSuprimento()]);
   const semSuprimentoPendentes = semSuprimento.filter((linha) => linha.revisao === null).length;

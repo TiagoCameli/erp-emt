@@ -2,11 +2,12 @@ import "server-only";
 
 import { createClient } from "@/lib/supabase/server";
 import { todasAsLinhas } from "@/lib/supabase/todas-as-linhas";
-import { facetasNoServidor, type FacetasPresentes } from "@/modules/_shared/filtros-facetados";
+import { facetasNoServidor, selecaoMulti, type FacetasPresentes } from "@/modules/_shared/filtros-facetados";
 
 import { ORDEM_GRAVIDADE } from "./formato";
 import type { AlertaLinha } from "./tipos";
 
+/** Cada campo aceita vários valores juntos por vírgula (marcação múltipla). */
 export interface FiltrosAlertas {
   contratoId?: string;
   gravidade?: string;
@@ -14,7 +15,7 @@ export interface FiltrosAlertas {
 
 /** O pedaço do builder do PostgREST que os filtros dos alertas usam. */
 interface ConsultaFiltravelAlertas<T> {
-  eq: (coluna: string, valor: string) => T;
+  in: (coluna: string, valores: readonly string[]) => T;
 }
 
 /**
@@ -23,8 +24,8 @@ interface ConsultaFiltravelAlertas<T> {
  */
 export function aplicarFiltrosAlertas<T extends ConsultaFiltravelAlertas<T>>(consultaInicial: T, filtros: FiltrosAlertas): T {
   let q = consultaInicial;
-  if (filtros.contratoId) q = q.eq("contrato_id", filtros.contratoId);
-  if (filtros.gravidade) q = q.eq("gravidade", filtros.gravidade);
+  if (filtros.contratoId) q = q.in("contrato_id", selecaoMulti(filtros.contratoId));
+  if (filtros.gravidade) q = q.in("gravidade", selecaoMulti(filtros.gravidade));
   return q;
 }
 

@@ -8,6 +8,7 @@ import { AlertasTabela } from "@/modules/medicao/alertas/components/alertas-tabe
 import { ROTULO_GRAVIDADE } from "@/modules/medicao/alertas/formato";
 import { carregarAlertas, facetasAlertas } from "@/modules/medicao/alertas/queries";
 import { listarContratos } from "@/modules/medicao/contratos/queries";
+import { lerListaDaUrl } from "@/modules/financeiro/_shared/listas-na-url";
 
 const RECURSO = "medicao.alertas" as const;
 
@@ -24,10 +25,9 @@ export default async function PaginaAlertas({
   if (!usuario || !temPermissao(usuario, RECURSO, "ver")) notFound();
 
   const params = await searchParams;
-  const contratoParam = primeiro(params.contrato);
-  const contratoId = idSchema.safeParse(contratoParam).success ? contratoParam : "";
-  const gravidadeParam = primeiro(params.gravidade);
-  const gravidade = Object.prototype.hasOwnProperty.call(ROTULO_GRAVIDADE, gravidadeParam) ? gravidadeParam : "";
+  // Marcação múltipla: `?contrato=a,b&gravidade=x,y`, só o que é válido passa.
+  const contratoId = lerListaDaUrl(params.contrato, (v) => idSchema.safeParse(v).success).join(",");
+  const gravidade = lerListaDaUrl(params.gravidade, (v) => Object.prototype.hasOwnProperty.call(ROTULO_GRAVIDADE, v)).join(",");
 
   const filtros = { contratoId: contratoId || undefined, gravidade: gravidade || undefined };
   const [contratos, alertas, facetas] = await Promise.all([

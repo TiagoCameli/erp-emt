@@ -20,6 +20,7 @@ const AJUSTES: Linha[] = [
 function builder(linhas: Linha[]) {
   const b = {
     eq: (coluna: string, valor: string) => builder(linhas.filter((l) => l[coluna] === valor)),
+    in: (coluna: string, valores: readonly string[]) => builder(linhas.filter((l) => valores.includes(l[coluna] as string))),
     gte: (coluna: string, valor: string) => builder(linhas.filter((l) => l[coluna] >= valor)),
     lt: (coluna: string, valor: string) => builder(linhas.filter((l) => l[coluna] < valor)),
     order: () => b,
@@ -57,6 +58,11 @@ describe("facetasAjustes", () => {
       status: ["rejeitado"],
       sinal: ["debito"],
     });
+  });
+
+  it("marcação múltipla: duas transportadoras somam os status das duas", async () => {
+    const r = ordenado(await facetasAjustes({ transportadoraId: "t1,t2" }));
+    expect(r.status).toEqual(["aprovado", "pendente_aprovacao", "rejeitado"]);
   });
 
   it("o período restringe todos os filtros de seleção", async () => {

@@ -2,7 +2,7 @@ import "server-only";
 
 import { createClient } from "@/lib/supabase/server";
 import { todasAsLinhas } from "@/lib/supabase/todas-as-linhas";
-import { facetasNoServidor, type FacetasPresentes } from "@/modules/_shared/filtros-facetados";
+import { facetasNoServidor, selecaoMulti, type FacetasPresentes } from "@/modules/_shared/filtros-facetados";
 
 import type { CasamentoSalvo, ItemCandidato } from "./de-para";
 import { situacaoDaLinhaReajuste } from "./formato";
@@ -372,7 +372,8 @@ export async function carregarConfigReajuste(contratoId: string): Promise<Config
  * Aba Reajuste: as medições enviadas e aprovadas (de um contrato ou de todos os visíveis) com o
  * reajuste que vale à esquerda. Ordem: contrato e medição mais recente primeiro.
  */
-export async function listarReajustes(filtro: { contratoId?: string; situacao?: SituacaoFiltroReajuste }): Promise<LinhaListaReajuste[]> {
+/** `contratoId` e `situacao` aceitam vários valores juntos por vírgula (marcação múltipla). */
+export async function listarReajustes(filtro: { contratoId?: string; situacao?: string }): Promise<LinhaListaReajuste[]> {
   const supabase = await createClient();
 
   type Medicao = { id: string; contrato_id: string; numero: number; periodo_inicio: string; periodo_fim: string; status: string };
@@ -393,7 +394,7 @@ export async function listarReajustes(filtro: { contratoId?: string; situacao?: 
         .from("mc_medicoes")
         .select("id, contrato_id, numero, periodo_inicio, periodo_fim, status")
         .in("status", ["enviada", "aprovada"]);
-      if (filtro.contratoId) q = q.eq("contrato_id", filtro.contratoId);
+      if (filtro.contratoId) q = q.in("contrato_id", selecaoMulti(filtro.contratoId));
       return q.order("contrato_id", { ascending: true }).order("numero", { ascending: false }).range(de, ate) as unknown as Faixa<Medicao>;
     }),
     supabase.from("mc_contratos").select("id, codigo, nome_obra").is("excluido_em", null),
@@ -401,7 +402,7 @@ export async function listarReajustes(filtro: { contratoId?: string; situacao?: 
       let q = supabase
         .from("mc_v_reajuste_medicao")
         .select("medicao_id, relatorio_id, sequencia, origem, situacao, total:total::text, diferenca:diferenca::text, relatorios");
-      if (filtro.contratoId) q = q.eq("contrato_id", filtro.contratoId);
+      if (filtro.contratoId) q = q.in("contrato_id", selecaoMulti(filtro.contratoId));
       return q.order("medicao_id", { ascending: true }).range(de, ate) as unknown as Faixa<Vigente>;
     }),
   ]);
@@ -415,7 +416,8 @@ export async function listarReajustes(filtro: { contratoId?: string; situacao?: 
     if (!c) continue;
     const v = vigentes.get(m.id) ?? null;
     const situacao = v?.situacao ?? null;
-    if (filtro.situacao && situacaoDaLinhaReajuste({ relatorioId: v?.relatorio_id ?? null, situacao }) !== filtro.situacao) continue;
+    if (filtro.situacao && !selecaoMulti(filtro.situacao).includes(situacaoDaLinhaReajuste({ relatorioId: v?.relatorio_id ?? null, situacao })))
+      continue;
     linhas.push({
       medicaoId: m.id,
       contratoId: m.contrato_id,
@@ -449,7 +451,7 @@ export type FacetaReajustes = "contrato" | "situacao";
  */
 export async function facetasReajustes(filtro: {
   contratoId?: string;
-  situacao?: SituacaoFiltroReajuste;
+  situacao?: string;
 }): Promise<FacetasPresentes<FacetaReajustes>> {
   return facetasNoServidor<LinhaListaReajuste, FacetaReajustes>(
     {

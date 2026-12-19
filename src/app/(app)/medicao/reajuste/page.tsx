@@ -8,6 +8,7 @@ import { ReajustesFiltros } from "@/modules/medicao/reajuste/components/reajuste
 import { ReajustesTabela } from "@/modules/medicao/reajuste/components/reajustes-tabela";
 import { situacaoFiltroReajuste } from "@/modules/medicao/reajuste/formato";
 import { facetasReajustes, listarReajustes } from "@/modules/medicao/reajuste/queries";
+import { lerListaDaUrl } from "@/modules/financeiro/_shared/listas-na-url";
 
 const RECURSO = "medicao.reajuste" as const;
 
@@ -29,9 +30,9 @@ export default async function PaginaReajuste({
   if (!usuario || !temPermissao(usuario, RECURSO, "ver")) notFound();
 
   const params = await searchParams;
-  const contratoParam = primeiro(params.contrato);
-  const contratoId = idSchema.safeParse(contratoParam).success ? contratoParam : "";
-  const situacao = situacaoFiltroReajuste(primeiro(params.situacao));
+  // Marcação múltipla: `?contrato=a,b&situacao=x,y`, só o que é válido passa.
+  const contratoId = lerListaDaUrl(params.contrato, (v) => idSchema.safeParse(v).success).join(",");
+  const situacao = lerListaDaUrl(params.situacao, (v) => situacaoFiltroReajuste(v) !== undefined).join(",") || undefined;
 
   const filtro = { contratoId: contratoId || undefined, situacao };
   const [contratos, linhas, facetas] = await Promise.all([

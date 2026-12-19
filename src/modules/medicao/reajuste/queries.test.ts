@@ -295,7 +295,10 @@ describe("listarReajustes", () => {
   it("filtra contrato e situação", async () => {
     lista();
     await listarReajustes({ contratoId: "c1" });
-    expect(estado.consultas.find((c) => c.tabela === "mc_medicoes")?.filtros).toMatchObject({ contrato_id: "c1" });
+    expect(estado.consultas.find((c) => c.tabela === "mc_medicoes")?.filtros).toMatchObject({ "contrato_id:in": ["c1"] });
+    lista();
+    await listarReajustes({ contratoId: "c1,c2" });
+    expect(estado.consultas.findLast((c) => c.tabela === "mc_medicoes")?.filtros).toMatchObject({ "contrato_id:in": ["c1", "c2"] });
     lista();
     expect((await listarReajustes({ situacao: "sem_relatorio" })).map((l) => l.medicaoId)).toEqual(["m3"]);
     lista();

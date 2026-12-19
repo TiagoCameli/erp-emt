@@ -7,6 +7,7 @@ import { DETECTORES, SEVERIDADES, type DetectorId, type Severidade } from "@/mod
 import { carregarAnomaliasFrete } from "@/modules/frete/anomalias/queries";
 import { situacaoDaUrl } from "@/modules/frete/anomalias/schemas";
 import { diaValido } from "@/modules/combustivel/relatorios/periodo";
+import { lerCatalogoDaUrl } from "@/modules/financeiro/_shared/listas-na-url";
 
 /** A detecção lê todos os fretes e pedidos, página por página. */
 export const maxDuration = 60;
@@ -32,10 +33,9 @@ export default async function PaginaAnomaliasFrete({
 
   const params = await searchParams;
   const situacao = situacaoDaUrl(params.situacao);
-  const severidadeUrl = primeiro(params.severidade);
-  const regraUrl = primeiro(params.regra);
-  const severidade = (SEVERIDADES as readonly string[]).includes(severidadeUrl) ? (severidadeUrl as Severidade) : "";
-  const regra = (DETECTORES as readonly string[]).includes(regraUrl) ? (regraUrl as DetectorId) : "";
+  // Marcação múltipla: `?severidade=a,b`. Só passa o que é do catálogo.
+  const severidade = lerCatalogoDaUrl(params.severidade, SEVERIDADES).join(",");
+  const regra = lerCatalogoDaUrl(params.regra, DETECTORES).join(",");
   const de = diaValido(primeiro(params.de)) ?? "";
   const ate = diaValido(primeiro(params.ate)) ?? "";
 

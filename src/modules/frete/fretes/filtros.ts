@@ -1,7 +1,8 @@
 import { casaBusca, textoPesquisavel } from "@/lib/busca";
-import { filtrarFacetado, selecao, type ResultadoFacetado } from "@/modules/_shared/filtros-facetados";
+import { filtrarFacetado, selecaoMulti, type ResultadoFacetado } from "@/modules/_shared/filtros-facetados";
 import { dataIsoValida, ROTULO_TIPO_FRETE, TIPOS_FRETE, type TipoFrete } from "@/modules/frete/fretes/schemas";
 import type { FreteLinha } from "@/modules/frete/fretes/tipos";
+import { lerCatalogoDaUrl, lerListaDaUrl } from "@/modules/financeiro/_shared/listas-na-url";
 
 /**
  * Filtros da aba Fretes: como saem da URL, como filtram a lista e os presets rápidos.
@@ -35,7 +36,8 @@ export const CHAVES_FILTRO_FRETES = {
 export interface FiltrosFretes {
   /** Busca universal: NF, rota, transportadora, placa, material, valor, data... */
   busca: string;
-  tipo: TipoFrete | "";
+  /** Tipos marcados, juntos por vírgula ("" = todos). */
+  tipo: string;
   obraId: string;
   transportadoraId: string;
   /** Dia da saída, yyyy-mm-dd, inclusivo. */
@@ -86,6 +88,11 @@ function uuid(valor: string | string[] | undefined): string {
   return UUID.test(bruto) ? bruto : "";
 }
 
+/** Marcação múltipla: `?obra=a,b`. Guarda os ids válidos juntos por vírgula ("" = todos). */
+function uuids(valor: string | string[] | undefined): string {
+  return lerListaDaUrl(valor, (item) => UUID.test(item)).join(",");
+}
+
 /**
  * Placa comparável: maiúscula, sem hífen, espaço ou ponto. "sqs-7e71" e "SQS7E71" são a
  * mesma carreta. O cadastro já grava assim (o formulário põe em maiúscula), mas a carga
@@ -103,19 +110,20 @@ function dia(valor: string | string[] | undefined): string {
 /** Lê e valida. Parâmetro inválido é ignorado. */
 export function lerFiltrosFretes(params: Parametros): FiltrosFretes {
   const C = CHAVES_FILTRO_FRETES;
-  const tipo = texto(params[C.tipo]);
   return {
     busca: texto(params[C.busca]).slice(0, 100),
-    tipo: (TIPOS_FRETE as readonly string[]).includes(tipo) ? (tipo as TipoFrete) : "",
-    obraId: uuid(params[C.obra]),
-    transportadoraId: uuid(params[C.transportadora]),
+    tipo: lerCatalogoDaUrl(params[C.tipo], TIPOS_FRETE).join(","),
+    obraId: uuids(params[C.obra]),
+    transportadoraId: uuids(params[C.transportadora]),
     de: dia(params[C.de]),
     ate: dia(params[C.ate]),
     motorista: texto(params[C.motorista]).slice(0, 100),
-    placa: normalizarPlaca(texto(params[C.placa]).slice(0, 20)),
-    insumoId: uuid(params[C.material]),
-    origemId: uuid(params[C.origem]),
-    destinoId: uuid(params[C.destino]),
+    placa: lerListaDaUrl(params[C.placa], (item) => normalizarPlaca(item) !== "")
+      .map((item) => normalizarPlaca(item).slice(0, 20))
+      .join(","),
+    insumoId: uuids(params[C.material]),
+    origemId: uuids(params[C.origem]),
+    destinoId: uuids(params[C.destino]),
     semChegada: texto(params[C.semChegada]) === "sim",
     excluidos: texto(params[C.excluidos]) === "sim",
     // Até 200 ids válidos; o resto é ignorado, como todo parâmetro inválido.
@@ -140,13 +148,13 @@ export function filtrarFretesFacetado(
   return filtrarFacetado<FreteLinha, FacetaFrete>(
     fretes,
     {
-      tipo: { selecionados: selecao(filtros.tipo), chave: (f) => f.tipo },
-      obra: { selecionados: selecao(filtros.obraId), chave: (f) => f.centroCustoId },
-      transportadora: { selecionados: selecao(filtros.transportadoraId), chave: (f) => f.transportadoraId },
-      placa: { selecionados: selecao(filtros.placa), chave: (f) => normalizarPlaca(f.placaCarreta) },
-      material: { selecionados: selecao(filtros.insumoId), chave: (f) => f.insumoId },
-      origem: { selecionados: selecao(filtros.origemId), chave: (f) => f.origemId },
-      destino: { selecionados: selecao(filtros.destinoId), chave: (f) => f.destinoId },
+      tipo: { selecionados: selecaoMulti(filtros.tipo), chave: (f) => f.tipo },
+      obra: { selecionados: selecaoMulti(filtros.obraId), chave: (f) => f.centroCustoId },
+      transportadora: { selecionados: selecaoMulti(filtros.transportadoraId), chave: (f) => f.transportadoraId },
+      placa: { selecionados: selecaoMulti(filtros.placa), chave: (f) => normalizarPlaca(f.placaCarreta) },
+      material: { selecionados: selecaoMulti(filtros.insumoId), chave: (f) => f.insumoId },
+      origem: { selecionados: selecaoMulti(filtros.origemId), chave: (f) => f.origemId },
+      destino: { selecionados: selecaoMulti(filtros.destinoId), chave: (f) => f.destinoId },
     },
     [
       (f) => !ids || ids.has(f.id),

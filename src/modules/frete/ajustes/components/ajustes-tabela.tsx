@@ -15,10 +15,11 @@ import {
   MoneyText,
   StatusBadge,
   useFiltrosUrl,
+  FiltroSelectMulti,
 } from "@/components/canonicos";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { formatarData } from "@/lib/formatadores";
-import { restringirOpcoes, selecao, type FacetasPresentes } from "@/modules/_shared/filtros-facetados";
+import { restringirOpcoes, selecao, type FacetasPresentes, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 import { CHAVES_FILTRO_AJUSTES as CHAVE, rotaDoAjuste, type FacetaAjustes } from "@/modules/frete/ajustes/filtros";
 import {
   contaNoSaldo,
@@ -30,6 +31,7 @@ import {
 import { SINAIS_AJUSTE } from "@/modules/frete/ajustes/schemas";
 import type { AjusteLista } from "@/modules/frete/ajustes/queries";
 import { somar } from "@/modules/frete/conta-corrente/extrato";
+import { escreverListaNaUrl } from "@/modules/financeiro/_shared/listas-na-url";
 
 const OPCOES_STATUS = STATUS_AJUSTE.map((s) => ({ valor: s, rotulo: ROTULO_STATUS_AJUSTE[s] }));
 const OPCOES_SINAL = SINAIS_AJUSTE.map((s) => ({ valor: s, rotulo: ROTULO_SINAL[s] }));
@@ -124,12 +126,21 @@ export function AjustesTabela({ ajustes, transportadoras, transportadoraId, stat
   // Cada filtro só oferece o que existe com os outros aplicados (ver `_shared/filtros-facetados`).
   function facetar(id: FacetaAjustes, base: { valor: string; rotulo: string }[], valor: string) {
     if (!facetas) return base;
-    return restringirOpcoes(base, new Set(facetas[id]), selecao(valor));
+    return restringirOpcoes(base, new Set(facetas[id]), selecaoMulti(valor));
   }
 
   const noSaldo = ajustes.filter((a) => contaNoSaldo(a.status));
   const pendentes = ajustes.filter((a) => a.status === "pendente_aprovacao");
   const liquido = (lista: AjusteLista[]) => somar(lista.map((a) => (a.sinal === "credito" ? a.valor : -a.valor)));
+
+  const filtroMulti = (chave: string, valor: string, opcoes: { valor: string; rotulo: string }[], todos: string) => (
+    <FiltroSelectMulti
+      valores={selecaoMulti(valor)}
+      onValoresChange={(valores) => setMuitos({ [chave]: escreverListaNaUrl(valores) })}
+      opcoes={opcoes}
+      todosRotulo={todos}
+    />
+  );
 
   const filtroSelect = (chave: string, valor: string, opcoes: { valor: string; rotulo: string }[], todos: string) => (
     <FiltroSelect
@@ -155,7 +166,7 @@ export function AjustesTabela({ ajustes, transportadoras, transportadoraId, stat
             fixo: true,
             temValor: transportadoraId !== "",
             onLimpar: () => setMuitos({ [CHAVE.transportadora]: null }),
-            elemento: filtroSelect(
+            elemento: filtroMulti(
               CHAVE.transportadora,
               transportadoraId,
               facetar(
@@ -171,7 +182,7 @@ export function AjustesTabela({ ajustes, transportadoras, transportadoraId, stat
             rotulo: "Status",
             temValor: status !== "",
             onLimpar: () => setMuitos({ [CHAVE.status]: null }),
-            elemento: filtroSelect(CHAVE.status, status, facetar("status", OPCOES_STATUS, status), "Todos os status"),
+            elemento: filtroMulti(CHAVE.status, status, facetar("status", OPCOES_STATUS, status), "Todos os status"),
           },
           {
             id: "sinal",
