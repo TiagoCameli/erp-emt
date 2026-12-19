@@ -6,6 +6,7 @@ import {
   type TipoConsumidor,
 } from "@/modules/combustivel/_shared/rotulos";
 import { lerCatalogoDaUrl, lerListaDaUrl, lerUuidsDaUrl, UUID } from "@/modules/financeiro/_shared/listas-na-url";
+import { selecaoMulti } from "@/modules/_shared/filtros-facetados";
 
 /**
  * Filtros da lista de Saídas (abastecimentos): como saem da URL e como entram na consulta.
@@ -106,8 +107,10 @@ export interface FiltrosAbastecimentos {
   placas: string[];
   visao: VisaoSaida;
   origensExternas: OrigemExterna[];
-  origem?: OrigemSaida;
-  canal?: Canal;
+  /** Origens marcadas, juntas por vírgula (marcação múltipla). */
+  origem?: string;
+  /** Canais marcados, juntos por vírgula. */
+  canal?: string;
   /**
    * "Mostrar excluídos": a lista mostra as da lixeira. A página só aceita para quem
    * pode restaurar; para o resto, o parâmetro é ignorado.
@@ -193,8 +196,8 @@ export function lerFiltrosAbastecimentos(params: Parametros, opcoes: OpcoesLeitu
     placas: modo === "carretas" ? lerListaDaUrl(params.placa, textoLivre) : [],
     visao,
     origensExternas: visao === "externas" ? lerCatalogoDaUrl(params.externa, ORIGENS_EXTERNAS) : [],
-    origem: catalogo(params.origem, ORIGENS_SAIDA),
-    canal: catalogo(params.canal, CANAIS),
+    origem: lerCatalogoDaUrl(params.origem, ORIGENS_SAIDA).join(",") || undefined,
+    canal: lerCatalogoDaUrl(params.canal, CANAIS).join(",") || undefined,
     excluidos: texto(params.excluidos) === "sim" ? true : undefined,
     ordem: catalogo(params.ordem, IDS_ORDEM) ?? "data",
     direcao: texto(params.direcao) === "asc" ? "asc" : "desc",
@@ -292,8 +295,8 @@ export function aplicarFiltrosAbastecimentos<T extends ConsultaFiltravelAbasteci
   if (filtros.operadores.length > 0) consulta = consulta.in("motorista", filtros.operadores);
   if (filtros.transportadoraIds.length > 0) consulta = consulta.in("transportadora_id", filtros.transportadoraIds);
   if (filtros.placas.length > 0) consulta = consulta.in("placa", filtros.placas);
-  if (filtros.origem) consulta = consulta.eq("origem", filtros.origem);
-  if (filtros.canal) consulta = consulta.eq("canal", filtros.canal);
+  if (filtros.origem) consulta = consulta.in("origem", selecaoMulti(filtros.origem));
+  if (filtros.canal) consulta = consulta.in("canal", selecaoMulti(filtros.canal));
 
   if (visao === "internas") {
     consulta = consulta.eq("origem", "tanque").filter("tanque_id", "not.is", null);

@@ -208,8 +208,8 @@ describe("aplicarFiltrosAbastecimentos", () => {
       `in tanque_id ${ID}`,
       `in insumo_id ${ID}`,
       "in motorista Joao",
-      "eq origem tanque",
-      "eq canal computador",
+      "in origem tanque",
+      "in canal computador",
     ]);
   });
 
