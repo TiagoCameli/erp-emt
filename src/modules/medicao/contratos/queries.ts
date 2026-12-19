@@ -4,7 +4,7 @@ import { eventosDoAuditLog, type EventoTrilha } from "@/components/canonicos";
 import { createClient } from "@/lib/supabase/server";
 import { todasAsLinhas } from "@/lib/supabase/todas-as-linhas";
 import { resolverNomesAuditLog } from "@/lib/trilha-nomes";
-import { facetasNoServidor, type FacetasPresentes } from "@/modules/_shared/filtros-facetados";
+import { facetasNoServidor, type FacetasPresentes, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 
 /** Leitura do cadastro de contrato. A RLS já filtra pela lista do contrato (D3). */
 
@@ -57,8 +57,9 @@ export async function listarContratos(filtros: { status?: string; tipo?: string;
       .select("id, codigo, nome_obra, numero_contrato, contratante_nome, contratante_tipo, valor_inicial, status, excluido_em, motivo_exclusao")
       .order("codigo"),
     {
-      status: filtros.status ? [filtros.status] : [],
-      tipos: filtros.tipo ? [filtros.tipo] : [],
+      // Marcação múltipla: status e tipo chegam juntos por vírgula.
+      status: selecaoMulti(filtros.status),
+      tipos: selecaoMulti(filtros.tipo),
       lixeira: filtros.lixeira,
     },
   );

@@ -12,6 +12,7 @@ import {
   EmptyState,
   FiltroBusca,
   FiltroSelect,
+  FiltroSelectMulti,
   StatusBadge,
 } from "@/components/canonicos";
 import { useFiltroSessao } from "@/components/canonicos/use-filtro-sessao";
@@ -23,7 +24,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { casaBusca, textoPesquisavel } from "@/lib/busca";
-import { filtrarFacetado, selecao } from "@/modules/_shared/filtros-facetados";
+import { filtrarFacetado, juntarSelecao, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 import {
   APLICACOES_OLEO,
   ROTULO_APLICACAO_OLEO,
@@ -73,7 +74,7 @@ export function TiposOleoTabela({ tipos, podeEditar, podeExcluir, onEditar }: Ti
           selecionados: status === "todos" ? [] : [status],
           casa: (tipo, valor) => (valor === "ativos") === tipo.ativo,
         },
-        aplicacao: { selecionados: selecao(aplicacao), chave: (tipo) => tipo.aplicacao },
+        aplicacao: { selecionados: selecaoMulti(aplicacao), chave: (tipo) => tipo.aplicacao },
       },
       [
         // Busca universal (src/lib/busca.ts): tudo o que a linha carrega.
@@ -208,9 +209,9 @@ export function TiposOleoTabela({ tipos, podeEditar, podeExcluir, onEditar }: Ti
             temValor: aplicacao !== "",
             onLimpar: () => setAplicacao(""),
             elemento: (
-              <FiltroSelect
-                valor={aplicacao}
-                onValorChange={setAplicacao}
+              <FiltroSelectMulti
+                valores={selecaoMulti(aplicacao)}
+                onValoresChange={(valores) => setAplicacao(juntarSelecao(valores))}
                 opcoes={opcoes("aplicacao", OPCOES_APLICACAO)}
                 placeholder="Aplicação"
                 todosRotulo="Todas as aplicações"

@@ -1,7 +1,7 @@
 import {
   filtrarFacetado,
-  selecao,
   type ResultadoFacetado,
+  selecaoMulti,
 } from "@/modules/_shared/filtros-facetados";
 import { casaBusca, textoPesquisavel } from "@/lib/busca";
 import { facetaAtivo } from "@/modules/cadastros/_shared/faceta-ativo";
@@ -45,11 +45,11 @@ export function filtrarObras(
     obras,
     {
       status: facetaAtivo(filtros.status),
-      situacao: { selecionados: selecao(filtros.situacao), chave: (o) => o.status },
-      cliente: { selecionados: selecao(filtros.clienteId), chave: (o) => o.clienteId },
-      uf: { selecionados: selecao(filtros.uf), chave: (o) => o.uf },
-      rodovia: { selecionados: selecao(filtros.rodovia), chave: (o) => o.rodovia },
-      lote: { selecionados: selecao(filtros.lote), chave: (o) => o.lote },
+      situacao: { selecionados: selecaoMulti(filtros.situacao), chave: (o) => o.status },
+      cliente: { selecionados: selecaoMulti(filtros.clienteId), chave: (o) => o.clienteId },
+      uf: { selecionados: selecaoMulti(filtros.uf), chave: (o) => o.uf },
+      rodovia: { selecionados: selecaoMulti(filtros.rodovia), chave: (o) => o.rodovia },
+      lote: { selecionados: selecaoMulti(filtros.lote), chave: (o) => o.lote },
     },
     [
       // Datas em "YYYY-MM-DD": comparação de string já é cronológica. Obra sem

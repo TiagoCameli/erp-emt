@@ -12,6 +12,7 @@ import {
   EmptyState,
   FiltroBusca,
   FiltroSelect,
+  FiltroSelectMulti,
   FiltroValor,
   MoneyText,
   StatusBadge,
@@ -26,7 +27,7 @@ import {
 import { opcoesDistintas } from "@/modules/cadastros/_shared/opcoes-filtro";
 import { removerFuncao } from "@/modules/cadastros/funcoes/actions";
 import type { FuncaoLista } from "@/modules/cadastros/funcoes/queries";
-import { filtrarFacetado, selecao } from "@/modules/_shared/filtros-facetados";
+import { filtrarFacetado, juntarSelecao, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 import { facetaAtivo } from "@/modules/cadastros/_shared/faceta-ativo";
 import { useFiltroSessao } from "@/components/canonicos/use-filtro-sessao";
 
@@ -81,7 +82,7 @@ export function FuncoesTabela({
       funcoes,
       {
         status: facetaAtivo<FuncaoLista>(status),
-        cbo: { selecionados: selecao(cbo), chave: (funcao) => funcao.cbo },
+        cbo: { selecionados: selecaoMulti(cbo), chave: (funcao) => funcao.cbo },
       },
       [
         // Função sem salário base sai quando há faixa pedida: não há como dizer
@@ -247,9 +248,9 @@ export function FuncoesTabela({
             temValor: cbo !== "",
             onLimpar: () => setCbo(""),
             elemento: (
-              <FiltroSelect
-                valor={cbo}
-                onValorChange={setCbo}
+              <FiltroSelectMulti
+                valores={selecaoMulti(cbo)}
+                onValoresChange={(valores) => setCbo(juntarSelecao(valores))}
                 opcoes={opcoes("cbo", opcoesCbo)}
                 placeholder="CBO"
                 todosRotulo="Todos os CBOs"

@@ -5,6 +5,7 @@ import { todasAsLinhas } from "@/lib/supabase/todas-as-linhas";
 import {
   facetasNoServidor,
   type FacetasPresentes,
+  selecaoMulti,
 } from "@/modules/_shared/filtros-facetados";
 import {
   ORIGENS_MEDICAO,
@@ -73,6 +74,7 @@ export type FiltrosMedicoes = Omit<ListarMedicoesParams, "pagina" | "tamanho">;
 /** O pedaço do builder do PostgREST que os filtros das leituras usam. */
 interface ConsultaFiltravelMedicoes<T> {
   eq: (coluna: string, valor: string) => T;
+  in: (coluna: string, valores: readonly string[]) => T;
   gte: (coluna: string, valor: string) => T;
   lte: (coluna: string, valor: string) => T;
 }
@@ -86,7 +88,8 @@ function aplicarFiltrosMedicoes<T extends ConsultaFiltravelMedicoes<T>>(
   filtros: FiltrosMedicoes,
 ): T {
   let consulta = consultaInicial;
-  if (filtros.equipamentoId) consulta = consulta.eq("equipamento_id", filtros.equipamentoId);
+  // Equipamentos marcados, juntos por vírgula (marcação múltipla).
+  if (filtros.equipamentoId) consulta = consulta.in("equipamento_id", selecaoMulti(filtros.equipamentoId));
   // `data` é DATE: a string yyyy-MM-dd compara direto, sem fuso.
   if (filtros.de) consulta = consulta.gte("data", filtros.de);
   if (filtros.ate) consulta = consulta.lte("data", filtros.ate);

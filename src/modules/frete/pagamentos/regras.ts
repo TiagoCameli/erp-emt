@@ -1,5 +1,5 @@
 import { CASAS_VALOR_OPERACIONAL } from "@/lib/casas-decimais";
-import { filtrarFacetado, selecao, type ResultadoFacetado } from "@/modules/_shared/filtros-facetados";
+import { filtrarFacetado, type ResultadoFacetado, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 import { somarValoresOperacionais } from "@/modules/manutencao/servicos/formato";
 import { textoParaNumero } from "@/modules/manutencao/servicos/numero";
 
@@ -229,12 +229,12 @@ export function filtrarPagamentosFacetado<T extends PagamentoFiltravel>(
   const resultado = filtrarFacetado<T, FacetaPagamento>(
     pagamentos,
     {
-      transportadora: { selecionados: selecao(filtros.transportadoraId), chave: (p) => p.transportadoraId },
-      metodo: { selecionados: selecao(filtros.metodo), chave: (p) => p.metodo },
-      pagoPor: { selecionados: selecao(filtros.pagoPor), chave: (p) => p.pagoPor },
+      transportadora: { selecionados: selecaoMulti(filtros.transportadoraId), chave: (p) => p.transportadoraId },
+      metodo: { selecionados: selecaoMulti(filtros.metodo), chave: (p) => p.metodo },
+      pagoPor: { selecionados: selecaoMulti(filtros.pagoPor), chave: (p) => p.pagoPor },
     },
     [
-      (p) => !filtros.mes || p.mesReferencia.slice(0, 7) === filtros.mes,
+      (p) => !filtros.mes || selecaoMulti(filtros.mes).includes(p.mesReferencia.slice(0, 7)),
       (p) => !filtros.de || p.data >= filtros.de,
       (p) => !filtros.ate || p.data <= filtros.ate,
     ],

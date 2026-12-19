@@ -12,6 +12,7 @@ import {
   EmptyState,
   FiltroBusca,
   FiltroSelect,
+  FiltroSelectMulti,
   StatusBadge,
   type FiltroConfiguravel,
 } from "@/components/canonicos";
@@ -36,7 +37,7 @@ import {
   type TipoCategoriaFinanceira,
 } from "@/modules/cadastros/categorias-financeiras/schemas";
 import { CategoriasFormDrawer } from "./categorias-form-drawer";
-import { filtrarFacetado, selecao } from "@/modules/_shared/filtros-facetados";
+import { filtrarFacetado, juntarSelecao, selecao, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 import { facetaAtivo } from "@/modules/cadastros/_shared/faceta-ativo";
 import { useFiltroSessao } from "@/components/canonicos/use-filtro-sessao";
 
@@ -179,9 +180,9 @@ export function CategoriasTabela({
       categorias,
       {
         status: facetaAtivo<CategoriaFinanceiraLista>(status),
-        tipo: { selecionados: selecao(tipo), chave: (c) => c.tipo },
-        natureza: { selecionados: selecao(natureza), chave: (c) => c.natureza },
-        pai: { selecionados: selecao(paiId), chave: (c) => c.paiId },
+        tipo: { selecionados: selecaoMulti(tipo), chave: (c) => c.tipo },
+        natureza: { selecionados: selecaoMulti(natureza), chave: (c) => c.natureza },
+        pai: { selecionados: selecaoMulti(paiId), chave: (c) => c.paiId },
         nivel: {
           selecionados: selecao(nivel),
           casa: (c, valor) =>
@@ -321,9 +322,9 @@ export function CategoriasTabela({
       temValor: tipo !== "",
       onLimpar: () => mudarTipo(""),
       elemento: (
-        <FiltroSelect
-          valor={tipo}
-          onValorChange={mudarTipo}
+        <FiltroSelectMulti
+          valores={selecaoMulti(tipo)}
+          onValoresChange={(valores) => mudarTipo(juntarSelecao(valores))}
           opcoes={opcoes("tipo", OPCOES_TIPO)}
           placeholder="Tipo"
           todosRotulo="Todos os tipos"
@@ -337,9 +338,9 @@ export function CategoriasTabela({
       temValor: natureza !== "",
       onLimpar: () => mudarNatureza(""),
       elemento: (
-        <FiltroSelect
-          valor={natureza}
-          onValorChange={mudarNatureza}
+        <FiltroSelectMulti
+          valores={selecaoMulti(natureza)}
+          onValoresChange={(valores) => mudarNatureza(juntarSelecao(valores))}
           opcoes={opcoes("natureza", OPCOES_NATUREZA)}
           placeholder="Natureza"
           todosRotulo="Todas as naturezas"
@@ -368,9 +369,9 @@ export function CategoriasTabela({
       temValor: paiId !== "",
       onLimpar: () => mudarPai(""),
       elemento: (
-        <FiltroSelect
-          valor={paiId}
-          onValorChange={mudarPai}
+        <FiltroSelectMulti
+          valores={selecaoMulti(paiId)}
+          onValoresChange={(valores) => mudarPai(juntarSelecao(valores))}
           opcoes={opcoes("pai", opcoesPai)}
           placeholder="Categoria pai"
           todosRotulo="Todas as categorias pai"

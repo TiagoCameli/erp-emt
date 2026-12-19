@@ -13,6 +13,7 @@ import {
   FiltroBusca,
   FiltroPeriodo,
   FiltroSelect,
+  FiltroSelectMulti,
   GradeKpis,
   KPICard,
 } from "@/components/canonicos";
@@ -21,7 +22,7 @@ import { Button } from "@/components/ui/button";
 import { casaBusca, textoPesquisavel } from "@/lib/busca";
 import { formatarData, formatarQuantidade } from "@/lib/formatadores";
 import { cn } from "@/lib/utils";
-import { filtrarFacetado, selecao } from "@/modules/_shared/filtros-facetados";
+import { filtrarFacetado, juntarSelecao, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 import { ROTULO_ORIGEM } from "@/modules/estoque/components/posicao-tabela";
 import { resumoDoLocal, saldosAtuais, type SaldoAtualLinha } from "@/modules/estoque/movimentacoes/calculo";
 import type { MovimentoLinha, TipoMovimento } from "@/modules/estoque/movimentacoes/queries";
@@ -154,7 +155,7 @@ export function MovimentacoesTela({ movimentos }: MovimentacoesTelaProps) {
         saldos,
         {
           tipoLocal: {
-            selecionados: selecao(tipoLocalSaldo),
+            selecionados: selecaoMulti(tipoLocalSaldo),
             chave: (linha) => linha.localTipo,
           },
         },
@@ -184,11 +185,11 @@ export function MovimentacoesTela({ movimentos }: MovimentacoesTelaProps) {
         doLocal,
         {
           tipo: {
-            selecionados: selecao(tipo),
+            selecionados: selecaoMulti(tipo),
             chave: (movimento) => movimento.tipo,
           },
           origem: {
-            selecionados: selecao(origem),
+            selecionados: selecaoMulti(origem),
             chave: (movimento) => movimento.origem,
           },
         },
@@ -405,9 +406,9 @@ export function MovimentacoesTela({ movimentos }: MovimentacoesTelaProps) {
                 temValor: tipoLocalSaldo !== "",
                 onLimpar: () => setTipoLocalSaldo(""),
                 elemento: (
-                  <FiltroSelect
-                    valor={tipoLocalSaldo}
-                    onValorChange={setTipoLocalSaldo}
+                  <FiltroSelectMulti
+                    valores={selecaoMulti(tipoLocalSaldo)}
+                    onValoresChange={(valores) => setTipoLocalSaldo(juntarSelecao(valores))}
                     opcoes={saldosFiltrados.opcoes(
                       "tipoLocal",
                       (Object.keys(ROTULO_LOCAL) as MovimentoLinha["localTipo"][]).map((valor) => ({
@@ -498,9 +499,9 @@ export function MovimentacoesTela({ movimentos }: MovimentacoesTelaProps) {
                 temValor: tipo !== "",
                 onLimpar: () => setTipo(""),
                 elemento: (
-                  <FiltroSelect
-                    valor={tipo}
-                    onValorChange={setTipo}
+                  <FiltroSelectMulti
+                    valores={selecaoMulti(tipo)}
+                    onValoresChange={(valores) => setTipo(juntarSelecao(valores))}
                     opcoes={opcoes(
                       "tipo",
                       (Object.keys(ROTULO_TIPO) as TipoMovimento[]).map((valor) => ({
@@ -519,9 +520,9 @@ export function MovimentacoesTela({ movimentos }: MovimentacoesTelaProps) {
                 temValor: origem !== "",
                 onLimpar: () => setOrigem(""),
                 elemento: (
-                  <FiltroSelect
-                    valor={origem}
-                    onValorChange={setOrigem}
+                  <FiltroSelectMulti
+                    valores={selecaoMulti(origem)}
+                    onValoresChange={(valores) => setOrigem(juntarSelecao(valores))}
                     opcoes={opcoes(
                       "origem",
                       (Object.keys(ROTULO_ORIGEM) as OrigemPosicao[]).map((valor) => ({

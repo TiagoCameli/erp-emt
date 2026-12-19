@@ -12,7 +12,7 @@ import {
   EmptyState,
   FiltroBusca,
   FiltroPeriodo,
-  FiltroSelect,
+  FiltroSelectMulti,
   StatusBadge,
 } from "@/components/canonicos";
 import { Button } from "@/components/ui/button";
@@ -35,7 +35,7 @@ import {
   TIPOS_DOCUMENTO,
 } from "@/modules/rh/documentos/schemas";
 import { noPeriodo } from "@/modules/rh/_shared/filtros";
-import { filtrarFacetado, selecao } from "@/modules/_shared/filtros-facetados";
+import { filtrarFacetado, juntarSelecao, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 import type { ColaboradorOpcao } from "@/modules/rh/_shared/queries";
 import { DocumentoFormDrawer } from "./documento-form-drawer";
 import { useFiltroSessao } from "@/components/canonicos/use-filtro-sessao";
@@ -150,13 +150,13 @@ export function DocumentosTabela({
     return filtrarFacetado(
       documentos,
       {
-        tipo: { selecionados: selecao(tipo), chave: (item) => item.tipo },
+        tipo: { selecionados: selecaoMulti(tipo), chave: (item) => item.tipo },
         situacao: {
-          selecionados: selecao(situacao),
+          selecionados: selecaoMulti(situacao),
           chave: (item) => item.situacao,
         },
         colaborador: {
-          selecionados: selecao(colaboradorId),
+          selecionados: selecaoMulti(colaboradorId),
           chave: (item) => item.colaboradorId,
         },
       },
@@ -318,9 +318,9 @@ export function DocumentosTabela({
             temValor: tipo !== "",
             onLimpar: () => setTipo(""),
             elemento: (
-              <FiltroSelect
-                valor={tipo}
-                onValorChange={setTipo}
+              <FiltroSelectMulti
+                valores={selecaoMulti(tipo)}
+                onValoresChange={(valores) => setTipo(juntarSelecao(valores))}
                 opcoes={opcoes("tipo", opcoesTipo)}
                 placeholder="Tipo"
                 todosRotulo="Todos os tipos"
@@ -333,9 +333,9 @@ export function DocumentosTabela({
             temValor: situacao !== "",
             onLimpar: () => setSituacao(""),
             elemento: (
-              <FiltroSelect
-                valor={situacao}
-                onValorChange={setSituacao}
+              <FiltroSelectMulti
+                valores={selecaoMulti(situacao)}
+                onValoresChange={(valores) => setSituacao(juntarSelecao(valores))}
                 opcoes={opcoes("situacao", OPCOES_SITUACAO)}
                 placeholder="Situação"
                 todosRotulo="Todas as situações"
@@ -349,9 +349,9 @@ export function DocumentosTabela({
             temValor: colaboradorId !== "",
             onLimpar: () => setColaboradorId(""),
             elemento: (
-              <FiltroSelect
-                valor={colaboradorId}
-                onValorChange={setColaboradorId}
+              <FiltroSelectMulti
+                valores={selecaoMulti(colaboradorId)}
+                onValoresChange={(valores) => setColaboradorId(juntarSelecao(valores))}
                 opcoes={opcoes("colaborador", opcoesColaborador)}
                 placeholder="Colaborador"
                 todosRotulo="Todos os colaboradores"

@@ -8,7 +8,7 @@ import {
   DataTable,
   EmptyState,
   FiltroBusca,
-  FiltroSelect,
+  FiltroSelectMulti,
   GradeKpis,
   KPICard,
   MoneyText,
@@ -24,7 +24,7 @@ import {
   resumirSaldos,
   valorEmEstoque,
 } from "@/modules/manutencao/almoxarifado/calculo";
-import { filtrarFacetado, selecao } from "@/modules/_shared/filtros-facetados";
+import { filtrarFacetado, juntarSelecao, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 import type { Opcao, SaldoLinha } from "@/modules/manutencao/almoxarifado/queries";
 
 type FiltroSituacao = "todos" | "com_saldo" | "zerados" | "abaixo";
@@ -76,11 +76,14 @@ export interface SaldosTabelaProps {
 export function SaldosTabela({ saldos, depositos }: SaldosTabelaProps) {
   const [busca, setBusca] = useFiltroSessao("busca", "");
   const [deposito, setDeposito] = useFiltroSessao("deposito", "");
-  const [situacao, setSituacao] = useFiltroSessao<FiltroSituacao>(
-    "situacao",
-    "todos",
-    SITUACOES,
+  // Marcação múltipla: as situações ficam juntas por vírgula na sessão. O
+  // "todos" que uma sessão antiga tenha guardado vira "nenhuma marcada".
+  const [situacaoSalva, setSituacao] = useFiltroSessao("situacao", "");
+  const situacoes = selecaoMulti(situacaoSalva).filter(
+    (valor): valor is FiltroSituacao =>
+      valor !== "todos" && (SITUACOES as readonly string[]).includes(valor),
   );
+  const situacao = juntarSelecao(situacoes);
 
   const linhas = React.useMemo<LinhaTabela[]>(
     () =>
@@ -94,7 +97,7 @@ export function SaldosTabela({ saldos, depositos }: SaldosTabelaProps) {
 
   const doRecorte = React.useMemo(() => {
     return linhas.filter((linha) => {
-      if (deposito && linha.depositoId !== deposito) return false;
+      if (deposito && !selecaoMulti(deposito).includes(linha.depositoId)) return false;
       return casaBuscaSaldo(linha, busca);
     });
   }, [linhas, busca, deposito]);
@@ -106,9 +109,9 @@ export function SaldosTabela({ saldos, depositos }: SaldosTabelaProps) {
     return filtrarFacetado(
       linhas,
       {
-        deposito: { selecionados: selecao(deposito), chave: (linha) => linha.depositoId },
+        deposito: { selecionados: selecaoMulti(deposito), chave: (linha) => linha.depositoId },
         situacao: {
-          selecionados: situacao === "todos" ? [] : [situacao],
+          selecionados: selecaoMulti(situacao),
           casa: (linha, valor) => {
             if (valor === "com_saldo") return linha.saldo > 0;
             if (valor === "zerados") return linha.saldo <= 0;
@@ -240,9 +243,9 @@ export function SaldosTabela({ saldos, depositos }: SaldosTabelaProps) {
             temValor: deposito !== "",
             onLimpar: () => setDeposito(""),
             elemento: (
-              <FiltroSelect
-                valor={deposito}
-                onValorChange={setDeposito}
+              <FiltroSelectMulti
+                valores={selecaoMulti(deposito)}
+                onValoresChange={(valores) => setDeposito(juntarSelecao(valores))}
                 opcoes={opcoes("deposito", depositos.map((d) => ({ valor: d.id, rotulo: d.nome })))}
                 placeholder="Depósito"
                 todosRotulo="Todos os depósitos"
@@ -252,14 +255,12 @@ export function SaldosTabela({ saldos, depositos }: SaldosTabelaProps) {
           {
             id: "situacao",
             rotulo: "Saldo",
-            temValor: situacao !== "todos",
-            onLimpar: () => setSituacao("todos"),
+            temValor: situacoes.length > 0,
+            onLimpar: () => setSituacao(""),
             elemento: (
-              <FiltroSelect
-                valor={situacao === "todos" ? "" : situacao}
-                onValorChange={(valor) =>
-                  setSituacao(valor === "" ? "todos" : (valor as FiltroSituacao))
-                }
+              <FiltroSelectMulti
+                valores={situacoes}
+                onValoresChange={(valores) => setSituacao(juntarSelecao(valores))}
                 opcoes={opcoes("situacao", OPCOES_SITUACAO)}
                 placeholder="Saldo"
                 todosRotulo="Com e sem saldo"

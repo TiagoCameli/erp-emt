@@ -26,6 +26,7 @@ import {
   StatusBadge,
   useBuscaUrl,
   useFiltrosUrl,
+  FiltroSelectMulti,
 } from "@/components/canonicos";
 import { subirFilaDeAnexos } from "@/components/canonicos/fila-anexos";
 import { Button } from "@/components/ui/button";
@@ -35,8 +36,8 @@ import { rotuloInsumo } from "@/modules/_shared/insumo/rotulo";
 import { criarCotacao } from "@/modules/compras/cotacoes/actions";
 import {
   restringirOpcoes,
-  selecao,
   type FacetasPresentes,
+  selecaoMulti,
 } from "@/modules/_shared/filtros-facetados";
 import type {
   CategoriaOpcao,
@@ -51,6 +52,7 @@ import {
   ROTULO_STATUS_COTACAO,
 } from "@/modules/compras/_shared/formato";
 import { NovaCotacaoDrawer } from "./nova-cotacao-drawer";
+import { escreverListaNaUrl } from "@/modules/financeiro/_shared/listas-na-url";
 
 /** Opções do filtro de status, derivadas do mapa único de status da cotação. */
 const OPCOES_STATUS = Object.entries(ROTULO_STATUS_COTACAO).map(
@@ -269,7 +271,7 @@ export function CotacoesTabela({
     valor: string,
   ): O[] {
     if (!facetas) return [...base];
-    return restringirOpcoes(base, new Set(facetas[id]), selecao(valor));
+    return restringirOpcoes(base, new Set(facetas[id]), selecaoMulti(valor));
   }
 
   const opcoesFornecedor = fornecedores.map((fornecedor) => ({
@@ -280,6 +282,11 @@ export function CotacoesTabela({
   /** Troca um filtro de uma chave só e volta para a primeira página. */
   function trocarFiltro(chave: string, valor: string) {
     setMuitos({ [chave]: valor === "" ? null : valor, pagina: "1" });
+  }
+
+  /** Filtro de marcação múltipla: a lista vai para a URL junta por vírgula. */
+  function trocarLista(chave: string, valores: string[]) {
+    setMuitos({ [chave]: escreverListaNaUrl(valores), pagina: "1" });
   }
 
   /**
@@ -312,9 +319,9 @@ export function CotacoesTabela({
       temValor: status !== "",
       onLimpar: () => setMuitos({ status: null, pagina: "1" }),
       elemento: (
-        <FiltroSelect
-          valor={status}
-          onValorChange={(valor) => trocarFiltro("status", valor)}
+        <FiltroSelectMulti
+          valores={selecaoMulti(status)}
+          onValoresChange={(valores) => trocarLista("status", valores)}
           opcoes={facetar("status", OPCOES_STATUS, status)}
           placeholder="Status"
           todosRotulo="Todos os status"
@@ -348,9 +355,9 @@ export function CotacoesTabela({
       temValor: categoriaId !== "",
       onLimpar: () => setMuitos({ categoria: null, pagina: "1" }),
       elemento: (
-        <FiltroSelect
-          valor={categoriaId}
-          onValorChange={(valor) => trocarFiltro("categoria", valor)}
+        <FiltroSelectMulti
+          valores={selecaoMulti(categoriaId)}
+          onValoresChange={(valores) => trocarLista("categoria", valores)}
           opcoes={facetar(
             "categoria",
             categorias.map((categoria) => ({
@@ -372,9 +379,9 @@ export function CotacoesTabela({
       temValor: fornecedorId !== "",
       onLimpar: () => setMuitos({ fornecedor: null, pagina: "1" }),
       elemento: (
-        <FiltroSelect
-          valor={fornecedorId}
-          onValorChange={(valor) => trocarFiltro("fornecedor", valor)}
+        <FiltroSelectMulti
+          valores={selecaoMulti(fornecedorId)}
+          onValoresChange={(valores) => trocarLista("fornecedor", valores)}
           opcoes={facetar("fornecedor", opcoesFornecedor, fornecedorId)}
           placeholder="Fornecedor que cotou"
           todosRotulo="Qualquer fornecedor"
@@ -389,9 +396,9 @@ export function CotacoesTabela({
       temValor: vencedorId !== "",
       onLimpar: () => setMuitos({ vencedor: null, pagina: "1" }),
       elemento: (
-        <FiltroSelect
-          valor={vencedorId}
-          onValorChange={(valor) => trocarFiltro("vencedor", valor)}
+        <FiltroSelectMulti
+          valores={selecaoMulti(vencedorId)}
+          onValoresChange={(valores) => trocarLista("vencedor", valores)}
           opcoes={facetar("vencedor", opcoesFornecedor, vencedorId)}
           placeholder="Vencedor"
           todosRotulo="Qualquer vencedor"
@@ -406,9 +413,9 @@ export function CotacoesTabela({
       temValor: insumoId !== "",
       onLimpar: () => setMuitos({ insumo: null, pagina: "1" }),
       elemento: (
-        <FiltroSelect
-          valor={insumoId}
-          onValorChange={(valor) => trocarFiltro("insumo", valor)}
+        <FiltroSelectMulti
+          valores={selecaoMulti(insumoId)}
+          onValoresChange={(valores) => trocarLista("insumo", valores)}
           opcoes={facetar(
             "insumo",
             insumos.map((insumo) => ({

@@ -3,7 +3,7 @@ import "server-only";
 import { aplicarBusca } from "@/lib/busca";
 import { createClient } from "@/lib/supabase/server";
 import { todasAsLinhas } from "@/lib/supabase/todas-as-linhas";
-import { facetasNoServidor, type FacetasPresentes } from "@/modules/_shared/filtros-facetados";
+import { facetasNoServidor, type FacetasPresentes, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 
 import type { FiltrosLancamentos, LancamentoLista, ServicoParaLancar } from "./tipos";
 
@@ -46,6 +46,7 @@ async function contarAnexos(
 /** O pedaço do builder do PostgREST que os filtros dos lançamentos usam. */
 interface ConsultaFiltravelLancamentos<T> {
   eq: (coluna: string, valor: string | number) => T;
+  in: (coluna: string, valores: readonly (string | number)[]) => T;
   is: (coluna: string, valor: null) => T;
   gte: (coluna: string, valor: string) => T;
   lte: (coluna: string, valor: string) => T;
@@ -62,10 +63,11 @@ export function aplicarFiltrosLancamentos<T extends ConsultaFiltravelLancamentos
   filtros: FiltrosLancamentos,
 ): T {
   let consulta = consultaInicial.eq("contrato_id", filtros.contratoId).is("excluido_em", null);
-  if (filtros.medicao !== undefined) consulta = consulta.eq("medicao_numero", filtros.medicao);
+  // Medição e item aceitam vários valores (marcação múltipla).
+  if (filtros.medicao !== undefined && filtros.medicao.length > 0) consulta = consulta.in("medicao_numero", filtros.medicao);
   if (filtros.de) consulta = consulta.gte("data", filtros.de);
   if (filtros.ate) consulta = consulta.lte("data", filtros.ate);
-  if (filtros.itemId) consulta = consulta.eq("item_id", filtros.itemId);
+  if (filtros.itemId) consulta = consulta.in("item_id", selecaoMulti(filtros.itemId));
   // Busca universal (src/lib/busca.ts): código e descrição do item, estaca,
   // local, observação, quantidade, nº da medição e data, pela coluna computada
   // `busca(mc_v_lancamentos)`.
@@ -138,7 +140,7 @@ export async function facetasLancamentos(filtros: FiltrosLancamentos): Promise<F
   return facetasNoServidor<Linha, FacetaLancamentos>(
     {
       medicao: {
-        ativo: filtros.medicao !== undefined,
+        ativo: filtros.medicao !== undefined && filtros.medicao.length > 0,
         chave: (l) => (l.medicao_numero === null ? null : String(l.medicao_numero)),
       },
       item: { ativo: !!filtros.itemId, chave: (l) => l.item_id },

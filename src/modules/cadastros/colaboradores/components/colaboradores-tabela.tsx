@@ -13,6 +13,7 @@ import {
   FiltroBusca,
   FiltroPeriodo,
   FiltroSelect,
+  FiltroSelectMulti,
   StatusBadge,
 } from "@/components/canonicos";
 import { Button } from "@/components/ui/button";
@@ -43,6 +44,7 @@ import type { JornadaAtiva } from "@/modules/cadastros/jornadas/queries";
 import { filtrarColaboradores } from "@/modules/cadastros/colaboradores/filtros";
 import { ColaboradoresFormDrawer } from "./colaboradores-form-drawer";
 import { useFiltroSessao } from "@/components/canonicos/use-filtro-sessao";
+import { juntarSelecao, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 
 type FiltroStatus = "ativos" | "inativos" | "todos";
 
@@ -346,9 +348,9 @@ export function ColaboradoresTabela({
             temValor: funcaoId !== "",
             onLimpar: () => setFuncaoId(""),
             elemento: (
-              <FiltroSelect
-                valor={funcaoId}
-                onValorChange={setFuncaoId}
+              <FiltroSelectMulti
+                valores={selecaoMulti(funcaoId)}
+                onValoresChange={(valores) => setFuncaoId(juntarSelecao(valores))}
                 opcoes={opcoes(
                   "funcao",
                   funcoes.map((funcao) => ({
@@ -369,9 +371,9 @@ export function ColaboradoresTabela({
             temValor: obraId !== "",
             onLimpar: () => setObraId(""),
             elemento: (
-              <FiltroSelect
-                valor={obraId}
-                onValorChange={setObraId}
+              <FiltroSelectMulti
+                valores={selecaoMulti(obraId)}
+                onValoresChange={(valores) => setObraId(juntarSelecao(valores))}
                 opcoes={opcoes(
                   "obra",
                   obras.map((obra) => ({
@@ -392,9 +394,9 @@ export function ColaboradoresTabela({
             temValor: jornadaId !== "",
             onLimpar: () => setJornadaId(""),
             elemento: (
-              <FiltroSelect
-                valor={jornadaId}
-                onValorChange={setJornadaId}
+              <FiltroSelectMulti
+                valores={selecaoMulti(jornadaId)}
+                onValoresChange={(valores) => setJornadaId(juntarSelecao(valores))}
                 opcoes={opcoes(
                   "jornada",
                   jornadas.map((jornada) => ({
@@ -415,9 +417,9 @@ export function ColaboradoresTabela({
             temValor: vinculo !== "",
             onLimpar: () => setVinculo(""),
             elemento: (
-              <FiltroSelect
-                valor={vinculo}
-                onValorChange={setVinculo}
+              <FiltroSelectMulti
+                valores={selecaoMulti(vinculo)}
+                onValoresChange={(valores) => setVinculo(juntarSelecao(valores))}
                 opcoes={opcoes("vinculo", OPCOES_VINCULO)}
                 placeholder="Vínculo"
                 todosRotulo="Todos os vínculos"
@@ -431,9 +433,9 @@ export function ColaboradoresTabela({
             temValor: centroCustoId !== "",
             onLimpar: () => setCentroCustoId(""),
             elemento: (
-              <FiltroSelect
-                valor={centroCustoId}
-                onValorChange={setCentroCustoId}
+              <FiltroSelectMulti
+                valores={selecaoMulti(centroCustoId)}
+                onValoresChange={(valores) => setCentroCustoId(juntarSelecao(valores))}
                 opcoes={opcoes(
                   "centroCusto",
                   centrosCusto.map((centro) => ({
@@ -475,9 +477,9 @@ export function ColaboradoresTabela({
             temValor: cnh !== "",
             onLimpar: () => setCnh(""),
             elemento: (
-              <FiltroSelect
-                valor={cnh}
-                onValorChange={setCnh}
+              <FiltroSelectMulti
+                valores={selecaoMulti(cnh)}
+                onValoresChange={(valores) => setCnh(juntarSelecao(valores))}
                 opcoes={opcoes("cnh", OPCOES_CNH)}
                 placeholder="CNH"
                 todosRotulo="Todas as categorias"

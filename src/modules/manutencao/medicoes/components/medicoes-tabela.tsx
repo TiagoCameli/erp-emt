@@ -10,15 +10,15 @@ import {
   DataTable,
   EmptyState,
   FiltroPeriodo,
-  FiltroSelect,
   useFiltrosUrl,
+  FiltroSelectMulti,
 } from "@/components/canonicos";
 import { Button } from "@/components/ui/button";
 import { formatarData, formatarQuantidade } from "@/lib/formatadores";
 import {
   restringirOpcoes,
-  selecao,
   type FacetasPresentes,
+  selecaoMulti,
 } from "@/modules/_shared/filtros-facetados";
 import type {
   EquipamentoMedicaoOpcao,
@@ -31,6 +31,7 @@ import {
   UNIDADE_MEDICAO,
 } from "@/modules/manutencao/medicoes/schemas";
 import { MedicaoFormDrawer } from "./medicao-form-drawer";
+import { escreverListaNaUrl } from "@/modules/financeiro/_shared/listas-na-url";
 
 export interface MedicoesTabelaProps {
   medicoes: MedicaoLista[];
@@ -77,7 +78,7 @@ export function MedicoesTabela({
       rotulo: equipamento.ativo ? equipamento.rotulo : `${equipamento.rotulo} (inativo)`,
     }));
     if (!facetas) return base;
-    return restringirOpcoes(base, new Set(facetas.equipamento), selecao(equipamentoId));
+    return restringirOpcoes(base, new Set(facetas.equipamento), selecaoMulti(equipamentoId));
   }, [equipamentos, facetas, equipamentoId]);
 
   function aoMudarPaginacao(paginacao: PaginationState) {
@@ -170,9 +171,9 @@ export function MedicoesTabela({
             temValor: equipamentoId !== "",
             onLimpar: () => setMuitos({ equipamento: null, pagina: "1" }),
             elemento: (
-              <FiltroSelect
-                valor={equipamentoId}
-                onValorChange={(valor) => setMuitos({ equipamento: valor === "" ? null : valor, pagina: "1" })}
+              <FiltroSelectMulti
+                valores={selecaoMulti(equipamentoId)}
+                onValoresChange={(valores) => setMuitos({ equipamento: escreverListaNaUrl(valores), pagina: "1" })}
                 opcoes={opcoesEquipamento}
                 placeholder="Equipamento"
                 todosRotulo="Todos os equipamentos"

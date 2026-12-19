@@ -971,10 +971,10 @@ export function LancamentosTabela({
           }),
         ]
       : []),
-    selecao({
+    selecaoMulti({
       chave: "conta",
       rotulo: "Conta bancária",
-      valor: valores.conta,
+      valores: valores.conta,
       opcoes: facetar("conta", opcoesConta, valores.conta),
       todosRotulo: "Todas as contas",
       oculto: true,
@@ -989,10 +989,10 @@ export function LancamentosTabela({
       oculto: true,
       largura: LARGURA_NOME,
     }),
-    selecao({
+    selecaoMulti({
       chave: "origem",
       rotulo: "Origem",
-      valor: valores.origem,
+      valores: valores.origem,
       opcoes: facetar("origem", OPCOES_ORIGEM, valores.origem),
       todosRotulo: "Todas as origens",
       oculto: true,

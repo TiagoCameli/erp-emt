@@ -13,7 +13,6 @@ import {
   EmptyState,
   FiltroBusca,
   FiltroPeriodo,
-  FiltroSelect,
   FiltroSelectMulti,
   MoneyText,
   StatusBadge,
@@ -32,8 +31,8 @@ import {
 } from "@/modules/manutencao/_shared/rotulos";
 import {
   restringirOpcoes,
-  selecao,
   type FacetasPresentes,
+  selecaoMulti,
 } from "@/modules/_shared/filtros-facetados";
 import {
   CHAVES_FILTRO_SERVICOS as CHAVE,
@@ -214,12 +213,12 @@ export function ServicosTabela({
             temValor: equipamentoId !== "",
             onLimpar: () => setMuitos({ [CHAVE.equipamento]: null, [CHAVE.pagina]: "1" }),
             elemento: (
-              <FiltroSelect
-                valor={equipamentoId}
-                onValorChange={(valor) =>
-                  setMuitos({ [CHAVE.equipamento]: valor === "" ? null : valor, [CHAVE.pagina]: "1" })
+              <FiltroSelectMulti
+                valores={selecaoMulti(equipamentoId)}
+                onValoresChange={(valores) =>
+                  setMuitos({ [CHAVE.equipamento]: escreverListaNaUrl(valores), [CHAVE.pagina]: "1" })
                 }
-                opcoes={facetar("equipamento", opcoesEquipamento, selecao(equipamentoId))}
+                opcoes={facetar("equipamento", opcoesEquipamento, selecaoMulti(equipamentoId))}
                 placeholder="Equipamento"
                 todosRotulo="Todos os equipamentos"
               />
@@ -231,12 +230,12 @@ export function ServicosTabela({
             temValor: tipo !== "",
             onLimpar: () => setMuitos({ [CHAVE.tipo]: null, [CHAVE.pagina]: "1" }),
             elemento: (
-              <FiltroSelect
-                valor={tipo}
-                onValorChange={(valor) =>
-                  setMuitos({ [CHAVE.tipo]: valor === "" ? null : valor, [CHAVE.pagina]: "1" })
+              <FiltroSelectMulti
+                valores={selecaoMulti(tipo)}
+                onValoresChange={(valores) =>
+                  setMuitos({ [CHAVE.tipo]: escreverListaNaUrl(valores), [CHAVE.pagina]: "1" })
                 }
-                opcoes={facetar("tipo", OPCOES_TIPO, selecao(tipo))}
+                opcoes={facetar("tipo", OPCOES_TIPO, selecaoMulti(tipo))}
                 placeholder="Tipo"
                 todosRotulo="Todos os tipos"
               />

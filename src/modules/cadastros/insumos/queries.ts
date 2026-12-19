@@ -6,6 +6,7 @@ import { todasAsLinhas } from "@/lib/supabase/todas-as-linhas";
 import {
   facetasNoServidor,
   type FacetasPresentes,
+  selecaoMulti,
 } from "@/modules/_shared/filtros-facetados";
 import {
   corGrupo,
@@ -90,6 +91,7 @@ export type FiltrosInsumos = Omit<ListarInsumosParams, "pagina" | "tamanho">;
 
 /** O pedaço do builder do PostgREST que os filtros dos insumos usam. */
 interface ConsultaFiltravelInsumos<T> {
+  in: (coluna: string, valores: readonly string[]) => T;
   eq: (coluna: string, valor: string | boolean) => T;
   like: (coluna: string, padrao: string) => T;
 }
@@ -106,12 +108,13 @@ function aplicarFiltrosInsumos<T extends ConsultaFiltravelInsumos<T>>(
 ): T {
   let consulta = consultaInicial;
   if (filtros.ativo !== undefined) consulta = consulta.eq("ativo", filtros.ativo);
-  if (filtros.unidadeId) consulta = consulta.eq("unidade_id", filtros.unidadeId);
+  // Grupo, subcategoria e unidade aceitam vários ids juntos por vírgula (marcação múltipla).
+  if (filtros.unidadeId) consulta = consulta.in("unidade_id", selecaoMulti(filtros.unidadeId));
   if (filtros.categoriaId) {
-    consulta = consulta.eq("categoria_id", filtros.categoriaId);
+    consulta = consulta.in("categoria_id", selecaoMulti(filtros.categoriaId));
   } else if (filtros.grupoId) {
     // Filtro por grupo passa pela categoria (o insumo não guarda grupo).
-    consulta = consulta.eq("categorias_insumo.grupo_id", filtros.grupoId);
+    consulta = consulta.in("categorias_insumo.grupo_id", selecaoMulti(filtros.grupoId));
   }
 
   // Busca universal (src/lib/busca.ts): código, nome, descrição, categoria,

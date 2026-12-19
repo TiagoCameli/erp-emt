@@ -19,6 +19,7 @@ import {
   MoneyText,
   StatusBadge,
   useFiltrosUrl,
+  FiltroSelectMulti,
 } from "@/components/canonicos";
 import { toast } from "@/components/canonicos/toast";
 import { CASAS_TAXA } from "@/lib/casas-decimais";
@@ -26,19 +27,19 @@ import { casaBusca, textoPesquisavel } from "@/lib/busca";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { filtrarFacetado, selecao } from "@/modules/_shared/filtros-facetados";
+import { filtrarFacetado, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 import { formatarDataHoraRioBranco, formatarLitros } from "@/modules/combustivel/_shared/rotulos";
 import { atribuirEquipamento, conferirAnomalia, conferirAnomalias } from "@/modules/combustivel/anomalias/actions";
 import {
   DETECTOR_LABEL,
   SEVERITY_LABEL,
-  type DetectorId,
   type Severidade,
 } from "@/modules/combustivel/anomalias/detect";
 import { linkDaSaida } from "@/modules/combustivel/anomalias/links";
 import type { AnomaliaLista, SaidaDaAnomalia } from "@/modules/combustivel/anomalias/queries";
 import { MAXIMO_MOTIVO, type Situacao } from "@/modules/combustivel/anomalias/schemas";
 import { textoParaNumero } from "@/modules/manutencao/servicos/numero";
+import { escreverListaNaUrl } from "@/modules/financeiro/_shared/listas-na-url";
 
 /** Severidade no selo canônico: crítica no vermelho, atenção no âmbar, informação no cinza. */
 const STATUS_DA_SEVERIDADE: Record<Severidade, string> = {
@@ -81,8 +82,10 @@ function saidasDaSelecao(anomalias: readonly AnomaliaLista[], ids: readonly stri
 export interface AnomaliasTabelaProps {
   anomalias: AnomaliaLista[];
   situacao: Situacao;
-  severidade: Severidade | "";
-  detector: DetectorId | "";
+  /** Severidades marcadas, juntas por vírgula ("" = todas). */
+  severidade: string;
+  /** Detectores marcados, juntos por vírgula ("" = todos). */
+  detector: string;
   /** Período (yyyy-MM-dd) já resolvido pela página, com o padrão aplicado. */
   de: string;
   ate: string;
@@ -135,8 +138,8 @@ export function AnomaliasTabela({
           selecionados: situacao === "todas" ? [] : [situacao],
           casa: (a, valor) => (valor === "conferidas" ? a.conferencia !== null : a.conferencia === null),
         },
-        severidade: { selecionados: selecao(severidade), chave: (a) => a.severity },
-        detector: { selecionados: selecao(detector), chave: (a) => a.detector },
+        severidade: { selecionados: selecaoMulti(severidade), chave: (a) => a.severity },
+        detector: { selecionados: selecaoMulti(detector), chave: (a) => a.detector },
       },
       [
         // Busca universal (src/lib/busca.ts): tudo o que a linha carrega.
@@ -499,9 +502,9 @@ export function AnomaliasTabela({
             temValor: severidade !== "",
             onLimpar: () => setMuitos({ severidade: null }),
             elemento: (
-              <FiltroSelect
-                valor={severidade}
-                onValorChange={(valor) => setMuitos({ severidade: valor === "" ? null : valor })}
+              <FiltroSelectMulti
+                valores={selecaoMulti(severidade)}
+                onValoresChange={(valores) => setMuitos({ severidade: escreverListaNaUrl(valores) })}
                 opcoes={opcoes("severidade", OPCOES_SEVERIDADE)}
                 todosRotulo="Todas as severidades"
               />
@@ -513,9 +516,9 @@ export function AnomaliasTabela({
             temValor: detector !== "",
             onLimpar: () => setMuitos({ detector: null }),
             elemento: (
-              <FiltroSelect
-                valor={detector}
-                onValorChange={(valor) => setMuitos({ detector: valor === "" ? null : valor })}
+              <FiltroSelectMulti
+                valores={selecaoMulti(detector)}
+                onValoresChange={(valores) => setMuitos({ detector: escreverListaNaUrl(valores) })}
                 opcoes={opcoes("detector", OPCOES_DETECTOR)}
                 todosRotulo="Todos os detectores"
               />

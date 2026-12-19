@@ -28,8 +28,8 @@ import {
   BarraFiltrosConfiguravel,
   ConfirmDialog,
   FiltroBusca,
-  FiltroSelect,
   type FiltroDaBarra,
+  FiltroSelectMulti,
 } from "@/components/canonicos";
 import { toast } from "@/components/canonicos/toast";
 import { Button } from "@/components/ui/button";
@@ -171,6 +171,7 @@ import {
   type PessoaMapa,
   type Posicao,
 } from "@/modules/mapa/tipos";
+import { selecaoMulti, juntarSelecao } from "@/modules/_shared/filtros-facetados";
 
 /**
  * A tela do Mapa: o mapa 3D de um lado, o painel do outro, e aqui o estado que os dois dividem
@@ -572,7 +573,11 @@ export function TelaMapa({
   const baseFiltrada = React.useMemo(() => {
     const termo = normalizar(filtros.busca.trim());
     return equipamentosVistos.filter((e) => {
-      if (filtros.obraId && e.obraId !== filtros.obraId) return false;
+      if (
+        filtros.obraId &&
+        !selecaoMulti(filtros.obraId).includes(e.obraId ?? "")
+      )
+        return false;
       if (!termo) return true;
       return normalizar(
         [
@@ -600,7 +605,9 @@ export function TelaMapa({
   const filtrados = React.useMemo(
     () =>
       filtros.estado
-        ? baseFiltrada.filter((e) => e.estado === filtros.estado)
+        ? baseFiltrada.filter((e) =>
+            selecaoMulti(filtros.estado).includes(e.estado),
+          )
         : baseFiltrada,
     [baseFiltrada, filtros.estado],
   );
@@ -1973,9 +1980,11 @@ export function TelaMapa({
         temValor: filtros.obraId !== "",
         onLimpar: () => setFiltros((f) => ({ ...f, obraId: "" })),
         elemento: (
-          <FiltroSelect
-            valor={filtros.obraId}
-            onValorChange={(v) => setFiltros((f) => ({ ...f, obraId: v }))}
+          <FiltroSelectMulti
+            valores={selecaoMulti(filtros.obraId)}
+            onValoresChange={(v) =>
+              setFiltros((f) => ({ ...f, obraId: juntarSelecao(v) }))
+            }
             opcoes={obras.map((o) => ({ valor: o.id, rotulo: o.nome }))}
             todosRotulo="Todas as obras"
           />
@@ -1987,10 +1996,10 @@ export function TelaMapa({
         temValor: filtros.estado !== "",
         onLimpar: () => setFiltros((f) => ({ ...f, estado: "" })),
         elemento: (
-          <FiltroSelect
-            valor={filtros.estado}
-            onValorChange={(v) =>
-              setFiltros((f) => ({ ...f, estado: v as EstadoEfetivo | "" }))
+          <FiltroSelectMulti
+            valores={selecaoMulti(filtros.estado)}
+            onValoresChange={(v) =>
+              setFiltros((f) => ({ ...f, estado: juntarSelecao(v) }))
             }
             opcoes={ORDEM_ESTADOS.map((k) => ({
               valor: k,

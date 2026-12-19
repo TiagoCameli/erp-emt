@@ -67,7 +67,7 @@ export interface ValoresFiltrosLancamentos {
   revisao: string;
   /** Situação de atraso das parcelas (vencido, a_vencer). */
   atraso: string;
-  origem: string;
+  origem: string[];
   /**
    * Escolhas de múltipla marcação, na ordem de escolha. Vazio = todos.
    *
@@ -88,7 +88,7 @@ export interface ValoresFiltrosLancamentos {
   semForma: string;
   /** Status literais aceitos, quando o recorte vem de um relatório. */
   statusIn: string[];
-  conta: string;
+  conta: string[];
   valorDe: string;
   valorAte: string;
   vencDe: string;
@@ -156,8 +156,6 @@ const STATUS_VALIDOS: StatusLancamento[] = [
 export const TAMANHO_PADRAO = 25;
 
 const DATA_ISO = /^\d{4}-\d{2}-\d{2}$/;
-const UUID =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** Teto do filtro de valor: o mesmo da coluna NUMERIC(14,2). */
 const VALOR_MAXIMO = 999999999999.99;
 
@@ -170,13 +168,6 @@ function parametroValido<T extends string>(
   return (validos as readonly string[]).includes(valor)
     ? (valor as T)
     : undefined;
-}
-
-/** Uuid vindo da URL, ou undefined. Evita mandar lixo pro filtro do PostgREST. */
-function parametroUuid(
-  valor: string | string[] | undefined,
-): string | undefined {
-  return typeof valor === "string" && UUID.test(valor) ? valor : undefined;
 }
 
 /** Data yyyy-MM-dd vinda da URL, ou undefined se não for uma data. */
@@ -272,7 +263,7 @@ export function lerFiltrosLancamentos(
   const status = comSaldoAberto ? undefined : statusEscolhido;
   const revisao = parametroValido(params.revisao, FILTROS_REVISAO);
   const atraso = parametroValido(params.atraso, FILTROS_ATRASO);
-  const origem = parametroValido(params.origem, ORIGENS_LANCAMENTO);
+  const origens = lerCatalogoDaUrl(params.origem, ORIGENS_LANCAMENTO);
   const busca = typeof params.busca === "string" ? params.busca : "";
   const mes = typeof params.mes === "string" ? params.mes : "";
   const mesCompetencia = mesParaCompetencia(mes);
@@ -301,7 +292,11 @@ export function lerFiltrosLancamentos(
    * relatório abrir um conjunto diferente do que a célula somou.
    */
   const statusIn = lerCatalogoDaUrl(params.status_in, STATUS_VALIDOS);
-  const contaBancariaId = parametroUuid(params.conta);
+  const contaBancariaIds = lerUuidsDaUrl(params.conta);
+  // Uma conta só ainda é o `contaBancariaId` de sempre: o recorte da posição
+  // bancária e o saldo inicial do drill são de UMA conta.
+  const contaBancariaId =
+    contaBancariaIds.length === 1 ? contaBancariaIds[0] : undefined;
   const valor = faixaValor(params.valor_de, params.valor_ate);
   const vencimento = periodo(params.venc_de, params.venc_ate);
   const compra = periodo(params.compra_de, params.compra_ate);
@@ -421,10 +416,11 @@ export function lerFiltrosLancamentos(
       centroCustoIds,
       centroSemEtapaIds,
       contaBancariaId,
+      contaBancariaIds: contaBancariaIds.length ? contaBancariaIds : undefined,
       formaPagamentoIds,
       semForma,
       statusIn,
-      origem,
+      origens: origens.length ? origens : undefined,
       valorDe: valor.de,
       valorAte: valor.ate,
       vencimentoDe: vencimento.de,
@@ -461,7 +457,7 @@ export function lerFiltrosLancamentos(
       competenciaAte: competencia.ate ?? "",
       revisao: revisao ?? "",
       atraso: atraso ?? "",
-      origem: origem ?? "",
+      origem: [...origens],
       fornecedores: fornecedorIds,
       categorias: categoriaIds,
       semCategoria: semCategoria ? "1" : "",
@@ -470,7 +466,7 @@ export function lerFiltrosLancamentos(
       formas: formaPagamentoIds,
       semForma: semForma ? "1" : "",
       statusIn,
-      conta: contaBancariaId ?? "",
+      conta: contaBancariaIds,
       valorDe: texto(valor.de),
       valorAte: texto(valor.ate),
       vencDe: texto(vencimento.de),

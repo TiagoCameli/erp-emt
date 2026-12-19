@@ -6,6 +6,7 @@ import { todasAsLinhas } from "@/lib/supabase/todas-as-linhas";
 import {
   facetasNoServidor,
   type FacetasPresentes,
+  selecaoMulti,
 } from "@/modules/_shared/filtros-facetados";
 import { inicioDoDiaISO } from "@/modules/compras/_shared/lista";
 
@@ -67,6 +68,7 @@ export type FiltrosLixeira = Omit<ListarLixeiraParams, "pagina" | "tamanho">;
 
 /** O pedaço do builder do PostgREST que os filtros da lixeira usam. */
 interface ConsultaFiltravelLixeira<T> {
+  in: (coluna: string, valores: readonly string[]) => T;
   eq: (coluna: string, valor: string) => T;
   gte: (coluna: string, valor: string) => T;
   lt: (coluna: string, valor: string) => T;
@@ -86,9 +88,10 @@ function aplicarFiltrosLixeira<T extends ConsultaFiltravelLixeira<T>>(
   if (filtros.somenteAtivos) {
     consulta = consulta.is("restaurado_em", null);
   }
-  if (filtros.tabela) consulta = consulta.eq("tabela", filtros.tabela);
+  // Tabela e quem excluiu aceitam vários valores juntos por vírgula (marcação múltipla).
+  if (filtros.tabela) consulta = consulta.in("tabela", selecaoMulti(filtros.tabela));
   if (filtros.excluidoPor) {
-    consulta = consulta.eq("excluido_por", filtros.excluidoPor);
+    consulta = consulta.in("excluido_por", selecaoMulti(filtros.excluidoPor));
   }
   // `excluido_em` é timestamptz: o dia do usuário começa 05:00 UTC (Rio Branco),
   // e o fim do período entra pelo início do dia seguinte para pegar o dia todo.

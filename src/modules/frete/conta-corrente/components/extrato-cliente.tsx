@@ -54,15 +54,13 @@ import {
   TIPOS_MOVIMENTO,
   totaisDe,
   type AbaExtrato,
-  type CategoriaAbastecimento,
-  type MetodoPagamento,
   type MovimentoComSaldo,
   type MovimentoExtrato,
   type SinalAjuste,
   type TipoMovimento,
   valoresPresentes,
 } from "@/modules/frete/conta-corrente/extrato";
-import { restringirOpcoes, selecao } from "@/modules/_shared/filtros-facetados";
+import { restringirOpcoes, selecao, juntarSelecao, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 
 const numero = (n: number, casas: number) =>
   n.toLocaleString("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas });
@@ -470,7 +468,7 @@ function AbaFretes({ movimentos }: { movimentos: MovimentoExtrato[] }) {
 }
 
 function AbaAbastecimentos({ movimentos }: { movimentos: MovimentoExtrato[] }) {
-  const [categoria, setCategoria] = React.useState<CategoriaAbastecimento | "">("");
+  const [categoria, setCategoria] = React.useState("");
   const [busca, setBusca] = React.useState("");
   const dados = React.useMemo(() => filtrarAbastecimentos(movimentos, categoria, busca), [movimentos, categoria, busca]);
   const opcoesCategoria = React.useMemo(
@@ -478,7 +476,7 @@ function AbaAbastecimentos({ movimentos }: { movimentos: MovimentoExtrato[] }) {
       restringirOpcoes(
         OPCOES_CATEGORIA,
         valoresPresentes(filtrarAbastecimentos(movimentos, "", busca), (m) => categoriaDoTipo(m.tipo)),
-        selecao(categoria),
+        selecaoMulti(categoria),
       ),
     [movimentos, busca, categoria],
   );
@@ -521,9 +519,9 @@ function AbaAbastecimentos({ movimentos }: { movimentos: MovimentoExtrato[] }) {
             temValor: categoria !== "",
             onLimpar: () => setCategoria(""),
             elemento: (
-              <FiltroSelect
-                valor={categoria}
-                onValorChange={(v) => setCategoria(v as CategoriaAbastecimento | "")}
+              <FiltroSelectMulti
+                valores={selecaoMulti(categoria)}
+                onValoresChange={(valores) => setCategoria(juntarSelecao(valores))}
                 opcoes={opcoesCategoria}
                 todosRotulo="Todas as categorias"
               />
@@ -542,7 +540,7 @@ function AbaAbastecimentos({ movimentos }: { movimentos: MovimentoExtrato[] }) {
 }
 
 function AbaPagamentos({ movimentos }: { movimentos: MovimentoExtrato[] }) {
-  const [metodo, setMetodo] = React.useState<MetodoPagamento | "">("");
+  const [metodo, setMetodo] = React.useState("");
   const [busca, setBusca] = React.useState("");
   const dados = React.useMemo(() => filtrarPagamentos(movimentos, metodo, busca), [movimentos, metodo, busca]);
   const opcoesMetodo = React.useMemo(
@@ -550,7 +548,7 @@ function AbaPagamentos({ movimentos }: { movimentos: MovimentoExtrato[] }) {
       restringirOpcoes(
         OPCOES_METODO,
         valoresPresentes(filtrarPagamentos(movimentos, "", busca), (m) => m.pagamentoMetodo),
-        selecao(metodo),
+        selecaoMulti(metodo),
       ),
     [movimentos, busca, metodo],
   );
@@ -596,9 +594,9 @@ function AbaPagamentos({ movimentos }: { movimentos: MovimentoExtrato[] }) {
             temValor: metodo !== "",
             onLimpar: () => setMetodo(""),
             elemento: (
-              <FiltroSelect
-                valor={metodo}
-                onValorChange={(v) => setMetodo(v as MetodoPagamento | "")}
+              <FiltroSelectMulti
+                valores={selecaoMulti(metodo)}
+                onValoresChange={(valores) => setMetodo(juntarSelecao(valores))}
                 opcoes={opcoesMetodo}
                 todosRotulo="Todos os métodos"
               />

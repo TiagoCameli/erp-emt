@@ -12,6 +12,7 @@ import {
   EmptyState,
   FiltroBusca,
   FiltroSelect,
+  FiltroSelectMulti,
   MoneyText,
   StatusBadge,
 } from "@/components/canonicos";
@@ -20,7 +21,7 @@ import { useFiltroSessao } from "@/components/canonicos/use-filtro-sessao";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { casaBusca, textoPesquisavel } from "@/lib/busca";
 import { formatarData, formatarQuantidade } from "@/lib/formatadores";
-import { filtrarFacetado, selecao } from "@/modules/_shared/filtros-facetados";
+import { filtrarFacetado, juntarSelecao, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 import { excluirMovimento, restaurarMovimento } from "@/modules/estoque/actions";
 import type { LocalFormOpcao } from "@/modules/estoque/calculo";
 import type { EntradaLinha, ItemOcDisponivel } from "@/modules/estoque/queries";
@@ -61,7 +62,7 @@ export function EntradasTabela({
   const { linhas: filtradas, opcoes } = React.useMemo(() => {
     return filtrarFacetado(
       entradas,
-      { local: { selecionados: selecao(local), chave: (entrada) => entrada.local } },
+      { local: { selecionados: selecaoMulti(local), chave: (entrada) => entrada.local } },
       [
         (entrada) => entrada.excluida === (situacao === "excluidas"),
         // Busca universal (src/lib/busca.ts): tudo o que a linha carrega.
@@ -212,9 +213,9 @@ export function EntradasTabela({
             temValor: local !== "",
             onLimpar: () => setLocal(""),
             elemento: (
-              <FiltroSelect
-                valor={local}
-                onValorChange={setLocal}
+              <FiltroSelectMulti
+                valores={selecaoMulti(local)}
+                onValoresChange={(valores) => setLocal(juntarSelecao(valores))}
                 opcoes={opcoes("local", locais.map((l) => ({ valor: l.id, rotulo: l.nome })))}
                 placeholder="Local"
                 todosRotulo="Todos os locais"

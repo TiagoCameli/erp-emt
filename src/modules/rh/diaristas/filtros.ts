@@ -1,8 +1,8 @@
 import { casaBusca, textoPesquisavel } from "@/lib/busca";
 import {
   filtrarFacetado,
-  selecao,
   type ResultadoFacetado,
+  selecaoMulti,
 } from "@/modules/_shared/filtros-facetados";
 import { naFaixa, noPeriodo } from "@/modules/rh/_shared/filtros";
 import type { DiariaLista } from "@/modules/rh/diaristas/queries";
@@ -42,7 +42,7 @@ export function filtrarDiarias(
     diarias,
     {
       obra: {
-        selecionados: selecao(f.obraId),
+        selecionados: selecaoMulti(f.obraId),
         // Diária rateada aparece em cada obra do rateio.
         chave: (item) =>
           item.rateio.length > 0
@@ -50,16 +50,16 @@ export function filtrarDiarias(
             : SEM_OBRA,
       },
       colaborador: {
-        selecionados: selecao(f.colaboradorId),
+        selecionados: selecaoMulti(f.colaboradorId),
         chave: (item) => item.colaboradorId,
       },
       situacao: {
-        selecionados: selecao(f.situacao),
+        selecionados: selecaoMulti(f.situacao),
         chave: (item) => item.situacao,
       },
     },
     [
-      (item) => !f.competencia || item.competencia === f.competencia,
+      (item) => !f.competencia || selecaoMulti(f.competencia).includes(item.competencia),
       (item) => noPeriodo(item.data, f.dataDe, f.dataAte),
       (item) => naFaixa(item.valor, f.valorDe, f.valorAte),
       // Busca universal (src/lib/busca.ts): tudo o que a linha carrega.

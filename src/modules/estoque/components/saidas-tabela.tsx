@@ -11,6 +11,7 @@ import {
   EmptyState,
   FiltroBusca,
   FiltroSelect,
+  FiltroSelectMulti,
   MoneyText,
   StatusBadge,
 } from "@/components/canonicos";
@@ -19,7 +20,7 @@ import { useFiltroSessao } from "@/components/canonicos/use-filtro-sessao";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { casaBusca, textoPesquisavel } from "@/lib/busca";
 import { formatarData, formatarQuantidade } from "@/lib/formatadores";
-import { filtrarFacetado, selecao } from "@/modules/_shared/filtros-facetados";
+import { filtrarFacetado, juntarSelecao, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 import type { CentroCustoOpcao } from "@/modules/_shared/centro-custo/queries";
 import { excluirMovimento, restaurarMovimento } from "@/modules/estoque/actions";
 import { saldosPorDepositoInsumo } from "@/modules/estoque/calculo";
@@ -76,8 +77,8 @@ export function SaidasTabela({
     return filtrarFacetado(
       saidas,
       {
-        local: { selecionados: selecao(local), chave: (saida) => saida.local },
-        centro: { selecionados: selecao(centro), chave: (saida) => saida.centroCustoRaiz },
+        local: { selecionados: selecaoMulti(local), chave: (saida) => saida.local },
+        centro: { selecionados: selecaoMulti(centro), chave: (saida) => saida.centroCustoRaiz },
       },
       [
         (saida) => saida.excluida === (situacao === "excluidas"),
@@ -200,9 +201,9 @@ export function SaidasTabela({
             temValor: centro !== "",
             onLimpar: () => setCentro(""),
             elemento: (
-              <FiltroSelect
-                valor={centro}
-                onValorChange={setCentro}
+              <FiltroSelectMulti
+                valores={selecaoMulti(centro)}
+                onValoresChange={(valores) => setCentro(juntarSelecao(valores))}
                 opcoes={opcoes("centro", raizes.map((r) => ({ valor: r.id, rotulo: r.nome })))}
                 placeholder="Centro de custo"
                 todosRotulo="Todos os centros"
@@ -215,9 +216,9 @@ export function SaidasTabela({
             temValor: local !== "",
             onLimpar: () => setLocal(""),
             elemento: (
-              <FiltroSelect
-                valor={local}
-                onValorChange={setLocal}
+              <FiltroSelectMulti
+                valores={selecaoMulti(local)}
+                onValoresChange={(valores) => setLocal(juntarSelecao(valores))}
                 opcoes={opcoes("local", locais.map((l) => ({ valor: l.id, rotulo: l.nome })))}
                 placeholder="Local"
                 todosRotulo="Todos os locais"

@@ -904,13 +904,17 @@ export const ORIGEM_APLICACAO = "aplicacao" satisfies OrigemLancamento;
  */
 export function escondeAplicacao(params: {
   origem?: string;
+  origens?: readonly string[];
   categoriaIds?: readonly string[];
   naturezas?: readonly string[];
   recorte?: unknown;
   contaBancariaId?: string;
+  contaBancariaIds?: readonly string[];
 }): boolean {
   return !(
     params.origem ||
+    params.origens?.length ||
+    params.contaBancariaIds?.length ||
     params.categoriaIds?.length ||
     params.naturezas?.length ||
     params.recorte ||

@@ -150,7 +150,7 @@ export function facetasDaListagem(
         centros(linha).flatMap((id) => (id ? [id, valorSemEtapa(id)] : [])),
     },
     conta: {
-      ativo: !!filtros.contaBancariaId,
+      ativo: !!filtros.contaBancariaId || !!filtros.contaBancariaIds?.length,
       chave: (linha) =>
         linha.lancamento_parcelas.map((parcela) => parcela.conta_bancaria_id),
     },
@@ -158,7 +158,9 @@ export function facetasDaListagem(
       ativo: !!filtros.formaPagamentoIds?.length || !!filtros.semForma,
       chave: (linha) => linha.forma_pagamento_id,
     },
-    origem: { ativo: !!filtros.origem, chave: (linha) => linha.origem },
+    origem: {
+      ativo: !!filtros.origem || !!filtros.origens?.length,
+      chave: (linha) => linha.origem },
   };
 }
 
@@ -201,11 +203,11 @@ export function filtrosSemFaceta(
     case "conta":
       return filtros.recorte?.tipo === "conta_paga"
         ? filtros
-        : { ...filtros, contaBancariaId: undefined };
+        : { ...filtros, contaBancariaId: undefined, contaBancariaIds: undefined };
     case "forma":
       return { ...filtros, formaPagamentoIds: undefined, semForma: undefined };
     case "origem":
-      return { ...filtros, origem: undefined };
+      return { ...filtros, origem: undefined, origens: undefined };
   }
 }
 

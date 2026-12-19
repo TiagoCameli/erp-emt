@@ -10,7 +10,7 @@ import {
   EmptyState,
   FiltroBusca,
   FiltroPeriodo,
-  FiltroSelect,
+  FiltroSelectMulti,
   FiltroValor,
   MoneyText,
   type FiltroConfiguravel,
@@ -23,7 +23,7 @@ import {
   dentroDaFaixaValor,
   usePaginacaoCliente,
 } from "@/modules/_shared/filtros-cliente";
-import { filtrarFacetado, selecao } from "@/modules/_shared/filtros-facetados";
+import { filtrarFacetado, juntarSelecao, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 import { excluirTransferencia } from "@/modules/financeiro/transferencias/actions";
 import type {
   AplicacaoOpcao,
@@ -209,11 +209,11 @@ export function TransferenciasTabela({
         // O filtro de conta pega os DOIS lados: quem procura uma conta quer ver
         // o que entrou e o que saiu dela, não escolher um lado antes.
         conta: {
-          selecionados: selecao(conta),
+          selecionados: selecaoMulti(conta),
           chave: (linha) => [linha.contaOrigemId, linha.contaDestinoId],
         },
-        origem: { selecionados: selecao(origem), chave: (linha) => linha.contaOrigemId },
-        destino: { selecionados: selecao(destino), chave: (linha) => linha.contaDestinoId },
+        origem: { selecionados: selecaoMulti(origem), chave: (linha) => linha.contaOrigemId },
+        destino: { selecionados: selecaoMulti(destino), chave: (linha) => linha.contaDestinoId },
       },
       [
         (linha) => {
@@ -314,9 +314,9 @@ export function TransferenciasTabela({
       temValor: conta !== "",
       onLimpar: () => mudarConta(""),
       elemento: (
-        <FiltroSelect
-          valor={conta}
-          onValorChange={mudarConta}
+        <FiltroSelectMulti
+          valores={selecaoMulti(conta)}
+          onValoresChange={(valores) => mudarConta(juntarSelecao(valores))}
           opcoes={opcoes("conta", opcoesConta)}
           placeholder="Conta"
           todosRotulo="Todas as contas"
@@ -344,9 +344,9 @@ export function TransferenciasTabela({
       temValor: origem !== "",
       onLimpar: () => mudarOrigem(""),
       elemento: (
-        <FiltroSelect
-          valor={origem}
-          onValorChange={mudarOrigem}
+        <FiltroSelectMulti
+          valores={selecaoMulti(origem)}
+          onValoresChange={(valores) => mudarOrigem(juntarSelecao(valores))}
           opcoes={opcoes("origem", opcoesConta)}
           placeholder="Saiu de"
           todosRotulo="Qualquer origem"
@@ -360,9 +360,9 @@ export function TransferenciasTabela({
       temValor: destino !== "",
       onLimpar: () => mudarDestino(""),
       elemento: (
-        <FiltroSelect
-          valor={destino}
-          onValorChange={mudarDestino}
+        <FiltroSelectMulti
+          valores={selecaoMulti(destino)}
+          onValoresChange={(valores) => mudarDestino(juntarSelecao(valores))}
           opcoes={opcoes("destino", opcoesConta)}
           placeholder="Entrou em"
           todosRotulo="Qualquer destino"

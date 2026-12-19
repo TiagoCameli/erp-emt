@@ -6,6 +6,8 @@ import { ContratosTabela } from "@/modules/medicao/contratos/components/contrato
 import { NovoContratoBotao } from "@/modules/medicao/contratos/components/novo-contrato-botao";
 import { facetasContratos, listarContratos } from "@/modules/medicao/contratos/queries";
 import { STATUS_CONTRATO, TIPOS_CONTRATANTE } from "@/modules/medicao/_shared/rotulos";
+import { selecaoMulti } from "@/modules/_shared/filtros-facetados";
+import { lerCatalogoDaUrl } from "@/modules/financeiro/_shared/listas-na-url";
 
 const RECURSO = "medicao.contratos" as const;
 
@@ -27,10 +29,9 @@ export default async function PaginaContratos({
   const podeRestaurar = podeExcluir && temPermissao(usuario, "administracao.lixeira", "editar");
 
   const params = await searchParams;
-  const statusParam = primeiro(params.status);
-  const tipoParam = primeiro(params.tipo);
-  const status = (STATUS_CONTRATO as readonly string[]).includes(statusParam) ? statusParam : "";
-  const tipo = (TIPOS_CONTRATANTE as readonly string[]).includes(tipoParam) ? tipoParam : "";
+  // Marcação múltipla: `?status=a,b&tipo=x,y`, só o que é do catálogo.
+  const status = lerCatalogoDaUrl(params.status, STATUS_CONTRATO).join(",");
+  const tipo = lerCatalogoDaUrl(params.tipo, TIPOS_CONTRATANTE).join(",");
   const lixeira = podeExcluir && primeiro(params.lixeira) === "1";
 
   const [contratos, facetas] = await Promise.all([
@@ -39,7 +40,7 @@ export default async function PaginaContratos({
       tipo: tipo || undefined,
       lixeira,
     }),
-    facetasContratos({ status: status ? [status] : [], tipos: tipo ? [tipo] : [], lixeira }),
+    facetasContratos({ status: selecaoMulti(status), tipos: selecaoMulti(tipo), lixeira }),
   ]);
 
   return (

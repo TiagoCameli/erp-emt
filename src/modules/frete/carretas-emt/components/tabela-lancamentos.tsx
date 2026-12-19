@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import type { ColumnDef } from "@tanstack/react-table";
 
-import { DataTable, FiltroSelect, MoneyText } from "@/components/canonicos";
+import { DataTable, MoneyText, FiltroSelectMulti } from "@/components/canonicos";
 import { formatarBRL, formatarData } from "@/lib/formatadores";
 import { CHAVE_FROTA } from "@/modules/frete/carretas-emt/calculo";
 import {
@@ -12,8 +12,8 @@ import {
   ROTULO_ORIGEM,
   totaisPorOrigem,
   type LancamentoCarreta,
-  type OrigemLancamento,
 } from "@/modules/frete/carretas-emt/lancamentos";
+import { juntarSelecao, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 
 const ROTULO_STATUS: Record<string, string> = {
   pago: "Pago",
@@ -111,8 +111,8 @@ const COLUNAS: ColumnDef<LancamentoCarreta, unknown>[] = [
  * de origem só escolhem o que mostrar; o rodapé soma o que está na tela.
  */
 export function TabelaLancamentosCarretas({ linhas }: { linhas: LancamentoCarreta[] }) {
-  const [origem, setOrigem] = React.useState<OrigemLancamento | "">("");
-  const visiveis = React.useMemo(() => (origem ? linhas.filter((l) => l.origem === origem) : linhas), [linhas, origem]);
+  const [origem, setOrigem] = React.useState("");
+  const visiveis = React.useMemo(() => (origem ? linhas.filter((l) => selecaoMulti(origem).includes(l.origem)) : linhas), [linhas, origem]);
   const totais = React.useMemo(() => totaisPorOrigem(visiveis), [visiveis]);
   const total = Math.round((totais.gasto + totais.parcela + totais.diesel) * 100) / 100;
 
@@ -125,9 +125,9 @@ export function TabelaLancamentosCarretas({ linhas }: { linhas: LancamentoCarret
       searchKey="busca"
       searchPlaceholder="Buscar por descrição, fornecedor ou número"
       toolbar={
-        <FiltroSelect
-          valor={origem}
-          onValorChange={(valor) => setOrigem(valor as OrigemLancamento | "")}
+        <FiltroSelectMulti
+          valores={selecaoMulti(origem)}
+          onValoresChange={(valores) => setOrigem(juntarSelecao(valores))}
           opcoes={ORIGENS_LANCAMENTO.map((o) => ({ valor: o, rotulo: ROTULO_ORIGEM[o] }))}
           todosRotulo="Todas as origens"
         />

@@ -60,6 +60,24 @@ export function selecao(valor: string | null | undefined): string[] {
   return valor ? [valor] : [];
 }
 
+/**
+ * Filtro de marcação MÚLTIPLA guardado como texto (sessão ou URL): os valores
+ * vêm juntos por vírgula, o mesmo formato de `escreverListaNaUrl`. Texto sem
+ * vírgula é um item só, então o que já estava guardado de quando o filtro era
+ * simples continua valendo. "" = todos.
+ *
+ * Pedido do Tiago em 19/12/2026: todo filtro de lista que faz sentido marcar
+ * mais de um item passa a aceitar vários.
+ */
+export function selecaoMulti(valor: string | null | undefined): string[] {
+  return valor ? valor.split(",").filter((item) => item !== "") : [];
+}
+
+/** O inverso de `selecaoMulti`: a lista marcada vira o texto guardado. */
+export function juntarSelecao(valores: readonly string[]): string {
+  return valores.join(",");
+}
+
 function casaFaceta<T>(faceta: Faceta<T>, linha: T, valor: string): boolean {
   if (faceta.casa) return faceta.casa(linha, valor);
   const chave = faceta.chave(linha);

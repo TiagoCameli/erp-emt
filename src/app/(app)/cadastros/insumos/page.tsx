@@ -9,8 +9,7 @@ import {
   listarCategorias,
   listarUnidades,
 } from "@/modules/cadastros/insumos/queries";
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+import { lerUuidsDaUrl } from "@/modules/financeiro/_shared/listas-na-url";
 
 const STATUS_VALIDOS = ["ativos", "inativos", "todos"] as const;
 const TAMANHO_PADRAO = 25;
@@ -39,18 +38,10 @@ export default async function PaginaInsumos({
   const status = statusValido(params.status);
   const busca = typeof params.busca === "string" ? params.busca.trim() : "";
   // Filtro inválido é ignorado, nunca vai para o banco.
-  const grupo =
-    typeof params.grupo === "string" && UUID.test(params.grupo)
-      ? params.grupo
-      : "";
-  const categoria =
-    typeof params.categoria === "string" && UUID.test(params.categoria)
-      ? params.categoria
-      : "";
-  const unidade =
-    typeof params.unidade === "string" && UUID.test(params.unidade)
-      ? params.unidade
-      : "";
+  // Marcação múltipla: `?grupo=a,b`. Só id válido passa.
+  const grupo = lerUuidsDaUrl(params.grupo).join(",");
+  const categoria = lerUuidsDaUrl(params.categoria).join(",");
+  const unidade = lerUuidsDaUrl(params.unidade).join(",");
 
   const paginaParam = Number(params.pagina);
   const pagina =

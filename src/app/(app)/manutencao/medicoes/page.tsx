@@ -10,7 +10,8 @@ import {
   listarMedicoes,
   TAMANHO_PADRAO,
 } from "@/modules/manutencao/medicoes/queries";
-import { paramData, paramPagina, paramUuid } from "@/modules/manutencao/medicoes/schemas";
+import { paramData, paramPagina } from "@/modules/manutencao/medicoes/schemas";
+import { lerUuidsDaUrl } from "@/modules/financeiro/_shared/listas-na-url";
 
 export default async function PaginaMedicoes({
   searchParams,
@@ -31,7 +32,8 @@ export default async function PaginaMedicoes({
   // Mesmo teto da query (500), para a paginação da tabela casar com o que veio.
   const tamanho =
     Number.isInteger(tamanhoParam) && tamanhoParam > 0 ? Math.min(tamanhoParam, 500) : TAMANHO_PADRAO;
-  const equipamentoId = paramUuid(params.equipamento);
+  // Marcação múltipla: `?equipamento=a,b`.
+  const equipamentoId = lerUuidsDaUrl(params.equipamento).join(",") || undefined;
   // Período invertido troca de lado: senão a lista volta vazia sem dizer por quê.
   let de = paramData(params.de);
   let ate = paramData(params.ate);

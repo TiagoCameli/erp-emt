@@ -14,6 +14,7 @@ import {
   FiltroBusca,
   FiltroPeriodo,
   FiltroSelect,
+  FiltroSelectMulti,
   MoneyText,
   semDerrubarSucesso,
   useBuscaUrl,
@@ -43,6 +44,8 @@ import { FreteDetalheDrawer } from "./frete-detalhe-drawer";
 import { FreteFormDrawer } from "./frete-form-drawer";
 import { FreteLinhaExpandida } from "./frete-linha-expandida";
 import { FretesPresets } from "./fretes-presets";
+import { selecaoMulti } from "@/modules/_shared/filtros-facetados";
+import { escreverListaNaUrl } from "@/modules/financeiro/_shared/listas-na-url";
 
 const OPCOES_TIPO = TIPOS_FRETE.map((t) => ({ valor: t, rotulo: ROTULO_TIPO_FRETE[t] }));
 const OPCOES_EXCLUIDOS = [{ valor: "sim", rotulo: "Só os excluídos" }];
@@ -247,6 +250,8 @@ export function FretesTabela({
     opcoesFiltro: { valor: string; rotulo: string }[],
     todos: string,
     oculto = false,
+    /** Sim/não (excluídos): marcar mais de um não faz sentido. */
+    simples = false,
   ): FiltroConfiguravel {
     return {
       id,
@@ -254,8 +259,16 @@ export function FretesTabela({
       ocultoPorPadrao: oculto,
       temValor: valor !== "",
       onLimpar: () => setMuitos({ [chave]: null }),
-      elemento: (
+      elemento: simples ? (
         <FiltroSelect valor={valor} onValorChange={selecionar(chave)} opcoes={opcoesFiltro} placeholder={rotulo} todosRotulo={todos} />
+      ) : (
+        <FiltroSelectMulti
+          valores={selecaoMulti(valor)}
+          onValoresChange={(valores) => setMuitos({ [chave]: escreverListaNaUrl(valores) })}
+          opcoes={opcoesFiltro}
+          placeholder={rotulo}
+          todosRotulo={todos}
+        />
       ),
     };
   }
@@ -345,6 +358,7 @@ export function FretesTabela({
             filtros.excluidos ? "sim" : "",
             OPCOES_EXCLUIDOS,
             "Sem os excluídos",
+            true,
             true,
           ),
         ]

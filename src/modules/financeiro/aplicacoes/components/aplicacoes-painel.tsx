@@ -9,6 +9,7 @@ import {
   EmptyState,
   FiltroPeriodo,
   FiltroSelect,
+  FiltroSelectMulti,
   GradeKpis,
   ItemGrade,
   MoneyText,
@@ -17,7 +18,7 @@ import {
 import { useFiltroSessao } from "@/components/canonicos/use-filtro-sessao";
 import { formatarData, formatarMesAno, formatarPercentual } from "@/lib/formatadores";
 import { usePaginacaoCliente } from "@/modules/_shared/filtros-cliente";
-import { filtrarFacetado, selecao } from "@/modules/_shared/filtros-facetados";
+import { filtrarFacetado, juntarSelecao, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 import {
   DIAS_POSICAO_VELHA,
   mesAMes,
@@ -231,8 +232,8 @@ export function AplicacoesPainel({ aplicacoes, linhas, movimentos, podeEditar }:
       filtrarFacetado(
         movimentos,
         {
-          tipo: { selecionados: selecao(tipo), chave: (m) => m.tipo },
-          aplicacao: { selecionados: selecao(aplicacaoMov), chave: (m) => m.aplicacaoId },
+          tipo: { selecionados: selecaoMulti(tipo), chave: (m) => m.tipo },
+          aplicacao: { selecionados: selecaoMulti(aplicacaoMov), chave: (m) => m.aplicacaoId },
         },
         [(m) => (de === "" || m.data >= de) && (ate === "" || m.data <= ate)],
       ),
@@ -279,9 +280,9 @@ export function AplicacoesPainel({ aplicacoes, linhas, movimentos, podeEditar }:
       temValor: tipo !== "",
       onLimpar: () => { setTipo(""); zerarPagina(); },
       elemento: (
-        <FiltroSelect
-          valor={tipo}
-          onValorChange={(v) => { setTipo(v); zerarPagina(); }}
+        <FiltroSelectMulti
+          valores={selecaoMulti(tipo)}
+          onValoresChange={(valores) => ((v) => { setTipo(v); zerarPagina(); })(juntarSelecao(valores))}
           opcoes={opcoesMov("tipo", TIPOS.map((t) => ({ valor: t, rotulo: ROTULO_TIPO_MOVIMENTO[t] })))}
           placeholder="Tipo"
           todosRotulo="Todos os tipos"
@@ -294,9 +295,9 @@ export function AplicacoesPainel({ aplicacoes, linhas, movimentos, podeEditar }:
       temValor: aplicacaoMov !== "",
       onLimpar: () => { setAplicacaoMov(""); zerarPagina(); },
       elemento: (
-        <FiltroSelect
-          valor={aplicacaoMov}
-          onValorChange={(v) => { setAplicacaoMov(v); zerarPagina(); }}
+        <FiltroSelectMulti
+          valores={selecaoMulti(aplicacaoMov)}
+          onValoresChange={(valores) => ((v) => { setAplicacaoMov(v); zerarPagina(); })(juntarSelecao(valores))}
           opcoes={opcoesMov("aplicacao", opcoesAplicacao)}
           placeholder="Aplicação"
           todosRotulo="Todas as aplicações"

@@ -93,8 +93,8 @@ describe("aplicarFiltrosServicos", () => {
     });
     expect(consulta.chamadas).toEqual([
       "in status aberta,em_execucao",
-      `eq equipamento_id ${EQUIP}`,
-      "eq tipo corretiva",
+      `in equipamento_id ${EQUIP}`,
+      "in tipo corretiva",
       "gte data_conclusao 2026-01-01",
       "lte data_conclusao 2026-01-31",
       "like busca %os-2026%",

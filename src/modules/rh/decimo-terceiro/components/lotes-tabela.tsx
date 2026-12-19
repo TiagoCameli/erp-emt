@@ -8,12 +8,12 @@ import { CalendarDays, Plus } from "lucide-react";
 import {
   DataTable,
   EmptyState,
-  FiltroSelect,
+  FiltroSelectMulti,
   MoneyText,
   StatusBadge,
 } from "@/components/canonicos";
 import { useFiltroSessao } from "@/components/canonicos/use-filtro-sessao";
-import { filtrarFacetado, selecao } from "@/modules/_shared/filtros-facetados";
+import { filtrarFacetado, juntarSelecao, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 import { Button } from "@/components/ui/button";
 import {
   rotuloParcela,
@@ -98,7 +98,7 @@ export function LotesTabela({
   const { linhas: dados, opcoes } = React.useMemo(
     () =>
       filtrarFacetado(lotes, {
-        status: { selecionados: selecao(status), chave: (lote) => lote.status },
+        status: { selecionados: selecaoMulti(status), chave: (lote) => lote.status },
       }),
     [lotes, status],
   );
@@ -116,9 +116,9 @@ export function LotesTabela({
             temValor: status !== "",
             onLimpar: () => setStatus(""),
             elemento: (
-              <FiltroSelect
-                valor={status}
-                onValorChange={(valor) => setStatus(valor as StatusLote | "")}
+              <FiltroSelectMulti
+                valores={selecaoMulti(status)}
+                onValoresChange={(valores) => ((valor) => setStatus(valor as StatusLote | ""))(juntarSelecao(valores))}
                 opcoes={opcoes("status", OPCOES_STATUS)}
                 placeholder="Situação"
                 todosRotulo="Todas as situações"

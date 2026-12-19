@@ -15,7 +15,7 @@ import {
   MoneyText,
   FiltroBusca,
   FiltroPeriodo,
-  FiltroSelect,
+  FiltroSelectMulti,
   FiltroValor,
   StatusBadge,
   type FiltroConfiguravel,
@@ -30,7 +30,7 @@ import {
   dentroDaJanelaDeMeses,
   usePaginacaoCliente,
 } from "@/modules/_shared/filtros-cliente";
-import { filtrarFacetado, selecao } from "@/modules/_shared/filtros-facetados";
+import { filtrarFacetado, juntarSelecao, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 import {
   STATUS_LANCAMENTO,
   type StatusLancamento,
@@ -198,7 +198,7 @@ export function ExtratoFornecedorTabela({
       lancamentos,
       {
         status: {
-          selecionados: selecao(status),
+          selecionados: selecaoMulti(status),
           // "A pagar" é situação do dinheiro, não status exato do documento:
           // traz tudo que ainda tem saldo, incluindo o que já foi aprovado.
           // Mesma regra da listagem de Lançamentos (ver `comSaldoAberto` em
@@ -268,9 +268,9 @@ export function ExtratoFornecedorTabela({
       temValor: status !== "",
       onLimpar: () => mudarStatus(""),
       elemento: (
-        <FiltroSelect
-          valor={status}
-          onValorChange={mudarStatus}
+        <FiltroSelectMulti
+          valores={selecaoMulti(status)}
+          onValoresChange={(valores) => mudarStatus(juntarSelecao(valores))}
           opcoes={opcoes("status", opcoesStatus)}
           placeholder="Status"
           todosRotulo="Todos os status"

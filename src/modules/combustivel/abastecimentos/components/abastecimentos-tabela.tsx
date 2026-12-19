@@ -56,7 +56,7 @@ import type {
   SaidaLista,
 } from "@/modules/combustivel/abastecimentos/queries";
 import { formatarValorOperacional } from "@/modules/manutencao/servicos/formato";
-import { restringirOpcoes, type FacetasPresentes } from "@/modules/_shared/filtros-facetados";
+import { restringirOpcoes, type FacetasPresentes, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 import { AbastecimentoDetalheDrawer } from "./abastecimento-detalhe-drawer";
 import { AbastecimentoFormDrawer, type OpcoesAbastecimento } from "./abastecimento-form-drawer";
 import { ROTULO_ORIGEM_CURTO } from "./rotulos-lista";
@@ -519,7 +519,6 @@ export function AbastecimentosTabela({
     [...new Set([...(facetas?.[id] ?? []), ...valores])]
       .sort((a, b) => a.localeCompare(b, "pt-BR"))
       .map((v) => ({ valor: v, rotulo: v.trim() }));
-  const selecionado = (valor: string | undefined) => (valor ? [valor] : []);
 
   const filtrosDaBarra: FiltroConfiguravel[] = [
     {
@@ -595,21 +594,23 @@ export function AbastecimentosTabela({
       "Todos",
       { ocultoPorPadrao: true },
     ),
-    filtroSelect(
+    filtroMulti(
       "origem",
       "Origem",
       CHAVE.origem,
-      filtros.origem ?? "",
-      facetar("origem", OPCOES_ORIGEM, selecionado(filtros.origem)),
+      selecaoMulti(filtros.origem),
+      facetar("origem", OPCOES_ORIGEM, selecaoMulti(filtros.origem)),
       "Todas as origens",
+      { ocultoPorPadrao: true },
     ),
-    filtroSelect(
+    filtroMulti(
       "canal",
       "Canal",
       CHAVE.canal,
-      filtros.canal ?? "",
-      facetar("canal", OPCOES_CANAL, selecionado(filtros.canal)),
+      selecaoMulti(filtros.canal),
+      facetar("canal", OPCOES_CANAL, selecaoMulti(filtros.canal)),
       "Todos os canais",
+      { ocultoPorPadrao: true },
     ),
     ...(podeRestaurar
       ? [

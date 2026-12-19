@@ -15,7 +15,6 @@ import {
   FiltroBusca,
   FiltroMes,
   FiltroPeriodo,
-  FiltroSelect,
   FiltroSelectMulti,
   FiltroValor,
   GradeKpis,
@@ -87,8 +86,8 @@ import { BotaoExportarRecebimentos } from "./botao-exportar-recebimentos";
 import { DarComoRecebidoDialog } from "./dar-como-recebido-dialog";
 import {
   restringirOpcoes,
-  selecao as selecaoUnica,
   type FacetasPresentes,
+  selecaoMulti,
 } from "@/modules/_shared/filtros-facetados";
 
 const TAMANHO_PAGINA = 25;
@@ -461,7 +460,8 @@ export function RecebimentosCliente({
   }
 
   /**
-   * Seletor de valor único preso a um parâmetro da URL. Trocar o filtro zera a
+   * Seletor de marcação múltipla preso a um parâmetro da URL (ids por
+   * vírgula). Trocar o filtro zera a
    * página: filtrar e cair numa página vazia parece lista sem resultado.
    */
   function selecao(config: {
@@ -480,14 +480,15 @@ export function RecebimentosCliente({
       temValor: config.valor !== "",
       onLimpar: () => setMuitos({ [config.chave]: null, pagina: "1" }),
       elemento: (
-        <FiltroSelect
-          valor={config.valor}
-          onValorChange={(valor) =>
+        <FiltroSelectMulti
+          valores={selecaoMulti(config.valor)}
+          onValoresChange={(valores) =>
             setMuitos({
-              [config.chave]: valor === "" ? null : valor,
+              [config.chave]: escreverListaNaUrl(valores),
               pagina: "1",
             })
           }
+          maximo={MAX_ITENS_FILTRO}
           opcoes={config.opcoes}
           placeholder={config.rotulo}
           todosRotulo={config.todosRotulo}
@@ -837,7 +838,7 @@ export function RecebimentosCliente({
     return restringirOpcoes(
       base,
       new Set(facetasRecebidos[id]),
-      selecaoUnica(valor),
+      selecaoMulti(valor),
     );
   }
 

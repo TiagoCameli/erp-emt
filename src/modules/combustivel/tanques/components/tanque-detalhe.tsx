@@ -9,13 +9,13 @@ import {
   CelulaVazia,
   DataTable,
   EmptyState,
-  FiltroSelect,
+  FiltroSelectMulti,
   PageHeader,
   SecaoDetalhe,
   StatusBadge,
 } from "@/components/canonicos";
 import { useFiltroSessao } from "@/components/canonicos/use-filtro-sessao";
-import { filtrarFacetado, selecao } from "@/modules/_shared/filtros-facetados";
+import { filtrarFacetado, juntarSelecao, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 import { formatarLitros, formatarDataHoraRioBranco } from "@/modules/combustivel/_shared/rotulos";
 import {
   ROTULO_MOVIMENTO_TANQUE,
@@ -110,13 +110,15 @@ export interface TanqueDetalheProps {
  */
 export function TanqueDetalhe({ tanque, movimentos }: TanqueDetalheProps) {
   const router = useRouter();
-  const [tipo, setTipo] = useFiltroSessao<string>("tipo", "", ["", ...TIPOS]);
+  const [tipo, setTipo] = useFiltroSessao("tipo", "");
+  // Marcação múltipla: a conferência que a lista de válidos fazia passa a ser item a item.
+  const tipos = React.useMemo(() => selecaoMulti(tipo).filter((t) => (TIPOS as readonly string[]).includes(t)), [tipo]);
 
   // Facetado (ver `_shared/filtros-facetados`): o movimento só oferece os tipos
   // que o tanque tem.
   const { linhas: filtrados, opcoes } = React.useMemo(
-    () => filtrarFacetado(movimentos, { tipo: { selecionados: selecao(tipo), chave: (m) => m.tipo } }),
-    [movimentos, tipo],
+    () => filtrarFacetado(movimentos, { tipo: { selecionados: tipos, chave: (m) => m.tipo } }),
+    [movimentos, tipos],
   );
 
   const colunas = React.useMemo(() => colunasMovimentos(!tanque.ehExterno), [tanque.ehExterno]);
@@ -204,9 +206,9 @@ export function TanqueDetalhe({ tanque, movimentos }: TanqueDetalheProps) {
               temValor: tipo !== "",
               onLimpar: () => setTipo(""),
               elemento: (
-                <FiltroSelect
-                  valor={tipo}
-                  onValorChange={setTipo}
+                <FiltroSelectMulti
+                  valores={tipos}
+                  onValoresChange={(valores) => setTipo(juntarSelecao(valores))}
                   opcoes={opcoes("tipo", OPCOES_TIPO)}
                   placeholder="Movimento"
                   todosRotulo="Todos os movimentos"

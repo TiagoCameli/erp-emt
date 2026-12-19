@@ -12,6 +12,7 @@ import {
   EmptyState,
   FiltroBusca,
   FiltroSelect,
+  FiltroSelectMulti,
   StatusBadge,
 } from "@/components/canonicos";
 import { Button } from "@/components/ui/button";
@@ -23,7 +24,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { opcoesDistintas } from "@/modules/cadastros/_shared/opcoes-filtro";
-import { filtrarFacetado, selecao } from "@/modules/_shared/filtros-facetados";
+import { filtrarFacetado, juntarSelecao, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 import {
   alternarAtivo,
   excluir,
@@ -114,9 +115,9 @@ export function FornecedoresTabela({
           casa: (fornecedor, valor) =>
             valor === "todos" || (valor === "ativos") === fornecedor.ativo,
         },
-        tipo: { selecionados: selecao(tipo), chave: (f) => f.tipo },
-        uf: { selecionados: selecao(uf), chave: (f) => f.uf?.trim() },
-        cidade: { selecionados: selecao(cidade), chave: (f) => f.cidade?.trim() },
+        tipo: { selecionados: selecaoMulti(tipo), chave: (f) => f.tipo },
+        uf: { selecionados: selecaoMulti(uf), chave: (f) => f.uf?.trim() },
+        cidade: { selecionados: selecaoMulti(cidade), chave: (f) => f.cidade?.trim() },
       },
       [
         // Busca universal (src/lib/busca.ts): tudo o que a linha carrega.
@@ -362,9 +363,9 @@ export function FornecedoresTabela({
             temValor: tipo !== "",
             onLimpar: () => setTipo(""),
             elemento: (
-              <FiltroSelect
-                valor={tipo}
-                onValorChange={setTipo}
+              <FiltroSelectMulti
+                valores={selecaoMulti(tipo)}
+                onValoresChange={(valores) => setTipo(juntarSelecao(valores))}
                 opcoes={opcoes("tipo", OPCOES_TIPO)}
                 placeholder="Tipo"
                 todosRotulo="Física e jurídica"
@@ -382,13 +383,13 @@ export function FornecedoresTabela({
               setCidade("");
             },
             elemento: (
-              <FiltroSelect
-                valor={uf}
-                onValorChange={(valor) => {
+              <FiltroSelectMulti
+                valores={selecaoMulti(uf)}
+                onValoresChange={(valores) => ((valor) => {
                   setUf(valor);
                   // Trocar a UF derruba a cidade: ela é da anterior.
                   setCidade("");
-                }}
+                })(juntarSelecao(valores))}
                 opcoes={opcoes("uf", opcoesUf)}
                 placeholder="UF"
                 todosRotulo="Todas as UFs"
@@ -402,9 +403,9 @@ export function FornecedoresTabela({
             temValor: cidade !== "",
             onLimpar: () => setCidade(""),
             elemento: (
-              <FiltroSelect
-                valor={cidade}
-                onValorChange={setCidade}
+              <FiltroSelectMulti
+                valores={selecaoMulti(cidade)}
+                onValoresChange={(valores) => setCidade(juntarSelecao(valores))}
                 opcoes={opcoes("cidade", opcoesCidade)}
                 placeholder="Cidade"
                 todosRotulo="Todas as cidades"

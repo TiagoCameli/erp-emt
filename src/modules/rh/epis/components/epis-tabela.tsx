@@ -13,6 +13,7 @@ import {
   FiltroBusca,
   FiltroPeriodo,
   FiltroSelect,
+  FiltroSelectMulti,
   StatusBadge,
 } from "@/components/canonicos";
 import { Button } from "@/components/ui/button";
@@ -30,6 +31,7 @@ import { filtrarEpis } from "@/modules/rh/epis/filtros";
 import type { ColaboradorOpcao } from "@/modules/rh/_shared/queries";
 import { EpiFormDrawer } from "./epi-form-drawer";
 import { useFiltroSessao } from "@/components/canonicos/use-filtro-sessao";
+import { juntarSelecao, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 
 /** Situação do EPI entregue: ainda com o colaborador ou já devolvido. */
 const OPCOES_SITUACAO = [
@@ -288,9 +290,9 @@ export function EpisTabela({
             temValor: colaboradorId !== "",
             onLimpar: () => setColaboradorId(""),
             elemento: (
-              <FiltroSelect
-                valor={colaboradorId}
-                onValorChange={setColaboradorId}
+              <FiltroSelectMulti
+                valores={selecaoMulti(colaboradorId)}
+                onValoresChange={(valores) => setColaboradorId(juntarSelecao(valores))}
                 opcoes={opcoes("colaborador", opcoesColaborador)}
                 placeholder="Colaborador"
                 todosRotulo="Todos os colaboradores"

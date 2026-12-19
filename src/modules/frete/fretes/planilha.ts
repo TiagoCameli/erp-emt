@@ -4,7 +4,8 @@ import { argb, CORES_MARCA, EMPRESA } from "@/config/marca";
 import { escreverCabecalhoMarca, estilizarCabecalhoColunas } from "@/lib/planilha-marca";
 import { totaisDosFretes } from "@/modules/frete/fretes/calculo";
 import type { FiltrosFretes } from "@/modules/frete/fretes/filtros";
-import { ROTULO_TIPO_FRETE } from "@/modules/frete/fretes/schemas";
+import { selecaoMulti } from "@/modules/_shared/filtros-facetados";
+import { ROTULO_TIPO_FRETE, type TipoFrete } from "@/modules/frete/fretes/schemas";
 import type { FreteLinha } from "@/modules/frete/fretes/tipos";
 
 /**
@@ -87,17 +88,22 @@ export function linhasMiniTabela(agregados: readonly Agregado[], limite?: number
 
 /** Os filtros aplicados, como a origem lista (`buildFiltrosList`). */
 export function filtrosDescritos(filtros: FiltrosFretes, fretes: readonly FreteLinha[]): [string, string][] {
-  const nome = (campo: keyof FreteLinha, id: string, nomeCampo: keyof FreteLinha): string => {
-    const achado = fretes.find((f) => f[campo] === id);
-    return achado ? String(achado[nomeCampo] ?? id) : id;
-  };
+  // Filtros de marcação múltipla chegam juntos por vírgula: cada id vira o nome, e os nomes saem juntos.
+  const nome = (campo: keyof FreteLinha, ids: string, nomeCampo: keyof FreteLinha): string =>
+    selecaoMulti(ids)
+      .map((id) => {
+        const achado = fretes.find((f) => f[campo] === id);
+        return achado ? String(achado[nomeCampo] ?? id) : id;
+      })
+      .join(", ");
   const lista: [string, string][] = [];
-  if (filtros.tipo) lista.push(["Tipo", ROTULO_TIPO_FRETE[filtros.tipo]]);
+  if (filtros.tipo)
+    lista.push(["Tipo", selecaoMulti(filtros.tipo).map((t) => ROTULO_TIPO_FRETE[t as TipoFrete] ?? t).join(", ")]);
   if (filtros.obraId) lista.push(["Obra", nome("centroCustoId", filtros.obraId, "obraNome")]);
   if (filtros.transportadoraId)
     lista.push(["Transportadora", nome("transportadoraId", filtros.transportadoraId, "transportadoraNome")]);
   if (filtros.motorista) lista.push(["Motorista", filtros.motorista]);
-  if (filtros.placa) lista.push(["Placa", filtros.placa]);
+  if (filtros.placa) lista.push(["Placa", selecaoMulti(filtros.placa).join(", ")]);
   if (filtros.insumoId) lista.push(["Material", nome("insumoId", filtros.insumoId, "insumoNome")]);
   if (filtros.origemId) lista.push(["Origem", nome("origemId", filtros.origemId, "origemNome")]);
   if (filtros.destinoId) lista.push(["Destino", nome("destinoId", filtros.destinoId, "destinoNome")]);

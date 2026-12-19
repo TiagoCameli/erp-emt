@@ -13,7 +13,7 @@ import {
   EmptyState,
   FiltroBusca,
   FiltroPeriodo,
-  FiltroSelect,
+  FiltroSelectMulti,
   MoneyText,
   StatusBadge,
 } from "@/components/canonicos";
@@ -37,7 +37,7 @@ import {
 } from "@/modules/rh/ferias/schemas";
 import { STATUS_RECIBO_INFO } from "@/modules/rh/ferias/recibo-formato";
 import { noPeriodo } from "@/modules/rh/_shared/filtros";
-import { filtrarFacetado, selecao } from "@/modules/_shared/filtros-facetados";
+import { filtrarFacetado, juntarSelecao, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 import type { ColaboradorOpcao } from "@/modules/rh/_shared/queries";
 import { FeriasFormDrawer } from "./ferias-form-drawer";
 import { useFiltroSessao } from "@/components/canonicos/use-filtro-sessao";
@@ -144,14 +144,14 @@ export function FeriasTabela({
       ferias,
       {
         situacao: {
-          selecionados: selecao(situacao),
+          selecionados: selecaoMulti(situacao),
           chave: (item) => item.situacao,
         },
         colaborador: {
-          selecionados: selecao(colaboradorId),
+          selecionados: selecaoMulti(colaboradorId),
           chave: (item) => item.colaboradorId,
         },
-        status: { selecionados: selecao(status), chave: (item) => item.status },
+        status: { selecionados: selecaoMulti(status), chave: (item) => item.status },
       },
       [
         // Período só programado (sem gozo marcado) sai da lista quando o usuário
@@ -364,9 +364,9 @@ export function FeriasTabela({
             temValor: situacao !== "",
             onLimpar: () => setSituacao(""),
             elemento: (
-              <FiltroSelect
-                valor={situacao}
-                onValorChange={setSituacao}
+              <FiltroSelectMulti
+                valores={selecaoMulti(situacao)}
+                onValoresChange={(valores) => setSituacao(juntarSelecao(valores))}
                 opcoes={opcoes("situacao", OPCOES_SITUACAO)}
                 placeholder="Situação"
                 todosRotulo="Todas as situações"
@@ -380,9 +380,9 @@ export function FeriasTabela({
             temValor: colaboradorId !== "",
             onLimpar: () => setColaboradorId(""),
             elemento: (
-              <FiltroSelect
-                valor={colaboradorId}
-                onValorChange={setColaboradorId}
+              <FiltroSelectMulti
+                valores={selecaoMulti(colaboradorId)}
+                onValoresChange={(valores) => setColaboradorId(juntarSelecao(valores))}
                 opcoes={opcoes("colaborador", opcoesColaborador)}
                 placeholder="Colaborador"
                 todosRotulo="Todos os colaboradores"
@@ -397,9 +397,9 @@ export function FeriasTabela({
             temValor: status !== "",
             onLimpar: () => setStatus(""),
             elemento: (
-              <FiltroSelect
-                valor={status}
-                onValorChange={setStatus}
+              <FiltroSelectMulti
+                valores={selecaoMulti(status)}
+                onValoresChange={(valores) => setStatus(juntarSelecao(valores))}
                 opcoes={opcoes("status", OPCOES_STATUS)}
                 placeholder="Status"
                 todosRotulo="Todos os status"

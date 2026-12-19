@@ -12,11 +12,11 @@ import {
   EmptyState,
   FiltroBusca,
   FiltroPeriodo,
-  FiltroSelect,
   SeloAnexos,
   useBuscaUrl,
   useFiltrosUrl,
   type FiltroConfiguravel,
+  FiltroSelectMulti,
 } from "@/components/canonicos";
 import { Button } from "@/components/ui/button";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
@@ -28,7 +28,8 @@ import { LancamentoDrawer } from "@/modules/medicao/lancamentos/components/lanca
 import { numeroExibicao } from "@/modules/medicao/planilha/formato";
 import type { FacetaLancamentos } from "@/modules/medicao/lancamentos/queries";
 import type { LancamentoLista, ServicoParaLancar } from "@/modules/medicao/lancamentos/tipos";
-import { restringirOpcoes, selecao, type FacetasPresentes } from "@/modules/_shared/filtros-facetados";
+import { restringirOpcoes, type FacetasPresentes, selecaoMulti } from "@/modules/_shared/filtros-facetados";
+import { escreverListaNaUrl } from "@/modules/financeiro/_shared/listas-na-url";
 
 export interface MedicaoParaFiltro {
   numero: number;
@@ -196,7 +197,7 @@ export function LancamentosTabela({
   // Cada filtro só oferece o que existe com os outros aplicados (ver `_shared/filtros-facetados`).
   function facetar(id: FacetaLancamentos, base: { valor: string; rotulo: string }[], valor: string) {
     if (!facetas) return base;
-    return restringirOpcoes(base, new Set(facetas[id]), selecao(valor));
+    return restringirOpcoes(base, new Set(facetas[id]), selecaoMulti(valor));
   }
 
   const atualizar = () => router.refresh();
@@ -208,9 +209,9 @@ export function LancamentosTabela({
       temValor: medicaoAtual !== "",
       onLimpar: () => setMuitos({ medicao: null }),
       elemento: (
-        <FiltroSelect
-          valor={medicaoAtual}
-          onValorChange={(v) => setMuitos({ medicao: v === "" ? null : v })}
+        <FiltroSelectMulti
+          valores={selecaoMulti(medicaoAtual)}
+          onValoresChange={(valores) => setMuitos({ medicao: escreverListaNaUrl(valores) })}
           opcoes={facetar(
             "medicao",
             medicoesParaFiltro.map((m) => ({
@@ -243,9 +244,9 @@ export function LancamentosTabela({
       temValor: itemAtual !== "",
       onLimpar: () => setMuitos({ item: null }),
       elemento: (
-        <FiltroSelect
-          valor={itemAtual}
-          onValorChange={(v) => setMuitos({ item: v === "" ? null : v })}
+        <FiltroSelectMulti
+          valores={selecaoMulti(itemAtual)}
+          onValoresChange={(valores) => setMuitos({ item: escreverListaNaUrl(valores) })}
           opcoes={facetar("item", itensParaFiltro, itemAtual)}
           todosRotulo="Todos os itens"
         />

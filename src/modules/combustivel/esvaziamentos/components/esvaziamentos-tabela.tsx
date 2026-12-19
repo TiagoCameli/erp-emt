@@ -9,7 +9,7 @@ import {
   DataTable,
   EmptyState,
   FiltroBusca,
-  FiltroSelect,
+  FiltroSelectMulti,
   MoneyText,
   StatusBadge,
 } from "@/components/canonicos";
@@ -20,7 +20,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { casaBusca, textoPesquisavel } from "@/lib/busca";
 import { dataLocalISO } from "@/lib/formatadores";
-import { filtrarFacetado, selecao } from "@/modules/_shared/filtros-facetados";
+import { filtrarFacetado, juntarSelecao, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 import { formatarDataHoraRioBranco, formatarLitros } from "@/modules/combustivel/_shared/rotulos";
 import { excluirEsvaziamento, restaurarEsvaziamento } from "@/modules/combustivel/esvaziamentos/actions";
 import type { EsvaziamentoLinha } from "@/modules/combustivel/esvaziamentos/queries";
@@ -98,7 +98,7 @@ export function EsvaziamentosTabela({
   const { linhas: filtrados, opcoes } = React.useMemo(() => {
     return filtrarFacetado(
       esvaziamentos,
-      { tanque: { selecionados: selecao(tanque), chave: (e) => e.tanqueId } },
+      { tanque: { selecionados: selecaoMulti(tanque), chave: (e) => e.tanqueId } },
       [
         (e) => !e.excluidoEm || mostrarExcluidos,
         // Busca universal (src/lib/busca.ts): tudo o que a linha carrega.
@@ -158,9 +158,9 @@ export function EsvaziamentosTabela({
             temValor: tanque !== "",
             onLimpar: () => setTanque(""),
             elemento: (
-              <FiltroSelect
-                valor={tanque}
-                onValorChange={setTanque}
+              <FiltroSelectMulti
+                valores={selecaoMulti(tanque)}
+                onValoresChange={(valores) => setTanque(juntarSelecao(valores))}
                 opcoes={opcoes("tanque", tanquesFiltro.map((t) => ({ valor: t.id, rotulo: t.nome })))}
                 placeholder="Tanque"
                 todosRotulo="Todos os tanques"

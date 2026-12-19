@@ -8,7 +8,7 @@ import {
   DataTable,
   EmptyState,
   FiltroBusca,
-  FiltroSelect,
+  FiltroSelectMulti,
   GradeKpis,
   KPICard,
   MoneyText,
@@ -16,7 +16,7 @@ import {
 import { useFiltroSessao } from "@/components/canonicos/use-filtro-sessao";
 import { casaBusca, textoPesquisavel } from "@/lib/busca";
 import { formatarQuantidade } from "@/lib/formatadores";
-import { filtrarFacetado, selecao } from "@/modules/_shared/filtros-facetados";
+import { filtrarFacetado, juntarSelecao, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 import type { OrigemPosicao, PosicaoLinha } from "@/modules/estoque/queries";
 import { formatarPreco } from "@/modules/manutencao/almoxarifado/calculo";
 
@@ -56,8 +56,8 @@ export function PosicaoTabela({ linhas }: PosicaoTabelaProps) {
     return filtrarFacetado(
       linhas,
       {
-        origem: { selecionados: selecao(origem), chave: (linha) => linha.origem },
-        local: { selecionados: selecao(local), chave: (linha) => linha.localId },
+        origem: { selecionados: selecaoMulti(origem), chave: (linha) => linha.origem },
+        local: { selecionados: selecaoMulti(local), chave: (linha) => linha.localId },
       },
       [
         // Busca universal (src/lib/busca.ts): tudo o que a linha carrega.
@@ -181,9 +181,9 @@ export function PosicaoTabela({ linhas }: PosicaoTabelaProps) {
             temValor: origem !== "",
             onLimpar: () => setOrigem(""),
             elemento: (
-              <FiltroSelect
-                valor={origem}
-                onValorChange={setOrigem}
+              <FiltroSelectMulti
+                valores={selecaoMulti(origem)}
+                onValoresChange={(valores) => setOrigem(juntarSelecao(valores))}
                 opcoes={opcoes(
                   "origem",
                   (Object.keys(ROTULO_ORIGEM) as OrigemPosicao[]).map((valor) => ({ valor, rotulo: ROTULO_ORIGEM[valor] })),
@@ -199,9 +199,9 @@ export function PosicaoTabela({ linhas }: PosicaoTabelaProps) {
             temValor: local !== "",
             onLimpar: () => setLocal(""),
             elemento: (
-              <FiltroSelect
-                valor={local}
-                onValorChange={setLocal}
+              <FiltroSelectMulti
+                valores={selecaoMulti(local)}
+                onValoresChange={(valores) => setLocal(juntarSelecao(valores))}
                 opcoes={opcoes("local", locais)}
                 placeholder="Local"
                 todosRotulo="Todos os locais"

@@ -10,7 +10,7 @@ import {
   EmptyState,
   FiltroBusca,
   FiltroPeriodo,
-  FiltroSelect,
+  FiltroSelectMulti,
   FiltroValor,
   StatusBadge,
 } from "@/components/canonicos";
@@ -29,7 +29,7 @@ import {
   TIPOS_MOVIMENTO,
 } from "@/modules/rh/banco-horas/schemas";
 import { naFaixa, noPeriodo } from "@/modules/rh/_shared/filtros";
-import { filtrarFacetado, selecao } from "@/modules/_shared/filtros-facetados";
+import { filtrarFacetado, juntarSelecao, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 import type { ColaboradorOpcao } from "@/modules/rh/_shared/queries";
 import { MovimentoFormDrawer } from "./movimento-form-drawer";
 import { useFiltroSessao } from "@/components/canonicos/use-filtro-sessao";
@@ -98,9 +98,9 @@ export function MovimentosTabela({
     return filtrarFacetado(
       movimentos,
       {
-        tipo: { selecionados: selecao(tipo), chave: (item) => item.tipo },
+        tipo: { selecionados: selecaoMulti(tipo), chave: (item) => item.tipo },
         colaborador: {
-          selecionados: selecao(colaboradorId),
+          selecionados: selecaoMulti(colaboradorId),
           chave: (item) => item.colaboradorId,
         },
       },
@@ -241,9 +241,9 @@ export function MovimentosTabela({
             temValor: tipo !== "",
             onLimpar: () => setTipo(""),
             elemento: (
-              <FiltroSelect
-                valor={tipo}
-                onValorChange={setTipo}
+              <FiltroSelectMulti
+                valores={selecaoMulti(tipo)}
+                onValoresChange={(valores) => setTipo(juntarSelecao(valores))}
                 opcoes={opcoes("tipo", opcoesTipo)}
                 placeholder="Tipo"
                 todosRotulo="Todos os tipos"
@@ -257,9 +257,9 @@ export function MovimentosTabela({
             temValor: colaboradorId !== "",
             onLimpar: () => setColaboradorId(""),
             elemento: (
-              <FiltroSelect
-                valor={colaboradorId}
-                onValorChange={setColaboradorId}
+              <FiltroSelectMulti
+                valores={selecaoMulti(colaboradorId)}
+                onValoresChange={(valores) => setColaboradorId(juntarSelecao(valores))}
                 opcoes={opcoes("colaborador", opcoesColaborador)}
                 placeholder="Colaborador"
                 todosRotulo="Todos os colaboradores"

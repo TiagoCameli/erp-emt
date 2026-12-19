@@ -27,7 +27,6 @@ import { idSchema } from "@/lib/id";
 import { dentroDoPeriodo } from "@/modules/_shared/filtros-predicados";
 import {
   filtrarFacetado,
-  selecao,
   type ResultadoFacetado,
 } from "@/modules/_shared/filtros-facetados";
 import { STATUS_PARCELA_ABERTA } from "@/modules/financeiro/_shared/formato";
@@ -74,7 +73,7 @@ export interface ValoresFiltrosAPagar {
   formaIds: string[];
   /** Mês de referência no formato do campo da tela: yyyy-MM. */
   mes: string;
-  origem: string;
+  origem: string[];
   /** Período da data da compra (o fato, não o vencimento). */
   compraDe: string;
   compraAte: string;
@@ -103,7 +102,7 @@ export const VALORES_FILTROS_A_PAGAR_VAZIOS: ValoresFiltrosAPagar = {
   centroIds: [],
   formaIds: [],
   mes: "",
-  origem: "",
+  origem: [],
   compraDe: "",
   compraAte: "",
 };
@@ -203,7 +202,7 @@ export function facetarFilaAPagar(
         chave: (parcela) => parcela.formaPagamentoId ?? "",
       },
       origem: {
-        selecionados: selecao(valores.origem),
+        selecionados: valores.origem,
         chave: (parcela) => parcela.origem,
       },
     },
@@ -317,7 +316,7 @@ export const valoresFiltrosAPagarSchema = z.strictObject({
   /** yyyy-MM, o formato do campo da tela (a coluna guarda o primeiro dia). */
   mes: z.union([z.literal(""), z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/)]),
   /** Lista fechada, a mesma do check do banco: origem inventada não filtra. */
-  origem: z.union([z.literal(""), z.enum(ORIGENS_LANCAMENTO)]),
+  origem: z.array(z.enum(ORIGENS_LANCAMENTO)),
   compraDe: dataTextoSchema,
   compraAte: dataTextoSchema,
 });

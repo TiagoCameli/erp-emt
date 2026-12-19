@@ -16,7 +16,6 @@ import {
   FiltroBusca,
   FiltroMes,
   FiltroPeriodo,
-  FiltroSelect,
   FiltroSelectMulti,
   FiltroValor,
   GradeKpis,
@@ -501,43 +500,6 @@ export function PagamentosCliente({
   );
 
   /**
-   * Seletor de valor único preso a um parâmetro da URL. Trocar o filtro zera a
-   * página: filtrar e cair numa página vazia parece lista sem resultado.
-   */
-  function selecao(config: {
-    id: string;
-    chave: string;
-    rotulo: string;
-    valor: string;
-    opcoes: OpcaoFiltro[];
-    todosRotulo: string;
-    largura?: string;
-  }): FiltroConfiguravel {
-    return {
-      id: config.id,
-      rotulo: config.rotulo,
-      ocultoPorPadrao: true,
-      temValor: config.valor !== "",
-      onLimpar: () => setMuitos({ [config.chave]: null, pagina: "1" }),
-      elemento: (
-        <FiltroSelect
-          valor={config.valor}
-          onValorChange={(valor) =>
-            setMuitos({
-              [config.chave]: valor === "" ? null : valor,
-              pagina: "1",
-            })
-          }
-          opcoes={config.opcoes}
-          placeholder={config.rotulo}
-          todosRotulo={config.todosRotulo}
-          className={config.largura}
-        />
-      ),
-    };
-  }
-
-  /**
    * Seletor de MÚLTIPLA escolha preso a um parâmetro da URL. Lista vazia é
    * "todos", e some da URL em vez de virar string vazia.
    *
@@ -908,11 +870,11 @@ export function PagamentosCliente({
       todosRotulo: "Todas as formas",
     }),
     mesReferencia({ id: "mes", chave: "mes", valor: valoresAPagar.mes }),
-    selecao({
+    selecaoMulti({
       id: "origem",
       chave: "origem",
       rotulo: "Origem",
-      valor: valoresAPagar.origem,
+      valores: valoresAPagar.origem,
       opcoes: opcoesAPagar("origem", OPCOES_ORIGEM),
       todosRotulo: "Todas as origens",
     }),
@@ -1077,16 +1039,12 @@ export function PagamentosCliente({
       todosRotulo: "Todas as formas",
     }),
     mesReferencia({ id: "mes", chave: "h_mes", valor: valoresPagas.mes }),
-    selecao({
+    selecaoMulti({
       id: "origem",
       chave: "h_origem",
       rotulo: "Origem",
-      valor: valoresPagas.origem,
-      opcoes: facetarPagas(
-        "origem",
-        OPCOES_ORIGEM,
-        valoresPagas.origem ? [valoresPagas.origem] : [],
-      ),
+      valores: valoresPagas.origem,
+      opcoes: facetarPagas("origem", OPCOES_ORIGEM, valoresPagas.origem),
       todosRotulo: "Todas as origens",
     }),
     periodo({

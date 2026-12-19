@@ -9,11 +9,11 @@ import {
   CampoFormulario,
   Combobox,
   DataTable,
-  FiltroSelect,
   GradeKpis,
   KPICard,
   SecaoDetalhe,
   StatusBadge,
+  FiltroSelectMulti,
 } from "@/components/canonicos";
 import { semDerrubarSucesso } from "@/components/canonicos/acao-sem-silencio";
 import { Anexos } from "@/components/canonicos/anexos";
@@ -30,6 +30,7 @@ import type { AbaPrevia, Mapeamento } from "@/modules/medicao/planilha/ler-arqui
 import { enderecoCelula } from "@/modules/medicao/planilha/leitor";
 import type { Alerta, Ambiguidade, TipoAlerta } from "@/modules/medicao/planilha/montagem";
 import type { Escolhas } from "@/modules/medicao/planilha/schemas";
+import { selecaoMulti, juntarSelecao } from "@/modules/_shared/filtros-facetados";
 
 const ESCOLHAS_VAZIAS: Escolhas = { paiPorOrdem: {}, itemPorOrdem: {}, duplicadosConfirmados: false, alertasLidos: false };
 const ITEM_NOVO = "__novo__";
@@ -717,7 +718,7 @@ function CasamentoAditivo({
   const ocupadosPor = new Map<string, number>();
   for (const l of linhas) if (l.itemId) ocupadosPor.set(l.itemId, l.ordem);
   const contagem = (s: Situacao) => linhas.filter((l) => l.situacao === s).length;
-  const visiveis = filtro ? linhas.filter((l) => l.situacao === filtro) : linhas;
+  const visiveis = filtro ? linhas.filter((l) => selecaoMulti(filtro).includes(l.situacao)) : linhas;
 
   function escolher(ordem: number, valor: string) {
     if (!valor) return;
@@ -807,9 +808,9 @@ function CasamentoAditivo({
         data={visiveis}
         pageSize={50}
         toolbar={
-          <FiltroSelect
-            valor={filtro}
-            onValorChange={setFiltro}
+          <FiltroSelectMulti
+            valores={selecaoMulti(filtro)}
+            onValoresChange={(valores) => setFiltro(juntarSelecao(valores))}
             opcoes={(Object.keys(SITUACAO) as Situacao[]).map((s) => ({ valor: s, rotulo: `${SITUACAO[s].rotulo} (${contagem(s)})` }))}
             todosRotulo="Todas as situações"
           />

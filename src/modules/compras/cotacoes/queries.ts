@@ -11,6 +11,7 @@ import { resolverNomesAuditLog } from "@/lib/trilha-nomes";
 import {
   facetasNoServidor,
   type FacetasPresentes,
+  selecaoMulti,
 } from "@/modules/_shared/filtros-facetados";
 import { aplicarBusca } from "@/lib/busca";
 import { inicioDoDiaISO } from "@/modules/compras/_shared/lista";
@@ -21,10 +22,14 @@ import type {
 } from "@/modules/compras/cotacoes/schemas";
 
 /** Filtros e paginação da listagem de cotações. */
+/**
+ * Status, categoria, fornecedor, vencedor e insumo aceitam vários valores juntos
+ * por vírgula (marcação múltipla, `?fornecedor=a,b`).
+ */
 export interface ListarCotacoesParams {
   pagina: number;
   tamanho: number;
-  status?: StatusCotacao;
+  status?: string;
   busca?: string;
   /** Período de criação (inclusive), yyyy-mm-dd. */
   de?: string;
@@ -206,6 +211,7 @@ function embedsDosFiltros(filtros: FiltrosCotacoes): string[] {
 /** O pedaço do builder do PostgREST que os filtros das cotações usam. */
 interface ConsultaFiltravelCotacoes<T> {
   eq: (coluna: string, valor: string) => T;
+  in: (coluna: string, valores: readonly string[]) => T;
   neq: (coluna: string, valor: string) => T;
   gte: (coluna: string, valor: string) => T;
   lt: (coluna: string, valor: string) => T;
@@ -223,18 +229,18 @@ function aplicarFiltrosCotacoes<T extends ConsultaFiltravelCotacoes<T>>(
   filtros: FiltrosCotacoes,
 ): T {
   let consulta = consultaInicial;
-  if (filtros.status) consulta = consulta.eq("status", filtros.status);
+  if (filtros.status) consulta = consulta.in("status", selecaoMulti(filtros.status));
   if (filtros.categoriaId) {
-    consulta = consulta.eq("categoria_id", filtros.categoriaId);
+    consulta = consulta.in("categoria_id", selecaoMulti(filtros.categoriaId));
   }
   if (filtros.vencedorId) {
-    consulta = consulta.eq("vencedor_fornecedor_id", filtros.vencedorId);
+    consulta = consulta.in("vencedor_fornecedor_id", selecaoMulti(filtros.vencedorId));
   }
   if (filtros.fornecedorId) {
-    consulta = consulta.eq("participante.fornecedor_id", filtros.fornecedorId);
+    consulta = consulta.in("participante.fornecedor_id", selecaoMulti(filtros.fornecedorId));
   }
   if (filtros.insumoId) {
-    consulta = consulta.eq("item.insumo_id", filtros.insumoId);
+    consulta = consulta.in("item.insumo_id", selecaoMulti(filtros.insumoId));
   }
   if (filtros.ocGerada === "sem") {
     consulta = consulta.is("ordens_compra", null);

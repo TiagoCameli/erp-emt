@@ -26,6 +26,7 @@ import {
   FiltroMes,
   FiltroPeriodo,
   FiltroSelect,
+  FiltroSelectMulti,
   FiltroValor,
   GradeKpis,
   KPICard,
@@ -64,7 +65,7 @@ import {
   opcoesDeNomes,
   usePaginacaoCliente,
 } from "@/modules/_shared/filtros-cliente";
-import { filtrarFacetado, selecao } from "@/modules/_shared/filtros-facetados";
+import { filtrarFacetado, juntarSelecao, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 import {
   rotuloParcela,
   STATUS_PARCELA,
@@ -234,15 +235,15 @@ export function PagamentosDiretos({
           selecionados: binario(filtroConferencia, "sim", "nao"),
           chave: (p) => (p.conferidoEm !== null ? "sim" : "nao"),
         },
-        situacao: { selecionados: selecao(filtroSituacao), chave: (p) => p.status },
-        forma: { selecionados: selecao(filtroForma), chave: (p) => p.formaPagamentoNome ?? "" },
-        categoria: { selecionados: selecao(filtroCategoria), chave: (p) => p.categoriaNome ?? "" },
-        fornecedor: { selecionados: selecao(filtroFornecedor), chave: (p) => p.fornecedorNome },
+        situacao: { selecionados: selecaoMulti(filtroSituacao), chave: (p) => p.status },
+        forma: { selecionados: selecaoMulti(filtroForma), chave: (p) => p.formaPagamentoNome ?? "" },
+        categoria: { selecionados: selecaoMulti(filtroCategoria), chave: (p) => p.categoriaNome ?? "" },
+        fornecedor: { selecionados: selecaoMulti(filtroFornecedor), chave: (p) => p.fornecedorNome },
         centroCusto: {
-          selecionados: selecao(filtroCentroCusto),
+          selecionados: selecaoMulti(filtroCentroCusto),
           chave: (p) => p.rateios.map((rateio) => rateio.nome),
         },
-        conta: { selecionados: selecao(filtroConta), chave: (p) => p.contaBancariaId },
+        conta: { selecionados: selecaoMulti(filtroConta), chave: (p) => p.contaBancariaId },
         nota: {
           selecionados: binario(filtroNota, "sem", "com"),
           chave: (p) => (p.semNota ? "sem" : "com"),
@@ -894,11 +895,10 @@ export function PagamentosDiretos({
       temValor: filtroSituacao !== "",
       onLimpar: () => aoTrocarFiltro(() => setFiltroSituacao("")),
       elemento: (
-        <FiltroSelect
-          valor={filtroSituacao}
-          onValorChange={(valor) =>
-            aoTrocarFiltro(() => setFiltroSituacao(valor))
-          }
+        <FiltroSelectMulti
+          valores={selecaoMulti(filtroSituacao)}
+          onValoresChange={(valores) => ((valor) =>
+            aoTrocarFiltro(() => setFiltroSituacao(valor)))(juntarSelecao(valores))}
           opcoes={opcoes("situacao", opcoesSituacao)}
           placeholder="Situação"
           todosRotulo="Todas as situações"
@@ -914,9 +914,9 @@ export function PagamentosDiretos({
       temValor: filtroForma !== "",
       onLimpar: () => aoTrocarFiltro(() => setFiltroForma("")),
       elemento: (
-        <FiltroSelect
-          valor={filtroForma}
-          onValorChange={(valor) => aoTrocarFiltro(() => setFiltroForma(valor))}
+        <FiltroSelectMulti
+          valores={selecaoMulti(filtroForma)}
+          onValoresChange={(valores) => ((valor) => aoTrocarFiltro(() => setFiltroForma(valor)))(juntarSelecao(valores))}
           opcoes={opcoes("forma", opcoesForma)}
           placeholder="Forma de pagamento"
           todosRotulo="Dinheiro e cartão"
@@ -933,11 +933,10 @@ export function PagamentosDiretos({
       temValor: filtroFornecedor !== "",
       onLimpar: () => aoTrocarFiltro(() => setFiltroFornecedor("")),
       elemento: (
-        <FiltroSelect
-          valor={filtroFornecedor}
-          onValorChange={(valor) =>
-            aoTrocarFiltro(() => setFiltroFornecedor(valor))
-          }
+        <FiltroSelectMulti
+          valores={selecaoMulti(filtroFornecedor)}
+          onValoresChange={(valores) => ((valor) =>
+            aoTrocarFiltro(() => setFiltroFornecedor(valor)))(juntarSelecao(valores))}
           opcoes={opcoes("fornecedor", opcoesFornecedor)}
           placeholder="Fornecedor"
           todosRotulo="Todos os fornecedores"
@@ -954,11 +953,10 @@ export function PagamentosDiretos({
       temValor: filtroCategoria !== "",
       onLimpar: () => aoTrocarFiltro(() => setFiltroCategoria("")),
       elemento: (
-        <FiltroSelect
-          valor={filtroCategoria}
-          onValorChange={(valor) =>
-            aoTrocarFiltro(() => setFiltroCategoria(valor))
-          }
+        <FiltroSelectMulti
+          valores={selecaoMulti(filtroCategoria)}
+          onValoresChange={(valores) => ((valor) =>
+            aoTrocarFiltro(() => setFiltroCategoria(valor)))(juntarSelecao(valores))}
           opcoes={opcoes("categoria", opcoesCategoria)}
           placeholder="Categoria"
           todosRotulo="Todas as categorias"
@@ -975,11 +973,10 @@ export function PagamentosDiretos({
       temValor: filtroCentroCusto !== "",
       onLimpar: () => aoTrocarFiltro(() => setFiltroCentroCusto("")),
       elemento: (
-        <FiltroSelect
-          valor={filtroCentroCusto}
-          onValorChange={(valor) =>
-            aoTrocarFiltro(() => setFiltroCentroCusto(valor))
-          }
+        <FiltroSelectMulti
+          valores={selecaoMulti(filtroCentroCusto)}
+          onValoresChange={(valores) => ((valor) =>
+            aoTrocarFiltro(() => setFiltroCentroCusto(valor)))(juntarSelecao(valores))}
           opcoes={opcoes("centroCusto", opcoesCentroCusto)}
           placeholder="Centro de custo"
           todosRotulo="Todos os centros de custo"
@@ -996,9 +993,9 @@ export function PagamentosDiretos({
       temValor: filtroConta !== "",
       onLimpar: () => aoTrocarFiltro(() => setFiltroConta("")),
       elemento: (
-        <FiltroSelect
-          valor={filtroConta}
-          onValorChange={(valor) => aoTrocarFiltro(() => setFiltroConta(valor))}
+        <FiltroSelectMulti
+          valores={selecaoMulti(filtroConta)}
+          onValoresChange={(valores) => ((valor) => aoTrocarFiltro(() => setFiltroConta(valor)))(juntarSelecao(valores))}
           opcoes={opcoes("conta", opcoesConta)}
           todosRotulo="Todas as contas"
           className="max-w-56"

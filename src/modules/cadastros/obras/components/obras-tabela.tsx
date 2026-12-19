@@ -11,6 +11,7 @@ import {
   FiltroBusca,
   FiltroPeriodo,
   FiltroSelect,
+  FiltroSelectMulti,
   StatusBadge,
   type OpcaoFiltro,
 } from "@/components/canonicos";
@@ -32,6 +33,7 @@ import {
 import { filtrarObras } from "@/modules/cadastros/obras/filtros";
 import { ObrasFormDrawer } from "./obras-form-drawer";
 import { useFiltroSessao } from "@/components/canonicos/use-filtro-sessao";
+import { juntarSelecao, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 
 const OPCOES_STATUS = [
   { valor: "ativos", rotulo: "Ativos" },
@@ -325,9 +327,9 @@ export function ObrasTabela({ obras, clientes, podeEditar }: ObrasTabelaProps) {
             temValor: situacao !== "",
             onLimpar: () => setSituacao(""),
             elemento: (
-              <FiltroSelect
-                valor={situacao}
-                onValorChange={setSituacao}
+              <FiltroSelectMulti
+                valores={selecaoMulti(situacao)}
+                onValoresChange={(valores) => setSituacao(juntarSelecao(valores))}
                 opcoes={opcoes("situacao", OPCOES_SITUACAO)}
                 placeholder="Situação"
                 todosRotulo="Todas as situações"
@@ -341,9 +343,9 @@ export function ObrasTabela({ obras, clientes, podeEditar }: ObrasTabelaProps) {
             temValor: clienteId !== "",
             onLimpar: () => setClienteId(""),
             elemento: (
-              <FiltroSelect
-                valor={clienteId}
-                onValorChange={setClienteId}
+              <FiltroSelectMulti
+                valores={selecaoMulti(clienteId)}
+                onValoresChange={(valores) => setClienteId(juntarSelecao(valores))}
                 opcoes={opcoes("cliente", opcoesCliente)}
                 placeholder="Cliente"
                 todosRotulo="Todos os clientes"
@@ -358,9 +360,9 @@ export function ObrasTabela({ obras, clientes, podeEditar }: ObrasTabelaProps) {
             temValor: uf !== "",
             onLimpar: () => setUf(""),
             elemento: (
-              <FiltroSelect
-                valor={uf}
-                onValorChange={setUf}
+              <FiltroSelectMulti
+                valores={selecaoMulti(uf)}
+                onValoresChange={(valores) => setUf(juntarSelecao(valores))}
                 opcoes={opcoes("uf", opcoesUf)}
                 placeholder="UF"
                 todosRotulo="Todas as UFs"
@@ -374,9 +376,9 @@ export function ObrasTabela({ obras, clientes, podeEditar }: ObrasTabelaProps) {
             temValor: rodovia !== "",
             onLimpar: () => setRodovia(""),
             elemento: (
-              <FiltroSelect
-                valor={rodovia}
-                onValorChange={setRodovia}
+              <FiltroSelectMulti
+                valores={selecaoMulti(rodovia)}
+                onValoresChange={(valores) => setRodovia(juntarSelecao(valores))}
                 opcoes={opcoes("rodovia", opcoesRodovia)}
                 placeholder="Rodovia"
                 todosRotulo="Todas as rodovias"
@@ -390,9 +392,9 @@ export function ObrasTabela({ obras, clientes, podeEditar }: ObrasTabelaProps) {
             temValor: lote !== "",
             onLimpar: () => setLote(""),
             elemento: (
-              <FiltroSelect
-                valor={lote}
-                onValorChange={setLote}
+              <FiltroSelectMulti
+                valores={selecaoMulti(lote)}
+                onValoresChange={(valores) => setLote(juntarSelecao(valores))}
                 opcoes={opcoes("lote", opcoesLote)}
                 placeholder="Lote"
                 todosRotulo="Todos os lotes"

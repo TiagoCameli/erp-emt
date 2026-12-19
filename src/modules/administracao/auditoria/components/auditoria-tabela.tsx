@@ -9,10 +9,10 @@ import {
   EmptyState,
   FiltroBusca,
   FiltroPeriodo,
-  FiltroSelect,
   StatusBadge,
   useBuscaUrl,
   useFiltrosUrl,
+  FiltroSelectMulti,
 } from "@/components/canonicos";
 import {
   Dialog,
@@ -28,6 +28,8 @@ import type {
   UsuarioParaFiltro,
 } from "@/modules/administracao/auditoria/queries";
 import { DiffAuditoria } from "./diff-auditoria";
+import { selecaoMulti } from "@/modules/_shared/filtros-facetados";
+import { escreverListaNaUrl } from "@/modules/financeiro/_shared/listas-na-url";
 
 const TAMANHO_PADRAO = 25;
 const TAMANHO_TRUNCADO_REGISTRO = 8;
@@ -230,10 +232,10 @@ export function AuditoriaTabela({
             // Filtro principal da tela: é por tabela que se investiga.
             fixo: true,
             elemento: (
-              <FiltroSelect
-                valor={filtroTabela}
-                onValorChange={(valor) =>
-                  atualizarParams({ tabela: valor, pagina: null })
+              <FiltroSelectMulti
+                valores={selecaoMulti(filtroTabela)}
+                onValoresChange={(valores) =>
+                  atualizarParams({ tabela: escreverListaNaUrl(valores), pagina: null })
                 }
                 opcoes={tabelas.map((tabela) => ({
                   valor: tabela,
@@ -249,10 +251,10 @@ export function AuditoriaTabela({
             temValor: filtroUsuario !== "",
             onLimpar: () => atualizarParams({ usuario: null, pagina: null }),
             elemento: (
-              <FiltroSelect
-                valor={filtroUsuario}
-                onValorChange={(valor) =>
-                  atualizarParams({ usuario: valor, pagina: null })
+              <FiltroSelectMulti
+                valores={selecaoMulti(filtroUsuario)}
+                onValoresChange={(valores) =>
+                  atualizarParams({ usuario: escreverListaNaUrl(valores), pagina: null })
                 }
                 opcoes={usuarios.map((usuario) => ({
                   valor: usuario.id,
@@ -268,10 +270,10 @@ export function AuditoriaTabela({
             temValor: filtroAcao !== "",
             onLimpar: () => atualizarParams({ acao: null, pagina: null }),
             elemento: (
-              <FiltroSelect
-                valor={filtroAcao}
-                onValorChange={(valor) =>
-                  atualizarParams({ acao: valor, pagina: null })
+              <FiltroSelectMulti
+                valores={selecaoMulti(filtroAcao)}
+                onValoresChange={(valores) =>
+                  atualizarParams({ acao: escreverListaNaUrl(valores), pagina: null })
                 }
                 opcoes={OPCOES_ACAO_AUDITORIA}
                 todosRotulo="Todas as ações"

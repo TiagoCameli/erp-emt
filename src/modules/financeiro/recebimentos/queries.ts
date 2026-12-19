@@ -17,6 +17,7 @@ import type { RecebimentoPlanilha } from "@/modules/financeiro/recebimentos/plan
 import {
   facetasNoServidor,
   type FacetasPresentes,
+  selecaoMulti,
 } from "@/modules/_shared/filtros-facetados";
 import {
   nomesDoRateio,
@@ -370,14 +371,24 @@ function aplicarFiltrosRecebidas<T extends ConsultaFiltravelRecebidas<T>>(
   // categorias, centros, competência).
   consulta = aplicarBusca(consulta, filtros.busca);
 
+  // Os três aceitam marcação múltipla: ids separados por vírgula.
   if (filtros.clienteId) {
-    consulta = consulta.eq("lancamentos.cliente_id", filtros.clienteId);
+    consulta = consulta.in(
+      "lancamentos.cliente_id",
+      selecaoMulti(filtros.clienteId),
+    );
   }
   if (filtros.categoriaId) {
-    consulta = consulta.eq("lancamentos.categoria_id", filtros.categoriaId);
+    consulta = consulta.in(
+      "lancamentos.categoria_id",
+      selecaoMulti(filtros.categoriaId),
+    );
   }
   if (filtros.contaBancariaId) {
-    consulta = consulta.eq("conta_bancaria_id", filtros.contaBancariaId);
+    consulta = consulta.in(
+      "conta_bancaria_id",
+      selecaoMulti(filtros.contaBancariaId),
+    );
   }
   // Dinheiro é NUMERIC(14,2): comparação por gte/lte, nunca por texto.
   if (filtros.valorDe !== undefined) {

@@ -11,7 +11,10 @@ import {
   listarFornecedores,
 } from "@/modules/financeiro/lancamentos/queries";
 import { STATUS_PARCELA_ABERTA } from "@/modules/financeiro/_shared/formato";
-import { lerUuidsDaUrl } from "@/modules/financeiro/_shared/listas-na-url";
+import {
+  lerCatalogoDaUrl,
+  lerUuidsDaUrl,
+} from "@/modules/financeiro/_shared/listas-na-url";
 import { listarContasBancarias } from "@/modules/financeiro/pagamentos/queries";
 import { RecebimentosCliente } from "@/modules/financeiro/recebimentos/components/recebimentos-cliente";
 import {
@@ -32,19 +35,12 @@ export const maxDuration = 60;
 const TAMANHO_PAGINA = 25;
 
 const DATA_ISO = /^\d{4}-\d{2}-\d{2}$/;
-const UUID =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** Teto do filtro de valor: o mesmo da coluna NUMERIC(14,2). */
 const VALOR_MAXIMO = 999999999999.99;
 /** Tamanho máximo do termo de busca aceito. */
 const MAX_BUSCA = 120;
 
 type Parametro = string | string[] | undefined;
-
-/** Uuid vindo da URL, ou undefined. Evita mandar lixo pro filtro do PostgREST. */
-function parametroUuid(valor: Parametro): string | undefined {
-  return typeof valor === "string" && UUID.test(valor) ? valor : undefined;
-}
 
 /** Data yyyy-MM-dd vinda da URL, ou undefined se não for uma data. */
 function parametroData(valor: Parametro): string | undefined {
@@ -99,14 +95,6 @@ const MES = /^\d{4}-(0[1-9]|1[0-2])$/;
 /** Mês de competência da URL (yyyy-MM), ou "". */
 function parametroMes(valor: Parametro): string {
   return typeof valor === "string" && MES.test(valor) ? valor : "";
-}
-
-/** Status de parcela em aberto vindo da URL. Lista fechada: o resto é lixo. */
-function parametroStatus(valor: Parametro): string {
-  return typeof valor === "string" &&
-    (STATUS_PARCELA_ABERTA as string[]).includes(valor)
-    ? valor
-    : "";
 }
 
 /** Texto do filtro para a tela, só quando o parâmetro passou na validação. */
@@ -179,12 +167,12 @@ export default async function PaginaRecebimentos({
   const vencAReceber = periodo(params.venc_de, params.venc_ate);
   const aReceberFiltros = {
     busca: typeof params.busca === "string" ? params.busca : "",
-    cliente: parametroUuid(params.cliente) ?? "",
-    conta: parametroUuid(params.conta) ?? "",
-    categoria: parametroUuid(params.categoria) ?? "",
+    cliente: lerUuidsDaUrl(params.cliente).join(","),
+    conta: lerUuidsDaUrl(params.conta).join(","),
+    categoria: lerUuidsDaUrl(params.categoria).join(","),
     centroIds: lerUuidsDaUrl(params.centro),
     mes: parametroMes(params.mes),
-    status: parametroStatus(params.status),
+    status: lerCatalogoDaUrl(params.status, STATUS_PARCELA_ABERTA).join(","),
     valorDe: texto(valorAReceber.de),
     valorAte: texto(valorAReceber.ate),
     vencDe: texto(vencAReceber.de),
@@ -198,9 +186,9 @@ export default async function PaginaRecebimentos({
   const centrosRecebidos = lerUuidsDaUrl(params.h_centro);
   const filtrosRecebidas = {
     busca: parametroBusca(params.h_busca),
-    clienteId: parametroUuid(params.h_cliente),
-    contaBancariaId: parametroUuid(params.h_conta),
-    categoriaId: parametroUuid(params.h_categoria),
+    clienteId: lerUuidsDaUrl(params.h_cliente).join(",") || undefined,
+    contaBancariaId: lerUuidsDaUrl(params.h_conta).join(",") || undefined,
+    categoriaId: lerUuidsDaUrl(params.h_categoria).join(",") || undefined,
     centroCustoIds: centrosRecebidos.length > 0 ? centrosRecebidos : undefined,
     // A tela fala yyyy-MM; a coluna guarda o primeiro dia do mês.
     mesCompetencia: mesRecebidos === "" ? undefined : `${mesRecebidos}-01`,

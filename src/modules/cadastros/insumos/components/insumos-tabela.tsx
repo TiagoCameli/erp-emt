@@ -15,6 +15,7 @@ import {
   StatusBadge,
   useBuscaUrl,
   useFiltrosUrl,
+  FiltroSelectMulti,
 } from "@/components/canonicos";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -47,11 +48,12 @@ import type {
 } from "@/modules/cadastros/insumos/queries";
 import {
   restringirOpcoes,
-  selecao,
   type FacetasPresentes,
+  selecaoMulti,
 } from "@/modules/_shared/filtros-facetados";
 import { InsumosFormDrawer } from "./insumos-form-drawer";
 import { ReclassificarDialog } from "./reclassificar-dialog";
+import { escreverListaNaUrl } from "@/modules/financeiro/_shared/listas-na-url";
 
 const OPCOES_STATUS = [
   { valor: "ativos", rotulo: "Ativos" },
@@ -116,9 +118,19 @@ export function InsumosTabela({
     valor: string,
   ): O[] {
     if (!facetas) return [...base];
-    return restringirOpcoes(base, new Set(facetas[id]), selecao(valor));
+    return restringirOpcoes(base, new Set(facetas[id]), selecaoMulti(valor));
   }
   const { setMuitos, limparTodos } = useFiltrosUrl();
+
+  /** Filtro de marcação múltipla: a lista vai para a URL junta por vírgula. */
+  function trocarLista(chave: string, valores: string[]) {
+    setMuitos({ [chave]: escreverListaNaUrl(valores), pagina: "1" });
+  }
+
+  /** Trocar o grupo derruba a subcategoria: ela é dos grupos anteriores. */
+  function trocarGrupo(_chave: string, valores: string[]) {
+    setMuitos({ grupo: escreverListaNaUrl(valores), categoria: null, pagina: "1" });
+  }
   const { busca, setBusca } = useBuscaUrl(buscaInicial);
 
   const [drawerAberto, setDrawerAberto] = React.useState(false);
@@ -499,16 +511,9 @@ export function InsumosTabela({
             onLimpar: () =>
               setMuitos({ grupo: null, categoria: null, pagina: "1" }),
             elemento: (
-              <FiltroSelect
-                valor={grupo}
-                onValorChange={(valor) =>
-                  setMuitos({
-                    grupo: valor === "" ? null : valor,
-                    // Trocar o grupo derruba a subcategoria: ela é do anterior.
-                    categoria: null,
-                    pagina: "1",
-                  })
-                }
+              <FiltroSelectMulti
+                valores={selecaoMulti(grupo)}
+                onValoresChange={(valores) => trocarGrupo("grupo", valores)}
                 opcoes={facetar(
                   "grupo",
                   grupos.map((g) => ({ valor: g.id, rotulo: g.nome })),
@@ -525,18 +530,13 @@ export function InsumosTabela({
             temValor: categoria !== "",
             onLimpar: () => setMuitos({ categoria: null, pagina: "1" }),
             elemento: (
-              <FiltroSelect
-                valor={categoria}
-                onValorChange={(valor) =>
-                  setMuitos({
-                    categoria: valor === "" ? null : valor,
-                    pagina: "1",
-                  })
-                }
+              <FiltroSelectMulti
+                valores={selecaoMulti(categoria)}
+                onValoresChange={(valores) => trocarLista("categoria", valores)}
                 opcoes={facetar(
                   "categoria",
                   categorias
-                    .filter((c) => grupo === "" || c.grupoId === grupo)
+                    .filter((c) => grupo === "" || selecaoMulti(grupo).includes(c.grupoId))
                     .map((c) => ({ valor: c.id, rotulo: c.nome })),
                   categoria,
                 )}
@@ -553,14 +553,9 @@ export function InsumosTabela({
             temValor: unidade !== "",
             onLimpar: () => setMuitos({ unidade: null, pagina: "1" }),
             elemento: (
-              <FiltroSelect
-                valor={unidade}
-                onValorChange={(valor) =>
-                  setMuitos({
-                    unidade: valor === "" ? null : valor,
-                    pagina: "1",
-                  })
-                }
+              <FiltroSelectMulti
+                valores={selecaoMulti(unidade)}
+                onValoresChange={(valores) => trocarLista("unidade", valores)}
                 opcoes={facetar(
                   "unidade",
                   unidades.map((u) => ({
