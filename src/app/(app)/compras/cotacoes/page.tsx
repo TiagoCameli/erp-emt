@@ -4,7 +4,6 @@ import { PageHeader } from "@/components/canonicos";
 import { getUsuarioLogado, temPermissao } from "@/lib/permissoes";
 import {
   lerParametrosLista,
-  parametroUuid,
   parametroValido,
 } from "@/modules/compras/_shared/lista";
 import {

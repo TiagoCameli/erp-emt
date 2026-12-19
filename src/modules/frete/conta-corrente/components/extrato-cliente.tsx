@@ -54,8 +54,6 @@ import {
   TIPOS_MOVIMENTO,
   totaisDe,
   type AbaExtrato,
-  type CategoriaAbastecimento,
-  type MetodoPagamento,
   type MovimentoComSaldo,
   type MovimentoExtrato,
   type SinalAjuste,

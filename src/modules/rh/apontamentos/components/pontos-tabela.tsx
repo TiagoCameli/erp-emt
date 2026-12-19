@@ -10,7 +10,6 @@ import {
   DataTable,
   EmptyState,
   FiltroPeriodo,
-  FiltroSelect,
   StatusBadge,
   useFiltrosUrl,
   FiltroSelectMulti,
@@ -23,7 +22,6 @@ import type {
 } from "@/modules/rh/_shared/queries";
 import {
   restringirOpcoes,
-  selecao,
   type FacetasPresentes,
   selecaoMulti,
 } from "@/modules/_shared/filtros-facetados";

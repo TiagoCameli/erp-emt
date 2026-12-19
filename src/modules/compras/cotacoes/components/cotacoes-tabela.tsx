@@ -36,9 +36,7 @@ import { rotuloInsumo } from "@/modules/_shared/insumo/rotulo";
 import { criarCotacao } from "@/modules/compras/cotacoes/actions";
 import {
   restringirOpcoes,
-  selecao,
   type FacetasPresentes,
-  juntarSelecao,
   selecaoMulti,
 } from "@/modules/_shared/filtros-facetados";
 import type {

@@ -9,7 +9,6 @@ import {
   EmptyState,
   FiltroBusca,
   FiltroPeriodo,
-  FiltroSelect,
   StatusBadge,
   useBuscaUrl,
   useFiltrosUrl,

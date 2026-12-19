@@ -12,10 +12,6 @@ import { lerListaDaUrl } from "@/modules/financeiro/_shared/listas-na-url";
 
 const RECURSO = "medicao.alertas" as const;
 
-function primeiro(valor: string | string[] | undefined): string {
-  return (Array.isArray(valor) ? valor[0] : valor)?.trim() ?? "";
-}
-
 export default async function PaginaAlertas({
   searchParams,
 }: {

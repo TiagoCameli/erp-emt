@@ -13,7 +13,6 @@ import {
   EmptyState,
   FiltroBusca,
   FiltroPeriodo,
-  FiltroSelect,
   FiltroSelectMulti,
   MoneyText,
   StatusBadge,
@@ -32,7 +31,6 @@ import {
 } from "@/modules/manutencao/_shared/rotulos";
 import {
   restringirOpcoes,
-  selecao,
   type FacetasPresentes,
   selecaoMulti,
 } from "@/modules/_shared/filtros-facetados";

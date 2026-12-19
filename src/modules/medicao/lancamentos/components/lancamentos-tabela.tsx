@@ -12,7 +12,6 @@ import {
   EmptyState,
   FiltroBusca,
   FiltroPeriodo,
-  FiltroSelect,
   SeloAnexos,
   useBuscaUrl,
   useFiltrosUrl,
@@ -29,7 +28,7 @@ import { LancamentoDrawer } from "@/modules/medicao/lancamentos/components/lanca
 import { numeroExibicao } from "@/modules/medicao/planilha/formato";
 import type { FacetaLancamentos } from "@/modules/medicao/lancamentos/queries";
 import type { LancamentoLista, ServicoParaLancar } from "@/modules/medicao/lancamentos/tipos";
-import { restringirOpcoes, selecao, type FacetasPresentes, selecaoMulti } from "@/modules/_shared/filtros-facetados";
+import { restringirOpcoes, type FacetasPresentes, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 import { escreverListaNaUrl } from "@/modules/financeiro/_shared/listas-na-url";
 
 export interface MedicaoParaFiltro {

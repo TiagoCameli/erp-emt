@@ -1,7 +1,7 @@
 "use client";
 
-import { FilterBar, FiltroSelect, useFiltrosUrl, FiltroSelectMulti } from "@/components/canonicos";
-import { restringirOpcoes, selecao, type FacetasPresentes, selecaoMulti } from "@/modules/_shared/filtros-facetados";
+import { FilterBar, useFiltrosUrl, FiltroSelectMulti } from "@/components/canonicos";
+import { restringirOpcoes, type FacetasPresentes, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 import { ROTULO_GRAVIDADE } from "@/modules/medicao/alertas/formato";
 import type { FacetaAlertas } from "@/modules/medicao/alertas/queries";
 import type { ContratoDoSeletor } from "@/modules/medicao/_shared/seletor-contrato";

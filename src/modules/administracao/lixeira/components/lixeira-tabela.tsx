@@ -10,7 +10,6 @@ import {
   EmptyState,
   FiltroBusca,
   FiltroPeriodo,
-  FiltroSelect,
   Trilha,
   useBuscaUrl,
   useFiltrosUrl,
@@ -39,7 +38,6 @@ import {
 import { formatarDataHora } from "@/lib/formatadores";
 import {
   restringirOpcoes,
-  selecao,
   type FacetasPresentes,
   selecaoMulti,
 } from "@/modules/_shared/filtros-facetados";

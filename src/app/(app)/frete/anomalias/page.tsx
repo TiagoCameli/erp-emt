@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { GradeKpis, KPICard, PageHeader } from "@/components/canonicos";
 import { getUsuarioLogado, temPermissao } from "@/lib/permissoes";
 import { AnomaliasFreteTabela } from "@/modules/frete/anomalias/components/anomalias-frete-tabela";
-import { DETECTORES, SEVERIDADES, type DetectorId, type Severidade } from "@/modules/frete/anomalias/detect";
+import { DETECTORES, SEVERIDADES } from "@/modules/frete/anomalias/detect";
 import { carregarAnomaliasFrete } from "@/modules/frete/anomalias/queries";
 import { situacaoDaUrl } from "@/modules/frete/anomalias/schemas";
 import { diaValido } from "@/modules/combustivel/relatorios/periodo";

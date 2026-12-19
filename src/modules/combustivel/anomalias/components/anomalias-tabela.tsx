@@ -27,13 +27,12 @@ import { casaBusca, textoPesquisavel } from "@/lib/busca";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { filtrarFacetado, selecao, selecaoMulti } from "@/modules/_shared/filtros-facetados";
+import { filtrarFacetado, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 import { formatarDataHoraRioBranco, formatarLitros } from "@/modules/combustivel/_shared/rotulos";
 import { atribuirEquipamento, conferirAnomalia, conferirAnomalias } from "@/modules/combustivel/anomalias/actions";
 import {
   DETECTOR_LABEL,
   SEVERITY_LABEL,
-  type DetectorId,
   type Severidade,
 } from "@/modules/combustivel/anomalias/detect";
 import { linkDaSaida } from "@/modules/combustivel/anomalias/links";

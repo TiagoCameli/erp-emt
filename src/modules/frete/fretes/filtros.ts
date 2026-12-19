@@ -1,6 +1,6 @@
 import { casaBusca, textoPesquisavel } from "@/lib/busca";
 import { filtrarFacetado, selecaoMulti, type ResultadoFacetado } from "@/modules/_shared/filtros-facetados";
-import { dataIsoValida, ROTULO_TIPO_FRETE, TIPOS_FRETE, type TipoFrete } from "@/modules/frete/fretes/schemas";
+import { dataIsoValida, ROTULO_TIPO_FRETE, TIPOS_FRETE } from "@/modules/frete/fretes/schemas";
 import type { FreteLinha } from "@/modules/frete/fretes/tipos";
 import { lerCatalogoDaUrl, lerListaDaUrl } from "@/modules/financeiro/_shared/listas-na-url";
 
@@ -81,11 +81,6 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function texto(valor: string | string[] | undefined): string {
   return typeof valor === "string" ? valor : "";
-}
-
-function uuid(valor: string | string[] | undefined): string {
-  const bruto = texto(valor);
-  return UUID.test(bruto) ? bruto : "";
 }
 
 /** Marcação múltipla: `?obra=a,b`. Guarda os ids válidos juntos por vírgula ("" = todos). */

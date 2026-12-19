@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import type { ColumnDef } from "@tanstack/react-table";
 
-import { DataTable, FiltroSelect, MoneyText, FiltroSelectMulti } from "@/components/canonicos";
+import { DataTable, MoneyText, FiltroSelectMulti } from "@/components/canonicos";
 import { formatarBRL, formatarData } from "@/lib/formatadores";
 import { CHAVE_FROTA } from "@/modules/frete/carretas-emt/calculo";
 import {
@@ -12,7 +12,6 @@ import {
   ROTULO_ORIGEM,
   totaisPorOrigem,
   type LancamentoCarreta,
-  type OrigemLancamento,
 } from "@/modules/frete/carretas-emt/lancamentos";
 import { juntarSelecao, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 

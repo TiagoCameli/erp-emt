@@ -519,7 +519,6 @@ export function AbastecimentosTabela({
     [...new Set([...(facetas?.[id] ?? []), ...valores])]
       .sort((a, b) => a.localeCompare(b, "pt-BR"))
       .map((v) => ({ valor: v, rotulo: v.trim() }));
-  const selecionado = (valor: string | undefined) => (valor ? [valor] : []);
 
   const filtrosDaBarra: FiltroConfiguravel[] = [
     {

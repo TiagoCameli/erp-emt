@@ -19,7 +19,7 @@ import {
 } from "@/components/canonicos";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { formatarData } from "@/lib/formatadores";
-import { restringirOpcoes, selecao, type FacetasPresentes, selecaoMulti } from "@/modules/_shared/filtros-facetados";
+import { restringirOpcoes, type FacetasPresentes, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 import { CHAVES_FILTRO_AJUSTES as CHAVE, rotaDoAjuste, type FacetaAjustes } from "@/modules/frete/ajustes/filtros";
 import {
   contaNoSaldo,

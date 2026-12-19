@@ -9,7 +9,6 @@ import {
   ConfirmDialog,
   DataTable,
   EmptyState,
-  FiltroSelect,
   MoneyText,
   StatusBadge,
   useFiltrosUrl,
@@ -21,7 +20,7 @@ import { Button } from "@/components/ui/button";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { restaurarContrato } from "@/modules/medicao/contratos/actions";
 import type { ContratoLista, FacetaContratos } from "@/modules/medicao/contratos/queries";
-import { restringirOpcoes, selecao, type FacetasPresentes, selecaoMulti } from "@/modules/_shared/filtros-facetados";
+import { restringirOpcoes, type FacetasPresentes, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 import {
   ROTULO_STATUS_CONTRATO,
   ROTULO_TIPO_CONTRATANTE,

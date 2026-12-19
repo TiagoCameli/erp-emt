@@ -11,8 +11,6 @@ import {
 } from "@/modules/cadastros/insumos/queries";
 import { lerUuidsDaUrl } from "@/modules/financeiro/_shared/listas-na-url";
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 const STATUS_VALIDOS = ["ativos", "inativos", "todos"] as const;
 const TAMANHO_PADRAO = 25;
 

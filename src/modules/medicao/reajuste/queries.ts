@@ -16,7 +16,6 @@ import type {
   ReajusteMedicao,
   ReajusteVigente,
   RelatorioResumo,
-  SituacaoFiltroReajuste,
 } from "./tipos";
 
 /**

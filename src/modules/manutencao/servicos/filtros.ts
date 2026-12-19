@@ -4,7 +4,6 @@ import {
   STATUS_OS,
   TIPOS_OS,
   type StatusOs,
-  type TipoOs,
 } from "@/modules/manutencao/_shared/rotulos";
 import { selecaoMulti } from "@/modules/_shared/filtros-facetados";
 

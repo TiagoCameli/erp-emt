@@ -29,10 +29,9 @@ import {
   FRETE_DETECTOR_LABEL,
   SEVERIDADES,
   SEVERITY_LABEL,
-  type DetectorId,
   type Severidade,
 } from "@/modules/frete/anomalias/detect";
-import { filtrarFacetado, selecao, selecaoMulti } from "@/modules/_shared/filtros-facetados";
+import { filtrarFacetado, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 import { linkDoFrete } from "@/modules/frete/anomalias/links";
 import type { AnomaliaFreteLista, FreteDaAnomalia } from "@/modules/frete/anomalias/queries";
 import { MAXIMO_MOTIVO, type Situacao } from "@/modules/frete/anomalias/schemas";

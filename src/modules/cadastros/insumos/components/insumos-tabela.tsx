@@ -48,7 +48,6 @@ import type {
 } from "@/modules/cadastros/insumos/queries";
 import {
   restringirOpcoes,
-  selecao,
   type FacetasPresentes,
   selecaoMulti,
 } from "@/modules/_shared/filtros-facetados";

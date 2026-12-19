@@ -21,10 +21,6 @@ export const maxDuration = 60;
 const SEVERIDADES: readonly Severidade[] = ["critical", "warning", "info"];
 const DETECTORES: readonly DetectorId[] = ["D1", "D2", "D3", "D4", "D5"];
 
-function primeiro(valor: string | string[] | undefined): string {
-  return (Array.isArray(valor) ? valor[0] : valor) ?? "";
-}
-
 /**
  * Anomalias do combustível: a aba Anomalias da origem (detecção D1 a D5 sobre as saídas
  * do modo e do período) e as saídas sem suprimento do PEPS. Conferir, revisar e atribuir

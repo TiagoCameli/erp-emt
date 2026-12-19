@@ -10,7 +10,6 @@ import {
   DataTable,
   EmptyState,
   FiltroPeriodo,
-  FiltroSelect,
   useFiltrosUrl,
   FiltroSelectMulti,
 } from "@/components/canonicos";
@@ -18,7 +17,6 @@ import { Button } from "@/components/ui/button";
 import { formatarData, formatarQuantidade } from "@/lib/formatadores";
 import {
   restringirOpcoes,
-  selecao,
   type FacetasPresentes,
   selecaoMulti,
 } from "@/modules/_shared/filtros-facetados";

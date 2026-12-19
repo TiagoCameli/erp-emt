@@ -10,7 +10,7 @@ import {
   listarMedicoes,
   TAMANHO_PADRAO,
 } from "@/modules/manutencao/medicoes/queries";
-import { paramData, paramPagina, paramUuid } from "@/modules/manutencao/medicoes/schemas";
+import { paramData, paramPagina } from "@/modules/manutencao/medicoes/schemas";
 import { lerUuidsDaUrl } from "@/modules/financeiro/_shared/listas-na-url";
 
 export default async function PaginaMedicoes({

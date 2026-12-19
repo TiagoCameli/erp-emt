@@ -1,8 +1,6 @@
 import {
   CANAIS,
   ORIGENS_SAIDA,
-  type Canal,
-  type OrigemSaida,
   type TipoConsumidor,
 } from "@/modules/combustivel/_shared/rotulos";
 import { lerCatalogoDaUrl, lerListaDaUrl, lerUuidsDaUrl, UUID } from "@/modules/financeiro/_shared/listas-na-url";

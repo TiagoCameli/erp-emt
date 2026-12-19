@@ -12,10 +12,6 @@ import { lerListaDaUrl } from "@/modules/financeiro/_shared/listas-na-url";
 
 const RECURSO = "medicao.reajuste" as const;
 
-function primeiro(valor: string | string[] | undefined): string {
-  return (Array.isArray(valor) ? valor[0] : valor)?.trim() ?? "";
-}
-
 /**
  * Aba Reajuste: as medições enviadas e aprovadas de todos os contratos visíveis, com o reajuste do
  * DNIT que vale em cada uma. Guarda `medicao.reajuste/ver` aqui, no servidor: a RLS da medição
