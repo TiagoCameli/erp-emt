@@ -71,10 +71,6 @@ const ORIGENS = new Set([
   "aplicacao",
 ]);
 
-function parametroOrigem(valor: Parametro): string | undefined {
-  return typeof valor === "string" && ORIGENS.has(valor) ? valor : undefined;
-}
-
 /** Data yyyy-MM-dd vinda da URL, ou undefined se não for uma data. */
 function parametroData(valor: Parametro): string | undefined {
   if (typeof valor !== "string" || !DATA_ISO.test(valor)) return undefined;
@@ -194,7 +190,7 @@ export default async function PaginaPagamentos({
     centroIds: lerUuidsDaUrl(params.centro),
     formaIds: lerUuidsDaUrl(params.forma),
     mes: typeof params.mes === "string" && MES.test(params.mes) ? params.mes : "",
-    origem: parametroOrigem(params.origem) ?? "",
+    origem: lerCatalogoDaUrl(params.origem, [...ORIGENS]),
     compraDe: texto(compraAPagar.de),
     compraAte: texto(compraAPagar.ate),
   };
@@ -220,7 +216,7 @@ export default async function PaginaPagamentos({
     centroCustoIds: lerUuidsDaUrl(params.h_centro),
     formaPagamentoIds: lerUuidsDaUrl(params.h_forma),
     mesCompetencia: parametroMes(params.h_mes),
-    origem: parametroOrigem(params.h_origem),
+    origem: lerCatalogoDaUrl(params.h_origem, [...ORIGENS]),
     compraDe: compraPagas.de,
     compraAte: compraPagas.ate,
   };
@@ -315,7 +311,7 @@ export default async function PaginaPagamentos({
           formaIds: filtrosPagas.formaPagamentoIds,
           // O campo da tela é yyyy-MM; o filtro do banco é o primeiro dia.
           mes: filtrosPagas.mesCompetencia?.slice(0, 7) ?? "",
-          origem: filtrosPagas.origem ?? "",
+          origem: filtrosPagas.origem ?? [],
           compraDe: texto(filtrosPagas.compraDe),
           compraAte: texto(filtrosPagas.compraAte),
         }}

@@ -105,7 +105,7 @@ describe("aplicarFiltrosPagas", () => {
       aplicarFiltrosPagas(new ConsultaFalsa(), {}).semprePresentes,
     ).toEqual(esperado);
     expect(
-      aplicarFiltrosPagas(new ConsultaFalsa(), { origem: "aplicacao" })
+      aplicarFiltrosPagas(new ConsultaFalsa(), { origem: ["aplicacao"] })
         .semprePresentes,
     ).toEqual(esperado);
   });
@@ -257,11 +257,11 @@ describe("aplicarFiltrosPagas: as dimensões do lançamento", () => {
     });
   });
 
-  it("origem é `eq` na coluna do lançamento", () => {
-    expect(montar({ origem: "folha" })).toContainEqual({
-      metodo: "eq",
+  it("origem é `in` na coluna do lançamento (marcação múltipla)", () => {
+    expect(montar({ origem: ["folha", "oc"] })).toContainEqual({
+      metodo: "in",
       coluna: "lancamentos.origem",
-      valor: "folha",
+      valor: ["folha", "oc"],
     });
   });
 
@@ -437,7 +437,7 @@ describe("filtrosPagasSchema", () => {
     // aba guarda a escada de centro de custo na URL.
     centroCustoIds: [CENTRO, ETAPA],
     mesCompetencia: "2026-08-01",
-    origem: "oc",
+    origem: ["oc"],
     compraDe: "2026-07-01",
     compraAte: "2026-07-31",
   };

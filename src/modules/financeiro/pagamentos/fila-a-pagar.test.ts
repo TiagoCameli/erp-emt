@@ -172,7 +172,7 @@ describe("valoresFiltrosAPagarSchema", () => {
 
   it("recusa origem fora da lista fechada do banco", () => {
     expect(
-      valoresFiltrosAPagarSchema.safeParse(com({ origem: "inventada" })).success,
+      valoresFiltrosAPagarSchema.safeParse(com({ origem: ["inventada"] })).success,
     ).toBe(false);
   });
 

@@ -111,8 +111,8 @@ export function aplicarFiltrosPagas<T extends ConsultaFiltravel<T>>(
       filtros.mesCompetencia,
     );
   }
-  if (filtros.origem) {
-    consulta = consulta.eq("lancamentos.origem", filtros.origem);
+  if (filtros.origem?.length) {
+    consulta = consulta.in("lancamentos.origem", filtros.origem);
   }
   if (filtros.compraDe) {
     consulta = consulta.gte("lancamentos.data_compra", filtros.compraDe);
@@ -220,7 +220,7 @@ export const filtrosPagasSchema = z.strictObject({
   /** yyyy-MM-dd, primeiro dia do mês de referência (é o que a coluna guarda). */
   mesCompetencia: z.iso.date().optional(),
   /** Lista fechada, a mesma do check do banco: origem inventada não filtra. */
-  origem: z.enum(ORIGENS_LANCAMENTO).optional(),
+  origem: z.array(z.enum(ORIGENS_LANCAMENTO)).optional(),
   compraDe: z.iso.date().optional(),
   compraAte: z.iso.date().optional(),
 });
@@ -311,7 +311,7 @@ export function facetasDasPagas(
         lista(linha.lancamento_formas).map((forma) => forma.forma_pagamento_id),
     },
     origem: {
-      ativo: !!filtros.origem,
+      ativo: !!filtros.origem?.length,
       chave: (linha) => doLancamento(linha).map((l) => l.origem),
     },
   };

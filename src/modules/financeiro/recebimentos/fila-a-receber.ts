@@ -15,8 +15,8 @@ import { z } from "zod";
 
 import {
   filtrarFacetado,
-  selecao,
   type ResultadoFacetado,
+  selecaoMulti,
 } from "@/modules/_shared/filtros-facetados";
 import { casaBusca, textoPesquisavel } from "@/lib/busca";
 import { idSchema } from "@/lib/id";
@@ -74,8 +74,18 @@ const valorTextoSchema = z
 /** Data yyyy-MM-dd, ou vazio para "sem limite deste lado". */
 const dataTextoSchema = z.union([z.literal(""), z.iso.date()]);
 
-/** Id de um seletor de escolha única, ou vazio para "todos". */
-const idOuVazioSchema = z.union([z.literal(""), idSchema]);
+/**
+ * Ids de um seletor de marcação múltipla, separados por vírgula como a URL os
+ * guarda, ou vazio para "todos". Um id só continua valendo.
+ */
+const idOuVazioSchema = z
+  .string()
+  .refine(
+    (texto) =>
+      texto === "" ||
+      texto.split(",").every((id) => idSchema.safeParse(id).success),
+    "id inválido",
+  );
 
 /**
  * Os valores da fila "A receber" vindos do cliente, revalidados na action de
@@ -91,12 +101,17 @@ export const valoresFiltrosAReceberSchema = z.strictObject({
   categoria: idOuVazioSchema,
   centroIds: z.array(idSchema).max(MAX_ITENS_FILTRO),
   mes: z.union([z.literal(""), z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/)]),
-  status: z.union([
-    z.literal(""),
-    z
-      .string()
-      .refine((status) => (STATUS_PARCELA_ABERTA as string[]).includes(status)),
-  ]),
+  status: z
+    .string()
+    .refine(
+      (texto) =>
+        texto === "" ||
+        texto
+          .split(",")
+          .every((status) =>
+            (STATUS_PARCELA_ABERTA as string[]).includes(status),
+          ),
+    ),
   valorDe: valorTextoSchema,
   valorAte: valorTextoSchema,
   vencDe: dataTextoSchema,
@@ -157,15 +172,15 @@ export function facetarFilaAReceber(
     parcelas,
     {
       cliente: {
-        selecionados: selecao(valores.cliente),
+        selecionados: selecaoMulti(valores.cliente),
         chave: (parcela) => parcela.clienteId,
       },
       conta: {
-        selecionados: selecao(valores.conta),
+        selecionados: selecaoMulti(valores.conta),
         chave: (parcela) => parcela.contaBancariaId,
       },
       categoria: {
-        selecionados: selecao(valores.categoria),
+        selecionados: selecaoMulti(valores.categoria),
         chave: (parcela) => parcela.categoriaId,
       },
       // Mesmo desenho de `facetarFilaAPagar`: quem manda é a subárvore já
@@ -178,7 +193,7 @@ export function facetarFilaAReceber(
             : tocaSubarvore(parcela, subarvoreDe(valor)),
       },
       status: {
-        selecionados: selecao(valores.status),
+        selecionados: selecaoMulti(valores.status),
         chave: (parcela) => parcela.status,
       },
     },

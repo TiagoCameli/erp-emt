@@ -218,8 +218,8 @@ export interface FiltrosParcelasPagas {
    * centro novo.
    */
   centroCustoIds?: string[];
-  /** `manual`, `oc`, `folha`, `diaria`, `adiantamento`, `folha_guia`. */
-  origem?: string;
+  /** `manual`, `oc`, `folha`, `diaria`, `adiantamento`, `folha_guia`. Marcação múltipla. */
+  origem?: string[];
 }
 
 /** Histórico paginado de pagamentos. */
