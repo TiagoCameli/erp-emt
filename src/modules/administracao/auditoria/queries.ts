@@ -5,6 +5,7 @@ import type { Json } from "@/lib/database.types";
 import type { RegistroAuditLog } from "@/components/canonicos";
 import { resolverNomesAuditLog } from "@/lib/trilha-nomes";
 import { inicioDoDiaISO } from "@/modules/compras/_shared/lista";
+import { selecaoMulti } from "@/modules/_shared/filtros-facetados";
 
 // As opções de usuário do filtro são as mesmas da lixeira: ficam no _shared de
 // Administração para as duas telas lerem a mesma coisa.
@@ -34,7 +35,7 @@ export interface FiltrosAuditoria {
   tamanho: number;
   tabela?: string;
   usuarioId?: string;
-  acao?: AcaoAuditoria;
+  acao?: string;
   /** Início do período da alteração (yyyy-MM-dd), pelo dia de Rio Branco. */
   de?: string;
   /** Fim do período da alteração (yyyy-MM-dd), inclusive. */
@@ -95,9 +96,10 @@ export async function listarAuditoria(
       { count: "exact" },
     );
 
-  if (filtros.tabela) consulta = consulta.eq("tabela", filtros.tabela);
-  if (filtros.usuarioId) consulta = consulta.eq("usuario_id", filtros.usuarioId);
-  if (filtros.acao) consulta = consulta.eq("acao", filtros.acao);
+  // Tabela, usuário e ação aceitam vários valores juntos por vírgula (marcação múltipla).
+  if (filtros.tabela) consulta = consulta.in("tabela", selecaoMulti(filtros.tabela));
+  if (filtros.usuarioId) consulta = consulta.in("usuario_id", selecaoMulti(filtros.usuarioId));
+  if (filtros.acao) consulta = consulta.in("acao", selecaoMulti(filtros.acao));
   // `criado_em` é timestamptz: o dia do usuário começa 05:00 UTC (Rio Branco),
   // e o fim do período entra pelo início do dia seguinte, para incluir o dia
   // inteiro sem depender de hora.

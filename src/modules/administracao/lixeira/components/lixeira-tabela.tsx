@@ -15,6 +15,7 @@ import {
   useBuscaUrl,
   useFiltrosUrl,
   type EventoTrilha,
+  FiltroSelectMulti,
 } from "@/components/canonicos";
 import { Button } from "@/components/ui/button";
 import { restaurarItem } from "@/modules/administracao/lixeira/actions";
@@ -40,12 +41,14 @@ import {
   restringirOpcoes,
   selecao,
   type FacetasPresentes,
+  selecaoMulti,
 } from "@/modules/_shared/filtros-facetados";
 import type {
   FacetaLixeira,
   ItemLixeira,
   UsuarioParaFiltro,
 } from "@/modules/administracao/lixeira/queries";
+import { escreverListaNaUrl } from "@/modules/financeiro/_shared/listas-na-url";
 
 interface LixeiraTabelaProps {
   itens: ItemLixeira[];
@@ -129,7 +132,7 @@ export function LixeiraTabela({
     valor: string,
   ): O[] {
     if (!facetas) return [...base];
-    return restringirOpcoes(base, new Set(facetas[id]), selecao(valor));
+    return restringirOpcoes(base, new Set(facetas[id]), selecaoMulti(valor));
   }
   // Digitar no motivo escreve na URL com debounce, como as buscas das outras
   // listagens server-side.
@@ -257,13 +260,10 @@ export function LixeiraTabela({
             temValor: filtroTabela !== "",
             onLimpar: () => atualizarParams({ tabela: null, pagina: null }),
             elemento: (
-              <FiltroSelect
-                valor={filtroTabela}
-                onValorChange={(valor) =>
-                  atualizarParams({
-                    tabela: valor === "" ? null : valor,
-                    pagina: null,
-                  })
+              <FiltroSelectMulti
+                valores={selecaoMulti(filtroTabela)}
+                onValoresChange={(valores) =>
+                  atualizarParams({ tabela: escreverListaNaUrl(valores), pagina: null })
                 }
                 opcoes={facetar(
                   "tabela",
@@ -286,13 +286,10 @@ export function LixeiraTabela({
             temValor: filtroPor !== "",
             onLimpar: () => atualizarParams({ por: null, pagina: null }),
             elemento: (
-              <FiltroSelect
-                valor={filtroPor}
-                onValorChange={(valor) =>
-                  atualizarParams({
-                    por: valor === "" ? null : valor,
-                    pagina: null,
-                  })
+              <FiltroSelectMulti
+                valores={selecaoMulti(filtroPor)}
+                onValoresChange={(valores) =>
+                  atualizarParams({ por: escreverListaNaUrl(valores), pagina: null })
                 }
                 opcoes={facetar(
                   "por",

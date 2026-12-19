@@ -9,6 +9,7 @@ import {
   listarUsuariosParaFiltro,
   type AcaoAuditoria,
 } from "@/modules/administracao/auditoria/queries";
+import { lerListaDaUrl, lerCatalogoDaUrl, lerUuidsDaUrl } from "@/modules/financeiro/_shared/listas-na-url";
 
 const ACOES_VALIDAS: readonly AcaoAuditoria[] = ["INSERT", "UPDATE", "DELETE"];
 const TAMANHOS_VALIDOS = [10, 25, 50, 100];
@@ -53,10 +54,10 @@ export default async function AuditoriaPage({
   const tamanho = TAMANHOS_VALIDOS.includes(tamanhoBruto)
     ? tamanhoBruto
     : TAMANHO_PADRAO;
-  const tabela = primeiro(params.tabela) || undefined;
-  const usuarioId = primeiro(params.usuario) || undefined;
-  const acaoBruta = primeiro(params.acao);
-  const acao = ACOES_VALIDAS.find((opcao) => opcao === acaoBruta);
+  // Marcação múltipla: `?tabela=a,b`. Nome de tabela é identificador; ação só do catálogo.
+  const tabela = lerListaDaUrl(params.tabela, (t) => /^[a-z_][a-z0-9_]*$/.test(t)).join(",") || undefined;
+  const usuarioId = lerUuidsDaUrl(params.usuario).join(",") || undefined;
+  const acao = lerCatalogoDaUrl(params.acao, ACOES_VALIDAS).join(",") || undefined;
   // Período invertido é trocado de lado: senão a lista volta vazia e o usuário
   // não tem como saber por quê.
   let de = dataDe(params.de);

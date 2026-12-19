@@ -9,6 +9,7 @@ import {
   listarTabelasLixeira,
   listarUsuariosParaFiltro,
 } from "@/modules/administracao/lixeira/queries";
+import { lerListaDaUrl } from "@/modules/financeiro/_shared/listas-na-url";
 
 const TAMANHO_PADRAO = 25;
 const TAMANHO_MAXIMO = 100;
@@ -55,12 +56,11 @@ export default async function LixeiraPage({ searchParams }: LixeiraPageProps) {
     TAMANHO_MAXIMO,
   );
   const mostrarRestaurados = params.restaurados === "1";
-  const tabela = textoDe(params.tabela);
-  const excluidoPorBruto = textoDe(params.por);
+  // Marcação múltipla: `?tabela=a,b&por=x,y`. Só o que é válido passa.
+  const tabela =
+    lerListaDaUrl(params.tabela, (t) => /^[a-z_][a-z0-9_]*$/.test(t)).join(",") || undefined;
   const excluidoPor =
-    excluidoPorBruto && UUID.test(excluidoPorBruto)
-      ? excluidoPorBruto
-      : undefined;
+    lerListaDaUrl(params.por, (id) => UUID.test(id)).join(",") || undefined;
   // Período invertido é trocado de lado: senão a lista volta vazia e o usuário
   // não tem como saber por quê.
   let de = dataDe(params.de);
