@@ -34,6 +34,7 @@ export const CHAVES_FILTRO_ABASTECIMENTOS = {
   operador: "operador",
   transportadora: "transportadora",
   placa: "placa",
+  lancado: "lancado",
   visao: "visao",
   externa: "externa",
   origem: "origem",
@@ -103,6 +104,8 @@ export interface FiltrosAbastecimentos {
   operadores: string[];
   transportadoraIds: string[];
   placas: string[];
+  /** Quem lançou a saída (`created_by`). */
+  lancadoPorIds: string[];
   visao: VisaoSaida;
   origensExternas: OrigemExterna[];
   /** Origens marcadas, juntas por vírgula (marcação múltipla). */
@@ -192,6 +195,7 @@ export function lerFiltrosAbastecimentos(params: Parametros, opcoes: OpcoesLeitu
     operadores: lerListaDaUrl(params.operador, textoLivre),
     transportadoraIds: modo === "carretas" ? lerUuidsDaUrl(params.transportadora) : [],
     placas: modo === "carretas" ? lerListaDaUrl(params.placa, textoLivre) : [],
+    lancadoPorIds: lerUuidsDaUrl(params.lancado),
     visao,
     origensExternas: visao === "externas" ? lerCatalogoDaUrl(params.externa, ORIGENS_EXTERNAS) : [],
     origem: lerCatalogoDaUrl(params.origem, ORIGENS_SAIDA).join(",") || undefined,
@@ -293,6 +297,7 @@ export function aplicarFiltrosAbastecimentos<T extends ConsultaFiltravelAbasteci
   if (filtros.operadores.length > 0) consulta = consulta.in("motorista", filtros.operadores);
   if (filtros.transportadoraIds.length > 0) consulta = consulta.in("transportadora_id", filtros.transportadoraIds);
   if (filtros.placas.length > 0) consulta = consulta.in("placa", filtros.placas);
+  if (filtros.lancadoPorIds.length > 0) consulta = consulta.in("created_by", filtros.lancadoPorIds);
   if (filtros.origem) consulta = consulta.in("origem", selecaoMulti(filtros.origem));
   if (filtros.canal) consulta = consulta.in("canal", selecaoMulti(filtros.canal));
 
@@ -325,6 +330,7 @@ export type FacetaAbastecimentos =
   | "combustivel"
   | "placa"
   | "operador"
+  | "lancado"
   | "origem"
   | "canal";
 
@@ -336,6 +342,7 @@ export const FACETAS_ABASTECIMENTOS: readonly FacetaAbastecimentos[] = [
   "combustivel",
   "placa",
   "operador",
+  "lancado",
   "origem",
   "canal",
 ];
@@ -348,6 +355,7 @@ export interface LinhaFacetaAbastecimentos {
   insumo_id: string | null;
   placa: string | null;
   motorista: string | null;
+  created_by: string | null;
   origem: string;
   canal: string;
   filtro_obra: { centro_custo_id: string | null }[] | null;
@@ -378,6 +386,7 @@ export const CHAVE_DA_FACETA_ABASTECIMENTO: Record<
   combustivel: (l) => l.insumo_id,
   placa: (l) => opcaoDeTexto(l.placa),
   operador: (l) => opcaoDeTexto(l.motorista),
+  lancado: (l) => l.created_by,
   origem: (l) => l.origem,
   canal: (l) => l.canal,
 };
@@ -399,6 +408,8 @@ export function facetaAtiva(filtros: FiltrosAbastecimentos, id: FacetaAbastecime
       return filtros.placas.length > 0;
     case "operador":
       return filtros.operadores.length > 0;
+    case "lancado":
+      return filtros.lancadoPorIds.length > 0;
     case "origem":
       return filtros.origem !== undefined;
     case "canal":
@@ -423,6 +434,8 @@ export function filtrosSemFaceta(filtros: FiltrosAbastecimentos, id: FacetaAbast
       return { ...filtros, placas: [] };
     case "operador":
       return { ...filtros, operadores: [] };
+    case "lancado":
+      return { ...filtros, lancadoPorIds: [] };
     case "origem":
       return { ...filtros, origem: undefined };
     case "canal":

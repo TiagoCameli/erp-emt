@@ -58,6 +58,8 @@ function entrada(troca: Partial<EntradaLinha> = {}): EntradaLinha {
     excluidoEm: null,
     motivoExclusao: null,
     anexos: 0,
+    lancadoPorId: null,
+    lancadoPorNome: null,
     ...troca,
   };
 }

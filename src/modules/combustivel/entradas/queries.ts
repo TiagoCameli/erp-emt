@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { todasAsLinhas } from "@/lib/supabase/todas-as-linhas";
 import { contarAnexosPorDocumento } from "@/modules/_shared/anexos/queries";
 import { precoPorLitro } from "@/modules/combustivel/entradas/schemas";
+import { nomesUsuariosCombustivel } from "@/modules/combustivel/_shared/usuarios";
 import { paraNumeroDoBanco, paraNumeroOuNulo } from "@/modules/manutencao/servicos/formato";
 
 /**
@@ -170,6 +171,9 @@ export interface EntradaLinha {
   motivoExclusao: string | null;
   /** Quantas fotos e arquivos a entrada tem (o clipe da lista). */
   anexos: number;
+  /** Quem lançou (`created_by`). Nulo nas importadas da origem. */
+  lancadoPorId: string | null;
+  lancadoPorNome: string | null;
 }
 
 function precoDaLinha(valorTotal: number, litros: number): { precoLitro: number | null } {
@@ -187,7 +191,7 @@ export async function listarEntradas(excluidas = false): Promise<EntradaLinha[]>
     supabase
       .from("combustivel_entradas")
       .select(
-        "id, data_hora, tanque_id, insumo_id, quantidade, litros, valor_total, fornecedor_id, nota_fiscal, observacoes, origem, excluido_em, motivo_exclusao, tanques(nome, apelido), insumos(nome, unidades_medida(sigla)), fornecedores(razao_social, nome_fantasia)",
+        "id, data_hora, tanque_id, insumo_id, quantidade, litros, valor_total, fornecedor_id, nota_fiscal, observacoes, origem, excluido_em, motivo_exclusao, created_by, tanques(nome, apelido), insumos(nome, unidades_medida(sigla)), fornecedores(razao_social, nome_fantasia)",
       )
       .filter("excluido_em", excluidas ? "not.is" : "is", null)
       .order("data_hora", { ascending: false })
@@ -196,10 +200,16 @@ export async function listarEntradas(excluidas = false): Promise<EntradaLinha[]>
   );
   if (erro) throw new Error("Não foi possível carregar as entradas de combustível");
 
-  const anexos = await contarAnexosPorDocumento(
-    "combustivel_entrada",
-    linhas.map((linha) => linha.id),
-  );
+  const [anexos, nomesUsuarios] = await Promise.all([
+    contarAnexosPorDocumento(
+      "combustivel_entrada",
+      linhas.map((linha) => linha.id),
+    ),
+    nomesUsuariosCombustivel(
+      supabase,
+      linhas.map((linha) => linha.created_by),
+    ),
+  ]);
 
   return linhas.map((linha) => ({
     ...precoDaLinha(paraNumeroDoBanco(linha.valor_total), paraNumeroDoBanco(linha.litros)),
@@ -221,5 +231,7 @@ export async function listarEntradas(excluidas = false): Promise<EntradaLinha[]>
     excluidoEm: linha.excluido_em,
     motivoExclusao: linha.motivo_exclusao,
     anexos: anexos[linha.id] ?? 0,
+    lancadoPorId: linha.created_by,
+    lancadoPorNome: linha.created_by ? (nomesUsuarios.get(linha.created_by) ?? null) : null,
   }));
 }

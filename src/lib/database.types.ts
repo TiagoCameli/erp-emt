@@ -13186,6 +13186,13 @@ export type Database = {
           nome: string;
         }[];
       };
+      nomes_usuarios_combustivel: {
+        Args: { p_ids: string[] };
+        Returns: {
+          id: string;
+          nome: string;
+        }[];
+      };
       nomes_usuarios_compras: {
         Args: { p_ids: string[] };
         Returns: {

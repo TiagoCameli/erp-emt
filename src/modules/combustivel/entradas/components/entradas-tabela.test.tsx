@@ -67,11 +67,13 @@ function entrada(troca: Partial<EntradaLinha> = {}): EntradaLinha {
     excluidoEm: null,
     motivoExclusao: null,
     anexos: 0,
+    lancadoPorId: null,
+    lancadoPorNome: null,
     ...troca,
   };
 }
 
-const SEM_RECORTE = { de: "", ate: "", tanqueIds: [], insumoIds: [], fornecedorIds: [] };
+const SEM_RECORTE = { de: "", ate: "", tanqueIds: [], insumoIds: [], fornecedorIds: [], lancadoPorIds: [] };
 
 function montar(props: Partial<React.ComponentProps<typeof EntradasTabela>> = {}) {
   return render(
