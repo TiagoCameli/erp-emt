@@ -23,7 +23,7 @@
  *   ranking de 10 (é o que a origem faz).
  */
 
-import { filtrarFacetado, restringirOpcoes, selecao } from "@/modules/_shared/filtros-facetados";
+import { filtrarFacetado, restringirOpcoes } from "@/modules/_shared/filtros-facetados";
 import type { FreteBase, PedidoBase } from "@/modules/frete/_shared/pedreira-dados";
 import type { Localidade, TracadoRota } from "@/modules/frete/carretas-emt/calculo";
 import {
@@ -134,7 +134,8 @@ function nome(mapa: Record<string, string>, id: string): string {
 // ---------------------------------------------------------------------------
 
 export interface FiltrosTopo {
-  obraId: string;
+  /** Obras marcadas no filtro do topo. Vazio = todas. */
+  obraIds: readonly string[];
   de: string;
   ate: string;
 }
@@ -211,9 +212,9 @@ export interface Bases {
 
 /** Os recortes base do topo: fretes por data e obra; pagamentos pelo mês de referência. */
 export function recortarBases(dados: Pick<DadosPainel, keyof Bases>, filtros: FiltrosTopo): Bases {
-  const { de, ate, obraId } = filtros;
+  const { de, ate, obraIds } = filtros;
   return {
-    fretes: dados.fretes.filter((f) => noPeriodo(f.data, de, ate) && (!obraId || f.obraId === obraId)),
+    fretes: dados.fretes.filter((f) => noPeriodo(f.data, de, ate) && casa(obraIds, f.obraId)),
     pagamentos: dados.pagamentos.filter((p) => mesNoPeriodo(p.mesReferencia, de, ate)),
     abastecimentos: dados.abastecimentos.filter((a) => noPeriodo(a.data, de, ate)),
     pedidos: dados.pedidos.filter((p) => noPeriodo(p.data, de, ate)),
@@ -235,7 +236,23 @@ export type DimensaoCruzada =
   | "pagoPor"
   | "fornecedorId";
 
-export type FiltrosCruzados = Partial<Record<DimensaoCruzada, string>>;
+/**
+ * Cada dimensão guarda uma LISTA: os filtros do topo marcam vários (Tiago, 19/12/2026:
+ * "mais filtros que funcionem para a página inteira, de transportadora a material") e o
+ * clique no gráfico soma ou tira um item da mesma lista. Vazio ou ausente = todos.
+ */
+export type FiltrosCruzados = Partial<Record<DimensaoCruzada, readonly string[]>>;
+
+/** A lista vazia não filtra; com itens, o valor da linha tem que estar nela. */
+function casa(lista: readonly string[] | undefined, valor: string | null | undefined): boolean {
+  if (!lista || lista.length === 0) return true;
+  return valor != null && lista.includes(valor);
+}
+
+/** Itens escolhidos numa dimensão (sempre um array). */
+export function escolhidos(c: FiltrosCruzados, dim: DimensaoCruzada): readonly string[] {
+  return c[dim] ?? [];
+}
 
 export const ROTULO_DIMENSAO: Record<DimensaoCruzada, string> = {
   transportadora: "Transportadora",
@@ -249,30 +266,37 @@ export const ROTULO_DIMENSAO: Record<DimensaoCruzada, string> = {
   fornecedorId: "Fornecedor",
 };
 
-/** Clicar de novo no mesmo valor desmarca. */
+/** Clicar num item soma ele aos escolhidos da dimensão; clicar de novo tira. */
 export function alternarCruzado(atual: FiltrosCruzados, dim: DimensaoCruzada, valor: string): FiltrosCruzados {
   if (!valor) return atual;
-  return atual[dim] === valor ? { ...atual, [dim]: undefined } : { ...atual, [dim]: valor };
+  const lista = escolhidos(atual, dim);
+  const nova = lista.includes(valor) ? lista.filter((v) => v !== valor) : [...lista, valor];
+  return { ...atual, [dim]: nova.length > 0 ? nova : undefined };
+}
+
+/** Troca a lista inteira de uma dimensão (filtro do topo). */
+export function definirCruzado(atual: FiltrosCruzados, dim: DimensaoCruzada, valores: readonly string[]): FiltrosCruzados {
+  return { ...atual, [dim]: valores.length > 0 ? [...valores] : undefined };
 }
 
 export function cruzarFretes(itens: readonly FretePainel[], c: FiltrosCruzados, exceto?: DimensaoCruzada): FretePainel[] {
   return itens.filter((f) => {
-    if (exceto !== "transportadora" && c.transportadora && f.transportadoraId !== c.transportadora) return false;
-    if (exceto !== "obraId" && c.obraId && f.obraId !== c.obraId) return false;
-    if (exceto !== "insumoId" && c.insumoId && f.insumoId !== c.insumoId) return false;
-    if (exceto !== "origem" && c.origem && f.origemId !== c.origem) return false;
-    if (exceto !== "destino" && c.destino && f.destinoId !== c.destino) return false;
-    if (exceto !== "mes" && c.mes && (f.data || "").slice(0, 7) !== c.mes) return false;
+    if (exceto !== "transportadora" && !casa(c.transportadora, f.transportadoraId)) return false;
+    if (exceto !== "obraId" && !casa(c.obraId, f.obraId)) return false;
+    if (exceto !== "insumoId" && !casa(c.insumoId, f.insumoId)) return false;
+    if (exceto !== "origem" && !casa(c.origem, f.origemId)) return false;
+    if (exceto !== "destino" && !casa(c.destino, f.destinoId)) return false;
+    if (exceto !== "mes" && !casa(c.mes, (f.data || "").slice(0, 7))) return false;
     return true;
   });
 }
 
 export function cruzarPagamentos(itens: readonly PagamentoPainel[], c: FiltrosCruzados, exceto?: DimensaoCruzada): PagamentoPainel[] {
   return itens.filter((p) => {
-    if (exceto !== "transportadora" && c.transportadora && p.transportadoraId !== c.transportadora) return false;
-    if (exceto !== "metodo" && c.metodo && p.metodo !== c.metodo) return false;
-    if (exceto !== "pagoPor" && c.pagoPor && p.pagoPor.trim() !== c.pagoPor) return false;
-    if (exceto !== "mes" && c.mes && (p.mesReferencia || "") !== c.mes) return false;
+    if (exceto !== "transportadora" && !casa(c.transportadora, p.transportadoraId)) return false;
+    if (exceto !== "metodo" && !casa(c.metodo, p.metodo)) return false;
+    if (exceto !== "pagoPor" && !casa(c.pagoPor, p.pagoPor.trim())) return false;
+    if (exceto !== "mes" && !casa(c.mes, p.mesReferencia || "")) return false;
     return true;
   });
 }
@@ -283,17 +307,17 @@ export function cruzarAbastecimentos(
   exceto?: DimensaoCruzada,
 ): AbastecimentoPainel[] {
   return itens.filter((a) => {
-    if (exceto !== "transportadora" && c.transportadora && a.transportadoraId !== c.transportadora) return false;
-    if (exceto !== "mes" && c.mes && (a.data || "").slice(0, 7) !== c.mes) return false;
+    if (exceto !== "transportadora" && !casa(c.transportadora, a.transportadoraId)) return false;
+    if (exceto !== "mes" && !casa(c.mes, (a.data || "").slice(0, 7))) return false;
     return true;
   });
 }
 
 export function cruzarPedidos(itens: readonly PedidoPainel[], c: FiltrosCruzados, exceto?: DimensaoCruzada): PedidoPainel[] {
   return itens.filter((p) => {
-    if (exceto !== "fornecedorId" && c.fornecedorId && p.fornecedorId !== c.fornecedorId) return false;
-    if (exceto !== "mes" && c.mes && (p.data || "").slice(0, 7) !== c.mes) return false;
-    if (exceto !== "insumoId" && c.insumoId && !p.itens.some((i) => i.insumoId === c.insumoId)) return false;
+    if (exceto !== "fornecedorId" && !casa(c.fornecedorId, p.fornecedorId)) return false;
+    if (exceto !== "mes" && !casa(c.mes, (p.data || "").slice(0, 7))) return false;
+    if (exceto !== "insumoId" && !p.itens.some((i) => casa(c.insumoId, i.insumoId))) return false;
     return true;
   });
 }
@@ -328,7 +352,7 @@ export function cardsTopo(
   let totalFretesComparado: number | null = null;
   let pagosPelaEmtComparado: number | null = null;
   if (janela) {
-    const comp = recortarBases(dados, { obraId: filtros.obraId, de: janela.inicio, ate: janela.fim });
+    const comp = recortarBases(dados, { obraIds: filtros.obraIds, de: janela.inicio, ate: janela.fim });
     totalFretesComparado = cruzarFretes(comp.fretes, cruzados).reduce((s, f) => s + f.valorTotal, 0);
     pagosPelaEmtComparado = somaEmt(cruzarPagamentos(comp.pagamentos, cruzados)).valor;
   }
@@ -514,8 +538,8 @@ export function analisarFretes(bases: Bases, c: FiltrosCruzados, nomes: NomesPai
 // MaterialAnalyticsOverview
 // ---------------------------------------------------------------------------
 
-function somaDoPedido(p: PedidoPainel, insumo?: string): { valor: number; qtd: number; itens: number } {
-  const itens = p.itens.filter((i) => !insumo || i.insumoId === insumo);
+function somaDoPedido(p: PedidoPainel, insumos?: readonly string[]): { valor: number; qtd: number; itens: number } {
+  const itens = p.itens.filter((i) => casa(insumos, i.insumoId));
   return {
     valor: itens.reduce((s, i) => s + i.quantidade * i.valorUnitario, 0),
     qtd: itens.reduce((s, i) => s + i.quantidade, 0),
@@ -560,7 +584,7 @@ export function analisarMateriais(bases: Bases, c: FiltrosCruzados, nomes: Nomes
     totalComprado += s.valor;
     qtdComprada += s.qtd;
     if (s.itens > 0) pedidosEmitidos += 1;
-    for (const i of p.itens) if (!insumo || i.insumoId === insumo) materiais.add(i.insumoId);
+    for (const i of p.itens) if (casa(insumo, i.insumoId)) materiais.add(i.insumoId);
   }
 
   const porMaterial = cruzarPedidos(bases.pedidos, c, "insumoId");
@@ -679,12 +703,8 @@ export interface FiltrosLocais {
 
 export const SEM_FILTRO_LOCAL: FiltrosLocais = { pedreiras: [], materiais: [], destinos: [] };
 
-function casa(valor: string | null, filtro: readonly string[]): boolean {
-  return filtro.length === 0 || (valor !== null && filtro.includes(valor));
-}
-
 export function filtrarLocal(fretes: readonly FretePainel[], f: FiltrosLocais): FretePainel[] {
-  return fretes.filter((x) => casa(x.origemId, f.pedreiras) && casa(x.insumoId, f.materiais) && casa(x.destinoId, f.destinos));
+  return fretes.filter((x) => casa(f.pedreiras, x.origemId) && casa(f.materiais, x.insumoId) && casa(f.destinos, x.destinoId));
 }
 
 export interface OpcaoPainel {
@@ -853,7 +873,7 @@ export function tabelaSaldoPedreira(
   const pedidos = agregarPedidos(pedidosF);
   const nomeFornecedor = (id: string) => nomes.fornecedor[id] ?? id;
   const nomeLocal = (id: string) => nome(nomes.localidade, id);
-  const doDestino = fretesF.filter((f) => casa(f.destinoId, filtros.destinos));
+  const doDestino = fretesF.filter((f) => casa(filtros.destinos, f.destinoId));
   const transporteDoDestino = agregarTransporte(doDestino);
   // A base das opções é a conta sem os filtros locais (FreteDashboard.tsx:664-769).
   const semFiltro = saldoNaPedreira({ pedidos, transporte: agregarTransporte(fretesF), sempreVisiveis, nomeFornecedor });
@@ -899,8 +919,8 @@ export function tabelaSaldoPedreira(
         (f) =>
           f.pedreiraId !== null &&
           f.insumoId !== "" &&
-          casa(f.pedreiraId, filtros.fornecedores) &&
-          casa(f.insumoId, filtros.materiais),
+          casa(filtros.fornecedores, f.pedreiraId) &&
+          casa(filtros.materiais, f.insumoId),
       )
       .map((f) => f.destinoId),
   );
@@ -1192,7 +1212,7 @@ export function opcoesObrasFacetadas(
   )) {
     if (f.obraId) presentes.add(f.obraId);
   }
-  return restringirOpcoes(opcoesObras(fretes, nomes), presentes, selecao(filtros.obraId));
+  return restringirOpcoes(opcoesObras(fretes, nomes), presentes, filtros.obraIds);
 }
 
 /** Obras (raiz do centro) que têm frete, para o filtro do topo. */
@@ -1201,4 +1221,73 @@ export function opcoesObras(fretes: readonly FretePainel[], nomes: NomesPainel):
     fretes.flatMap((f) => (f.obraId ? [f.obraId] : [])),
     (id) => nomes.obra[id] ?? id,
   );
+}
+
+/** As dimensões que viram filtro de marcação múltipla no topo do painel, nessa ordem. */
+export const DIMENSOES_DO_TOPO: readonly DimensaoCruzada[] = [
+  "transportadora",
+  "insumoId",
+  "origem",
+  "destino",
+  "fornecedorId",
+  "metodo",
+  "pagoPor",
+  "mes",
+];
+
+/**
+ * As opções de cada filtro do topo, facetadas: a dimensão D oferece o que existe nas
+ * bases do recorte depois de aplicar todos os OUTROS filtros (nunca o próprio D, senão
+ * marcar um item esconderia os demais). O que já está marcado nunca some. Cada
+ * dimensão olha as bases em que ela existe: transportadora em fretes, pagamentos e
+ * abastecimentos; material em fretes e itens de pedido; mês em tudo.
+ */
+export function opcoesCruzadasFacetadas(
+  bases: Bases,
+  c: FiltrosCruzados,
+  nomes: NomesPainel,
+): Record<DimensaoCruzada, OpcaoPainel[]> {
+  const presentes = (dim: DimensaoCruzada): string[] => {
+    const fretes = () => cruzarFretes(bases.fretes, c, dim);
+    const pagamentos = () => cruzarPagamentos(bases.pagamentos, c, dim);
+    const abastecimentos = () => cruzarAbastecimentos(bases.abastecimentos, c, dim);
+    const pedidos = () => cruzarPedidos(bases.pedidos, c, dim);
+    const ids = (lista: (string | null | undefined)[]) => lista.filter((v): v is string => !!v);
+    switch (dim) {
+      case "transportadora":
+        return ids([
+          ...fretes().map((f) => f.transportadoraId),
+          ...pagamentos().map((p) => p.transportadoraId),
+          ...abastecimentos().map((a) => a.transportadoraId),
+        ]);
+      case "obraId":
+        return ids(fretes().map((f) => f.obraId));
+      case "insumoId":
+        return ids([...fretes().map((f) => f.insumoId), ...pedidos().flatMap((p) => p.itens.map((i) => i.insumoId))]);
+      case "origem":
+        return ids(fretes().map((f) => f.origemId));
+      case "destino":
+        return ids(fretes().map((f) => f.destinoId));
+      case "fornecedorId":
+        return ids(pedidos().map((p) => p.fornecedorId));
+      case "metodo":
+        return ids(pagamentos().map((p) => p.metodo));
+      case "pagoPor":
+        return ids(pagamentos().map((p) => p.pagoPor.trim()));
+      case "mes":
+        return ids([
+          ...fretes().map((f) => (f.data || "").slice(0, 7)),
+          ...pagamentos().map((p) => p.mesReferencia),
+          ...abastecimentos().map((a) => (a.data || "").slice(0, 7)),
+          ...pedidos().map((p) => (p.data || "").slice(0, 7)),
+        ]);
+    }
+  };
+  const resultado = {} as Record<DimensaoCruzada, OpcaoPainel[]>;
+  for (const dim of Object.keys(ROTULO_DIMENSAO) as DimensaoCruzada[]) {
+    const lista = opcoes([...presentes(dim), ...escolhidos(c, dim)], (id) => rotuloCruzado(dim, id, nomes));
+    // Mês em ordem de calendário, do mais novo para o mais antigo; o resto em ordem alfabética.
+    resultado[dim] = dim === "mes" ? lista.sort((a, b) => b.valor.localeCompare(a.valor)) : lista;
+  }
+  return resultado;
 }

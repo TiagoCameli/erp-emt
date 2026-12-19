@@ -53,11 +53,12 @@ export interface EvolucaoGraficoProps {
   unidade: "valor" | "toneladas";
   nomeBarra: string;
   nomeContagem: string;
-  selecionado?: string;
+  /** Meses escolhidos no cross-filter; os outros esmaecem. */
+  selecionados?: readonly string[];
   onAlternarMes: (ym: string) => void;
 }
 
-export function EvolucaoGrafico({ dados, unidade, nomeBarra, nomeContagem, selecionado, onAlternarMes }: EvolucaoGraficoProps) {
+export function EvolucaoGrafico({ dados, unidade, nomeBarra, nomeContagem, selecionados = [], onAlternarMes }: EvolucaoGraficoProps) {
   const formatar = unidade === "valor" ? formatarBRL : (v: number) => `${v.toLocaleString("pt-BR")} t`;
   return (
     <AreaGrafico altura="18rem">
@@ -90,7 +91,7 @@ export function EvolucaoGrafico({ dados, unidade, nomeBarra, nomeContagem, selec
           <Legend verticalAlign="top" align="right" height={28} iconSize={8} wrapperStyle={{ fontSize: 11 }} />
           <Bar yAxisId="esq" dataKey="barra" name={nomeBarra} radius={[3, 3, 0, 0]} maxBarSize={40} isAnimationActive={false}>
             {dados.map((d) => (
-              <Cell key={d.ym} fill={COR_BARRA} fillOpacity={selecionado && selecionado !== d.ym ? 0.3 : 1} />
+              <Cell key={d.ym} fill={COR_BARRA} fillOpacity={selecionados.length > 0 && !selecionados.includes(d.ym) ? 0.3 : 1} />
             ))}
           </Bar>
           <Line

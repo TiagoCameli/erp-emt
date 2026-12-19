@@ -7,6 +7,7 @@ import {
   BlocoFiltros,
   FiltroPeriodo,
   FiltroSelect,
+  FiltroSelectMulti,
   GradeKpis,
   ItemGrade,
   KPICard,
@@ -29,12 +30,15 @@ import {
   cruzarPagamentos,
   cruzarPedidos,
   custoMaterialFrete,
+  definirCruzado,
+  DIMENSOES_DO_TOPO,
   fornecedoresDeMaterialDosCards,
   gastoPorObra,
   gastoTransportePorPedreira,
   ID_OUTROS,
   janelaDeComparacao,
   materialTransportado,
+  opcoesCruzadasFacetadas,
   opcoesLocaisFacetadas,
   opcoesObrasFacetadas,
   pagamentosEmpresaMetodo,
@@ -79,6 +83,18 @@ const OPCOES_COMPARAR = [
   { valor: "custom", rotulo: "Período customizado" },
 ];
 
+const TODOS_DA_DIMENSAO: Record<DimensaoCruzada, string> = {
+  transportadora: "Todas as transportadoras",
+  obraId: "Todas as obras",
+  insumoId: "Todos os materiais",
+  origem: "Todas as pedreiras",
+  destino: "Todos os destinos",
+  mes: "Todos os meses",
+  metodo: "Todos os métodos",
+  pagoPor: "Todos os pagadores",
+  fornecedorId: "Todos os fornecedores",
+};
+
 function plural(n: number, um: string, varios: string): string {
   return `${n.toLocaleString("pt-BR")} ${n === 1 ? um : varios}`;
 }
@@ -116,7 +132,7 @@ export interface PainelFreteProps {
  */
 export function PainelFrete({ dados, opcoesCards, podeConfigurarCards, veAbastecimentos, hrefContaCorrente }: PainelFreteProps) {
   const { nomes } = dados;
-  const [obraId, setObraId] = React.useState("");
+  const [obraIds, setObraIds] = React.useState<string[]>([]);
   const [de, setDe] = React.useState("");
   const [ate, setAte] = React.useState("");
   const [comparar, setComparar] = React.useState<CompararCom>("none");
@@ -130,7 +146,7 @@ export function PainelFrete({ dados, opcoesCards, podeConfigurarCards, veAbastec
     [],
   );
 
-  const filtros = React.useMemo(() => ({ obraId, de, ate }), [obraId, de, ate]);
+  const filtros = React.useMemo(() => ({ obraIds, de, ate }), [obraIds, de, ate]);
   const janela = janelaDeComparacao(comparar, de, ate, compDe, compAte);
 
   const calc = React.useMemo(() => {
@@ -157,11 +173,17 @@ export function PainelFrete({ dados, opcoesCards, podeConfigurarCards, veAbastec
     () => rotasDoPainel(cruzarFretes(calc.bases.fretes, { ...cruzados, origem: undefined, destino: undefined }), dados.mapa, de, ate),
     [calc.bases.fretes, cruzados, dados.mapa, de, ate],
   );
-  const rotaSelecionada = cruzados.origem && cruzados.destino ? chaveDaRota(cruzados.origem, cruzados.destino) : "";
+  // Rota acesa no mapa só quando a escolha é UMA origem e UM destino.
+  const rotaSelecionada =
+    cruzados.origem?.length === 1 && cruzados.destino?.length === 1 ? chaveDaRota(cruzados.origem[0]!, cruzados.destino[0]!) : "";
   const selecionarRota = React.useCallback(
     (chave: string | null) => {
       const rota = chave ? rotas.find((r) => r.chave === chave) : undefined;
-      setCruzados((atual) => ({ ...atual, origem: rota?.origem.id, destino: rota?.destino.id }));
+      setCruzados((atual) => ({
+        ...atual,
+        origem: rota ? [rota.origem.id] : undefined,
+        destino: rota ? [rota.destino.id] : undefined,
+      }));
     },
     [rotas],
   );
@@ -179,6 +201,10 @@ export function PainelFrete({ dados, opcoesCards, podeConfigurarCards, veAbastec
     () => opcoesObrasFacetadas(dados.fretes, filtros, cruzados, nomes),
     [dados.fretes, filtros, cruzados, nomes],
   );
+  // Os filtros do topo que valem para a página toda (transportadora a mês). São os mesmos
+  // filtros do clique nos gráficos: marcar no topo acende a barra, clicar na barra marca no topo.
+  const opcoesTopo = React.useMemo(() => opcoesCruzadasFacetadas(calc.bases, cruzados, nomes), [calc.bases, cruzados, nomes]);
+
   // Os filtros locais das tabelas facetam sobre os fretes do recorte.
   const opcoesLocais = React.useCallback(
     (f: FiltrosLocais) => opcoesLocaisFacetadas(calc.fretesF, f, nomes),
@@ -190,12 +216,20 @@ export function PainelFrete({ dados, opcoesCards, podeConfigurarCards, veAbastec
   const abastecimentos = abastecimentosPorEmpresa(calc.abastF, nomes);
   const pagamentosEmpresa = pagamentosPorEmpresa(calc.pagamentosF, calc.abastF);
 
-  const chips = (Object.keys(cruzados) as DimensaoCruzada[]).filter((d) => cruzados[d]);
-  const temFiltroTopo = obraId !== "" || de !== "" || ate !== "";
+  // Um chip por item marcado: cada um sai sozinho.
+  const chips = (Object.keys(cruzados) as DimensaoCruzada[]).flatMap((dim) => (cruzados[dim] ?? []).map((valor) => ({ dim, valor })));
+  const temCruzado = chips.length > 0;
+  const temFiltroTopo = obraIds.length > 0 || de !== "" || ate !== "" || temCruzado;
   const { fretes: af, materiais: am } = calc;
 
   // Ordem e largura dos filtros por usuário, no "Personalizar tela".
-  const personalizacaoFiltros = usePersonalizacaoFiltros("frete.painel.filtros", ["obra", "periodo", "comparar", "comparar-periodo"]);
+  const personalizacaoFiltros = usePersonalizacaoFiltros("frete.painel.filtros", [
+    "obra",
+    ...DIMENSOES_DO_TOPO,
+    "periodo",
+    "comparar",
+    "comparar-periodo",
+  ]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -205,8 +239,23 @@ export function PainelFrete({ dados, opcoesCards, podeConfigurarCards, veAbastec
           {
             id: "obra",
             rotulo: "Obra",
-            elemento: <FiltroSelect valor={obraId} onValorChange={setObraId} opcoes={obras} todosRotulo="Todas as obras" />,
+            elemento: (
+              <FiltroSelectMulti valores={obraIds} onValoresChange={setObraIds} opcoes={obras} placeholder="Obra" todosRotulo="Todas as obras" />
+            ),
           },
+          ...DIMENSOES_DO_TOPO.map((dim) => ({
+            id: dim,
+            rotulo: ROTULO_DIMENSAO[dim],
+            elemento: (
+              <FiltroSelectMulti
+                valores={[...(cruzados[dim] ?? [])]}
+                onValoresChange={(valores) => setCruzados((c) => definirCruzado(c, dim, valores))}
+                opcoes={opcoesTopo[dim]}
+                placeholder={ROTULO_DIMENSAO[dim]}
+                todosRotulo={TODOS_DA_DIMENSAO[dim]}
+              />
+            ),
+          })),
           {
             id: "periodo",
             rotulo: "Período",
@@ -266,10 +315,11 @@ export function PainelFrete({ dados, opcoesCards, podeConfigurarCards, veAbastec
                   variant="ghost"
                   size="sm"
                   onClick={() => {
-                    setObraId("");
+                    setObraIds([]);
                     setDe("");
                     setAte("");
                     setComparar("none");
+                    setCruzados({});
                   }}
                 >
                   Limpar filtros
@@ -288,9 +338,9 @@ export function PainelFrete({ dados, opcoesCards, podeConfigurarCards, veAbastec
       {chips.length > 0 ? (
         <div className="-mt-3 flex flex-wrap items-center gap-2">
           <span className="text-legenda uppercase tracking-wide text-muted-foreground">Filtros ativos</span>
-          {chips.map((dim) => (
-            <Button key={dim} type="button" variant="outline" size="sm" onClick={() => setCruzados((c) => ({ ...c, [dim]: undefined }))}>
-              <span className="text-muted-foreground">{ROTULO_DIMENSAO[dim]}:</span> {rotuloCruzado(dim, cruzados[dim]!, nomes)}
+          {chips.map(({ dim, valor }) => (
+            <Button key={`${dim}:${valor}`} type="button" variant="outline" size="sm" onClick={() => setCruzados((c) => alternarCruzado(c, dim, valor))}>
+              <span className="text-muted-foreground">{ROTULO_DIMENSAO[dim]}:</span> {rotuloCruzado(dim, valor, nomes)}
               <X aria-hidden className="size-3.5" />
             </Button>
           ))}
@@ -418,7 +468,7 @@ export function PainelFrete({ dados, opcoesCards, podeConfigurarCards, veAbastec
                 unidade={metricaMensal}
                 nomeBarra={metricaMensal === "valor" ? "Valor (R$)" : "Toneladas"}
                 nomeContagem="Qtd fretes"
-                selecionado={cruzados.mes}
+                selecionados={cruzados.mes}
                 onAlternarMes={alternar("mes")}
               />
             )}
@@ -428,7 +478,7 @@ export function PainelFrete({ dados, opcoesCards, podeConfigurarCards, veAbastec
           <SecaoDetalhe card titulo="Top transportadoras">
             <RankingBarras
               itens={af.topTransportadoras.map((t) => ({ id: t.id, rotulo: t.nome, valor: t.valor, detalhe: plural(t.qtd, "frete", "fretes") }))}
-              selecionado={cruzados.transportadora}
+              selecionados={cruzados.transportadora}
               onAlternar={alternar("transportadora")}
               vazio="Sem dados de transportadoras."
             />
@@ -438,7 +488,7 @@ export function PainelFrete({ dados, opcoesCards, podeConfigurarCards, veAbastec
           <SecaoDetalhe card titulo="Gasto por obra">
             <RankingBarras
               itens={af.topObras.map((t) => ({ id: t.id, rotulo: t.nome, valor: t.valor, detalhe: plural(t.qtd, "frete", "fretes") }))}
-              selecionado={cruzados.obraId}
+              selecionados={cruzados.obraId}
               onAlternar={alternar("obraId")}
               vazio="Sem fretes vinculados a obra."
             />
@@ -448,7 +498,7 @@ export function PainelFrete({ dados, opcoesCards, podeConfigurarCards, veAbastec
           <SecaoDetalhe card titulo="Top materiais">
             <RankingBarras
               itens={af.topMateriais.map((t) => ({ id: t.id, rotulo: t.nome, valor: t.valor, detalhe: toneladas(t.toneladas) }))}
-              selecionado={cruzados.insumoId}
+              selecionados={cruzados.insumoId}
               onAlternar={alternar("insumoId")}
               vazio="Sem materiais transportados."
             />
@@ -463,7 +513,7 @@ export function PainelFrete({ dados, opcoesCards, podeConfigurarCards, veAbastec
                 valor: p.valor,
                 detalhe: `${numero(af.totalPagamentosMetodo > 0 ? (p.valor / af.totalPagamentosMetodo) * 100 : 0, 1)}% · ${plural(p.qtd, "pagamento", "pagamentos")}`,
               }))}
-              selecionado={cruzados.metodo}
+              selecionados={cruzados.metodo}
               onAlternar={alternar("metodo")}
               vazio="Sem pagamentos no período."
             />
@@ -482,7 +532,7 @@ export function PainelFrete({ dados, opcoesCards, podeConfigurarCards, veAbastec
                   </span>
                 ),
               }))}
-              selecionado={cruzados.origem}
+              selecionados={cruzados.origem}
               onAlternar={alternar("origem")}
               vazio="Sem dados de origem."
             />
@@ -545,7 +595,7 @@ export function PainelFrete({ dados, opcoesCards, podeConfigurarCards, veAbastec
                   unidade="valor"
                   nomeBarra="Valor (R$)"
                   nomeContagem="Pedidos"
-                  selecionado={cruzados.mes}
+                  selecionados={cruzados.mes}
                   onAlternarMes={alternar("mes")}
                 />
               )}
@@ -555,7 +605,7 @@ export function PainelFrete({ dados, opcoesCards, podeConfigurarCards, veAbastec
             <SecaoDetalhe card titulo="Top fornecedores">
               <RankingBarras
                 itens={am.topFornecedores.map((f) => ({ id: f.id, rotulo: f.nome, valor: f.valor, detalhe: plural(f.pedidos, "pedido", "pedidos") }))}
-                selecionado={cruzados.fornecedorId}
+                selecionados={cruzados.fornecedorId}
                 onAlternar={alternar("fornecedorId")}
                 vazio="Sem fornecedores no período."
               />
@@ -575,7 +625,7 @@ export function PainelFrete({ dados, opcoesCards, podeConfigurarCards, veAbastec
                     </span>
                   ),
                 }))}
-                selecionado={cruzados.insumoId}
+                selecionados={cruzados.insumoId}
                 onAlternar={alternar("insumoId")}
                 vazio="Sem materiais comprados."
               />
@@ -591,7 +641,7 @@ export function PainelFrete({ dados, opcoesCards, podeConfigurarCards, veAbastec
                   agregado: d.id === ID_OUTROS,
                   detalhe: `${numero(am.totalDistribuicao > 0 ? (d.valor / am.totalDistribuicao) * 100 : 0, 1)}% do gasto`,
                 }))}
-                selecionado={cruzados.insumoId}
+                selecionados={cruzados.insumoId}
                 onAlternar={alternar("insumoId")}
                 vazio="Sem materiais comprados."
               />
