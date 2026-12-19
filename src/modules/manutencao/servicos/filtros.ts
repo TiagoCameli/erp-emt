@@ -1,11 +1,12 @@
 import { aplicarBusca } from "@/lib/busca";
-import { lerCatalogoDaUrl, UUID } from "@/modules/financeiro/_shared/listas-na-url";
+import { lerCatalogoDaUrl, UUID, lerListaDaUrl } from "@/modules/financeiro/_shared/listas-na-url";
 import {
   STATUS_OS,
   TIPOS_OS,
   type StatusOs,
   type TipoOs,
 } from "@/modules/manutencao/_shared/rotulos";
+import { selecaoMulti } from "@/modules/_shared/filtros-facetados";
 
 /**
  * Filtros do caderno de serviços: como saem da URL e como entram na consulta.
@@ -34,8 +35,10 @@ export interface FiltrosServicos {
   tamanho: number;
   /** Vazio = todos os status (as excluídas nunca entram). */
   status: StatusOs[];
+  /** Equipamentos marcados, juntos por vírgula (marcação múltipla). */
   equipamentoId?: string;
-  tipo?: TipoOs;
+  /** Tipos marcados, juntos por vírgula. */
+  tipo?: string;
   /** Período de conclusão, yyyy-mm-dd (coluna `date`, sem conversão de fuso). */
   conclusaoDe?: string;
   conclusaoAte?: string;
@@ -77,8 +80,6 @@ export function lerFiltrosServicos(params: Parametros): FiltrosServicos {
       ? Math.min(tamanhoParam, TAMANHO_MAXIMO_SERVICOS)
       : TAMANHO_PADRAO_SERVICOS;
 
-  const equipamento = texto(params.equipamento);
-  const tipo = texto(params.tipo);
   const busca = texto(params.busca)?.trim() ?? "";
 
   let conclusaoDe = data(params.conclusaoDe);
@@ -92,8 +93,8 @@ export function lerFiltrosServicos(params: Parametros): FiltrosServicos {
     pagina,
     tamanho,
     status: lerCatalogoDaUrl(params.status, STATUS_OS),
-    equipamentoId: equipamento && UUID.test(equipamento) ? equipamento : undefined,
-    tipo: tipo && (TIPOS_OS as readonly string[]).includes(tipo) ? (tipo as TipoOs) : undefined,
+    equipamentoId: lerListaDaUrl(params.equipamento, (id) => UUID.test(id)).join(",") || undefined,
+    tipo: lerCatalogoDaUrl(params.tipo, TIPOS_OS).join(",") || undefined,
     conclusaoDe,
     conclusaoAte,
     busca: busca === "" ? undefined : busca,
@@ -119,8 +120,8 @@ export function aplicarFiltrosServicos<T extends ConsultaFiltravelOs<T>>(
 ): T {
   let consulta = consultaInicial;
   if (filtros.status.length > 0) consulta = consulta.in("status", filtros.status);
-  if (filtros.equipamentoId) consulta = consulta.eq("equipamento_id", filtros.equipamentoId);
-  if (filtros.tipo) consulta = consulta.eq("tipo", filtros.tipo);
+  if (filtros.equipamentoId) consulta = consulta.in("equipamento_id", selecaoMulti(filtros.equipamentoId));
+  if (filtros.tipo) consulta = consulta.in("tipo", selecaoMulti(filtros.tipo));
   if (filtros.conclusaoDe) consulta = consulta.gte("data_conclusao", filtros.conclusaoDe);
   if (filtros.conclusaoAte) consulta = consulta.lte("data_conclusao", filtros.conclusaoAte);
   // Busca universal (src/lib/busca.ts): número, defeito, causa, equipamento
