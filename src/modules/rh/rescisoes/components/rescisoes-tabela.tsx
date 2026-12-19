@@ -10,7 +10,7 @@ import {
   DataTable,
   EmptyState,
   FiltroPeriodo,
-  FiltroSelect,
+  FiltroSelectMulti,
   FiltroValor,
   MoneyText,
   StatusBadge,
@@ -19,7 +19,7 @@ import { useFiltroSessao } from "@/components/canonicos/use-filtro-sessao";
 import { Button } from "@/components/ui/button";
 import { formatarData } from "@/lib/formatadores";
 import { naFaixa, noPeriodo } from "@/modules/rh/_shared/filtros";
-import { filtrarFacetado, selecao } from "@/modules/_shared/filtros-facetados";
+import { filtrarFacetado, juntarSelecao, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 import {
   ROTULO_TIPO_RESCISAO,
   STATUS_RESCISAO,
@@ -128,8 +128,8 @@ export function RescisoesTabela({
       filtrarFacetado(
         rescisoes,
         {
-          status: { selecionados: selecao(status), chave: (r) => r.status },
-          tipo: { selecionados: selecao(tipo), chave: (r) => r.tipo },
+          status: { selecionados: selecaoMulti(status), chave: (r) => r.status },
+          tipo: { selecionados: selecaoMulti(tipo), chave: (r) => r.tipo },
         },
         [
           // `data_desligamento` é DATE, não timestamptz: o dia já é o dia, e
@@ -162,9 +162,9 @@ export function RescisoesTabela({
             temValor: status !== "",
             onLimpar: () => setStatus(""),
             elemento: (
-              <FiltroSelect
-                valor={status}
-                onValorChange={setStatus}
+              <FiltroSelectMulti
+                valores={selecaoMulti(status)}
+                onValoresChange={(valores) => setStatus(juntarSelecao(valores))}
                 opcoes={opcoes("status", OPCOES_STATUS)}
                 placeholder="Situação"
                 todosRotulo="Todas as situações"
@@ -177,9 +177,9 @@ export function RescisoesTabela({
             temValor: tipo !== "",
             onLimpar: () => setTipo(""),
             elemento: (
-              <FiltroSelect
-                valor={tipo}
-                onValorChange={setTipo}
+              <FiltroSelectMulti
+                valores={selecaoMulti(tipo)}
+                onValoresChange={(valores) => setTipo(juntarSelecao(valores))}
                 opcoes={opcoes("tipo", OPCOES_TIPO)}
                 placeholder="Tipo"
                 todosRotulo="Todos os tipos"

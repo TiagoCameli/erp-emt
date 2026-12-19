@@ -12,6 +12,7 @@ import {
   EmptyState,
   FiltroBusca,
   FiltroSelect,
+  FiltroSelectMulti,
   StatusBadge,
 } from "@/components/canonicos";
 import { Button } from "@/components/ui/button";
@@ -28,7 +29,7 @@ import {
   excluir,
 } from "@/modules/cadastros/clientes/actions";
 import type { ClienteLista } from "@/modules/cadastros/clientes/queries";
-import { filtrarFacetado, selecao } from "@/modules/_shared/filtros-facetados";
+import { filtrarFacetado, juntarSelecao, selecao, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 import { facetaAtivo } from "@/modules/cadastros/_shared/faceta-ativo";
 import { ClientesFormDrawer } from "./clientes-form-drawer";
 import { useFiltroSessao } from "@/components/canonicos/use-filtro-sessao";
@@ -104,8 +105,8 @@ export function ClientesTabela({
       {
         status: facetaAtivo<ClienteLista>(status),
         tipo: { selecionados: selecao(tipo), chave: (cliente) => cliente.tipo },
-        uf: { selecionados: selecao(uf), chave: (cliente) => cliente.uf },
-        cidade: { selecionados: selecao(cidade), chave: (cliente) => cliente.cidade },
+        uf: { selecionados: selecaoMulti(uf), chave: (cliente) => cliente.uf },
+        cidade: { selecionados: selecaoMulti(cidade), chave: (cliente) => cliente.cidade },
       },
       [
         // Busca universal (src/lib/busca.ts): tudo o que a linha carrega.
@@ -354,13 +355,13 @@ export function ClientesTabela({
               setCidade("");
             },
             elemento: (
-              <FiltroSelect
-                valor={uf}
-                onValorChange={(valor) => {
+              <FiltroSelectMulti
+                valores={selecaoMulti(uf)}
+                onValoresChange={(valores) => ((valor) => {
                   setUf(valor);
                   // Trocar a UF derruba a cidade: ela é da anterior.
                   setCidade("");
-                }}
+                })(juntarSelecao(valores))}
                 opcoes={opcoes("uf", opcoesUf)}
                 placeholder="UF"
                 todosRotulo="Todas as UFs"
@@ -374,9 +375,9 @@ export function ClientesTabela({
             temValor: cidade !== "",
             onLimpar: () => setCidade(""),
             elemento: (
-              <FiltroSelect
-                valor={cidade}
-                onValorChange={setCidade}
+              <FiltroSelectMulti
+                valores={selecaoMulti(cidade)}
+                onValoresChange={(valores) => setCidade(juntarSelecao(valores))}
                 opcoes={opcoes("cidade", opcoesCidade)}
                 placeholder="Cidade"
                 todosRotulo="Todas as cidades"

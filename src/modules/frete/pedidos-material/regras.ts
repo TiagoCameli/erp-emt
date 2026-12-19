@@ -1,5 +1,5 @@
 import { CASAS_TAXA } from "@/lib/casas-decimais";
-import { filtrarFacetado, selecao, type ResultadoFacetado } from "@/modules/_shared/filtros-facetados";
+import { filtrarFacetado, type ResultadoFacetado, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 import { textoParaNumero } from "@/modules/manutencao/servicos/numero";
 
 /**
@@ -140,8 +140,8 @@ export function filtrarPedidosFacetado<T extends PedidoFiltravel>(
   const resultado = filtrarFacetado<T, FacetaPedido>(
     pedidos,
     {
-      fornecedor: { selecionados: selecao(filtros.fornecedorId), chave: (p) => p.fornecedorId },
-      material: { selecionados: selecao(filtros.materialId), chave: (p) => p.itens.map((i) => i.insumoId) },
+      fornecedor: { selecionados: selecaoMulti(filtros.fornecedorId), chave: (p) => p.fornecedorId },
+      material: { selecionados: selecaoMulti(filtros.materialId), chave: (p) => p.itens.map((i) => i.insumoId) },
     },
     [(p) => !filtros.de || p.data >= filtros.de, (p) => !filtros.ate || p.data <= filtros.ate],
   );

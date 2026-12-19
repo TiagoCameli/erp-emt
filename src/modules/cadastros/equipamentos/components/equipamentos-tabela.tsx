@@ -9,6 +9,7 @@ import {
   EmptyState,
   FiltroBusca,
   FiltroSelect,
+  FiltroSelectMulti,
   StatusBadge,
 } from "@/components/canonicos";
 import {
@@ -28,7 +29,7 @@ import {
 } from "@/modules/cadastros/equipamentos/schemas";
 import { EquipamentosFormDrawer } from "./equipamentos-form-drawer";
 import { casaBusca, textoPesquisavel } from "@/lib/busca";
-import { filtrarFacetado, selecao } from "@/modules/_shared/filtros-facetados";
+import { filtrarFacetado, juntarSelecao, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 import { facetaAtivo } from "@/modules/cadastros/_shared/faceta-ativo";
 import { useFiltroSessao } from "@/components/canonicos/use-filtro-sessao";
 
@@ -177,14 +178,14 @@ export function EquipamentosTabela({
       equipamentos,
       {
         status: facetaAtivo<EquipamentoLista>(status),
-        tipo: { selecionados: selecao(tipo), chave: (e) => e.tipo },
-        marca: { selecionados: selecao(marca), chave: (e) => e.marca },
-        controle: { selecionados: selecao(controle), chave: (e) => e.controlePor },
+        tipo: { selecionados: selecaoMulti(tipo), chave: (e) => e.tipo },
+        marca: { selecionados: selecaoMulti(marca), chave: (e) => e.marca },
+        controle: { selecionados: selecaoMulti(controle), chave: (e) => e.controlePor },
         propriedade: {
-          selecionados: selecao(propriedade),
+          selecionados: selecaoMulti(propriedade),
           chave: (e) => e.propriedade,
         },
-        ano: { selecionados: selecao(ano), chave: (e) => String(e.ano ?? "") },
+        ano: { selecionados: selecaoMulti(ano), chave: (e) => String(e.ano ?? "") },
       },
       [
         // Busca universal (src/lib/busca.ts): código, descrição e placa (os três
@@ -264,9 +265,9 @@ export function EquipamentosTabela({
             temValor: tipo !== "",
             onLimpar: () => setTipo(""),
             elemento: (
-              <FiltroSelect
-                valor={tipo}
-                onValorChange={setTipo}
+              <FiltroSelectMulti
+                valores={selecaoMulti(tipo)}
+                onValoresChange={(valores) => setTipo(juntarSelecao(valores))}
                 opcoes={opcoes("tipo", opcoesTipo)}
                 placeholder="Tipo"
                 todosRotulo="Todos os tipos"
@@ -281,9 +282,9 @@ export function EquipamentosTabela({
             temValor: marca !== "",
             onLimpar: () => setMarca(""),
             elemento: (
-              <FiltroSelect
-                valor={marca}
-                onValorChange={setMarca}
+              <FiltroSelectMulti
+                valores={selecaoMulti(marca)}
+                onValoresChange={(valores) => setMarca(juntarSelecao(valores))}
                 opcoes={opcoes("marca", opcoesMarca)}
                 placeholder="Marca"
                 todosRotulo="Todas as marcas"
@@ -297,9 +298,9 @@ export function EquipamentosTabela({
             temValor: propriedade !== "",
             onLimpar: () => setPropriedade(""),
             elemento: (
-              <FiltroSelect
-                valor={propriedade}
-                onValorChange={setPropriedade}
+              <FiltroSelectMulti
+                valores={selecaoMulti(propriedade)}
+                onValoresChange={(valores) => setPropriedade(juntarSelecao(valores))}
                 opcoes={opcoes("propriedade", OPCOES_PROPRIEDADE)}
                 placeholder="De quem é"
                 todosRotulo="Todas"
@@ -313,9 +314,9 @@ export function EquipamentosTabela({
             temValor: controle !== "",
             onLimpar: () => setControle(""),
             elemento: (
-              <FiltroSelect
-                valor={controle}
-                onValorChange={setControle}
+              <FiltroSelectMulti
+                valores={selecaoMulti(controle)}
+                onValoresChange={(valores) => setControle(juntarSelecao(valores))}
                 opcoes={opcoes("controle", OPCOES_CONTROLE)}
                 placeholder="Controle"
                 todosRotulo="Todas as formas"
@@ -329,9 +330,9 @@ export function EquipamentosTabela({
             temValor: ano !== "",
             onLimpar: () => setAno(""),
             elemento: (
-              <FiltroSelect
-                valor={ano}
-                onValorChange={setAno}
+              <FiltroSelectMulti
+                valores={selecaoMulti(ano)}
+                onValoresChange={(valores) => setAno(juntarSelecao(valores))}
                 opcoes={opcoes("ano", opcoesAno)}
                 placeholder="Ano"
                 todosRotulo="Todos os anos"

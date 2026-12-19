@@ -11,7 +11,7 @@ import {
   EmptyState,
   FiltroMes,
   FiltroPeriodo,
-  FiltroSelect,
+  FiltroSelectMulti,
   FiltroValor,
   MoneyText,
   StatusBadge,
@@ -29,7 +29,7 @@ import {
   type StatusFolha,
 } from "@/modules/rh/_shared/formato";
 import { naFaixa, noPeriodo } from "@/modules/rh/_shared/filtros";
-import { filtrarFacetado, selecao } from "@/modules/_shared/filtros-facetados";
+import { filtrarFacetado, juntarSelecao, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 import type { FolhaLista } from "@/modules/rh/folha/queries";
 import { GerarFolhaFormDrawer } from "./gerar-folha-form-drawer";
 import { useFiltroSessao } from "@/components/canonicos/use-filtro-sessao";
@@ -119,7 +119,7 @@ export function FolhasTabela({ folhas, podeCriar }: FolhasTabelaProps) {
     const competencia = mesParaCompetencia(mes);
     return filtrarFacetado(
       folhas,
-      { status: { selecionados: selecao(status), chave: (folha) => folha.status } },
+      { status: { selecionados: selecaoMulti(status), chave: (folha) => folha.status } },
       [
         (folha) => competencia === "" || folha.competencia === competencia,
         // aprovado_em é timestamptz (UTC); noPeriodo compara string de dia, então
@@ -171,9 +171,9 @@ export function FolhasTabela({ folhas, podeCriar }: FolhasTabelaProps) {
             temValor: status !== "",
             onLimpar: () => setStatus(""),
             elemento: (
-              <FiltroSelect
-                valor={status}
-                onValorChange={setStatus}
+              <FiltroSelectMulti
+                valores={selecaoMulti(status)}
+                onValoresChange={(valores) => setStatus(juntarSelecao(valores))}
                 opcoes={opcoes("status", OPCOES_STATUS)}
                 placeholder="Situação"
                 todosRotulo="Todas as situações"

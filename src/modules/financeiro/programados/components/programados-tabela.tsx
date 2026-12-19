@@ -11,7 +11,7 @@ import {
   EmptyState,
   FiltroBusca,
   FiltroPeriodo,
-  FiltroSelect,
+  FiltroSelectMulti,
   FiltroValor,
   GradeKpis,
   KPICard,
@@ -29,7 +29,7 @@ import {
   opcoesDeNomes,
   usePaginacaoCliente,
 } from "@/modules/_shared/filtros-cliente";
-import { filtrarFacetado, selecao } from "@/modules/_shared/filtros-facetados";
+import { filtrarFacetado, juntarSelecao, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 import { PagarParcelaDrawer } from "@/modules/financeiro/pagamentos/components/pagar-parcela-drawer";
 import type {
   ContaBancariaOpcao,
@@ -230,20 +230,20 @@ export function ProgramadosTabela({
       parcelas,
       {
         janela: {
-          selecionados: selecao(janela),
+          selecionados: selecaoMulti(janela),
           chave: (parcela) =>
             parcela.dataEfetiva ? bucketProgramacao(parcela.dataEfetiva, hoje) : null,
         },
         fornecedor: {
-          selecionados: selecao(fornecedor),
+          selecionados: selecaoMulti(fornecedor),
           chave: (parcela) => parcela.fornecedorNome,
         },
         categoria: {
-          selecionados: selecao(categoria),
+          selecionados: selecaoMulti(categoria),
           chave: (parcela) => parcela.categoriaNome ?? "",
         },
         conta: {
-          selecionados: selecao(contaId),
+          selecionados: selecaoMulti(contaId),
           chave: (parcela) => parcela.contaBancariaId,
         },
       },
@@ -312,9 +312,9 @@ export function ProgramadosTabela({
       temValor: janela !== "",
       onLimpar: () => mudarJanela(""),
       elemento: (
-        <FiltroSelect
-          valor={janela}
-          onValorChange={mudarJanela}
+        <FiltroSelectMulti
+          valores={selecaoMulti(janela)}
+          onValoresChange={(valores) => mudarJanela(juntarSelecao(valores))}
           opcoes={opcoes("janela", OPCOES_JANELA)}
           placeholder="Situação"
           todosRotulo="Todas as situações"
@@ -328,9 +328,9 @@ export function ProgramadosTabela({
       temValor: fornecedor !== "",
       onLimpar: () => mudarFornecedor(""),
       elemento: (
-        <FiltroSelect
-          valor={fornecedor}
-          onValorChange={mudarFornecedor}
+        <FiltroSelectMulti
+          valores={selecaoMulti(fornecedor)}
+          onValoresChange={(valores) => mudarFornecedor(juntarSelecao(valores))}
           opcoes={opcoes("fornecedor", opcoesFornecedor)}
           placeholder="Fornecedor"
           todosRotulo="Todos os fornecedores"
@@ -345,9 +345,9 @@ export function ProgramadosTabela({
       temValor: categoria !== "",
       onLimpar: () => mudarCategoria(""),
       elemento: (
-        <FiltroSelect
-          valor={categoria}
-          onValorChange={mudarCategoria}
+        <FiltroSelectMulti
+          valores={selecaoMulti(categoria)}
+          onValoresChange={(valores) => mudarCategoria(juntarSelecao(valores))}
           opcoes={opcoes("categoria", opcoesCategoria)}
           placeholder="Categoria"
           todosRotulo="Todas as categorias"
@@ -362,9 +362,9 @@ export function ProgramadosTabela({
       temValor: contaId !== "",
       onLimpar: () => mudarConta(""),
       elemento: (
-        <FiltroSelect
-          valor={contaId}
-          onValorChange={mudarConta}
+        <FiltroSelectMulti
+          valores={selecaoMulti(contaId)}
+          onValoresChange={(valores) => mudarConta(juntarSelecao(valores))}
           opcoes={opcoes("conta", opcoesConta)}
           placeholder="Conta bancária"
           todosRotulo="Todas as contas"

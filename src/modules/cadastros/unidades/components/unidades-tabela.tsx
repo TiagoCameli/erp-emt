@@ -12,6 +12,7 @@ import {
   EmptyState,
   FiltroBusca,
   FiltroSelect,
+  FiltroSelectMulti,
   StatusBadge,
 } from "@/components/canonicos";
 import { Badge } from "@/components/ui/badge";
@@ -28,7 +29,7 @@ import {
   ROTULO_TIPO_UNIDADE,
   TIPOS_UNIDADE,
 } from "@/modules/cadastros/unidades/schemas";
-import { filtrarFacetado, selecao } from "@/modules/_shared/filtros-facetados";
+import { filtrarFacetado, juntarSelecao, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 import { facetaAtivo } from "@/modules/cadastros/_shared/faceta-ativo";
 import { useFiltroSessao } from "@/components/canonicos/use-filtro-sessao";
 
@@ -77,7 +78,7 @@ export function UnidadesTabela({
       unidades,
       {
         status: facetaAtivo<UnidadeLista>(status),
-        tipo: { selecionados: selecao(tipo), chave: (unidade) => unidade.tipo },
+        tipo: { selecionados: selecaoMulti(tipo), chave: (unidade) => unidade.tipo },
       },
       [(unidade) => casaBusca(textoPesquisavel(unidade.nome, unidade.sigla, unidade.tipo), busca)],
     );
@@ -244,9 +245,9 @@ export function UnidadesTabela({
             temValor: tipo !== "",
             onLimpar: () => setTipo(""),
             elemento: (
-              <FiltroSelect
-                valor={tipo}
-                onValorChange={setTipo}
+              <FiltroSelectMulti
+                valores={selecaoMulti(tipo)}
+                onValoresChange={(valores) => setTipo(juntarSelecao(valores))}
                 opcoes={opcoes("tipo", OPCOES_TIPO)}
                 placeholder="Tipo"
                 todosRotulo="Todos os tipos"

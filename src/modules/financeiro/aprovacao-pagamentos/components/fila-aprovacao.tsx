@@ -30,6 +30,7 @@ import {
   FiltroMes,
   FiltroPeriodo,
   FiltroSelect,
+  FiltroSelectMulti,
   FiltroValor,
   GradeKpis,
   KPICard,
@@ -78,7 +79,7 @@ import {
   opcoesDeNomes,
   usePaginacaoCliente,
 } from "@/modules/_shared/filtros-cliente";
-import { filtrarFacetado, selecao } from "@/modules/_shared/filtros-facetados";
+import { filtrarFacetado, juntarSelecao, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 import { rotuloParcela } from "@/modules/financeiro/_shared/formato";
 import { cn } from "@/lib/utils";
 import { useTelaCelular } from "@/lib/use-tela-celular";
@@ -316,7 +317,7 @@ export function FilaAprovacao({
     const recorte = doLink
       ? parcelas.filter((parcela) => doLink.has(parcela.id))
       : parcelas;
-    const sel = (valor: string) => (soLink ? [] : selecao(valor));
+    const sel = (valor: string) => (soLink ? [] : selecaoMulti(valor));
     // Facetado: cada seletor só oferece o que existe na fila filtrada pelos
     // outros (ver `_shared/filtros-facetados`). Busca, mês, valor e vencimento
     // entram livres.
@@ -1028,9 +1029,9 @@ export function FilaAprovacao({
       temValor: filtroConta !== "",
       onLimpar: () => trocarFiltroConta(""),
       elemento: (
-        <FiltroSelect
-          valor={filtroConta}
-          onValorChange={trocarFiltroConta}
+        <FiltroSelectMulti
+          valores={selecaoMulti(filtroConta)}
+          onValoresChange={(valores) => trocarFiltroConta(juntarSelecao(valores))}
           opcoes={opcoes("conta", opcoesConta)}
           todosRotulo="Todas as contas"
           className="max-w-56"
@@ -1045,9 +1046,9 @@ export function FilaAprovacao({
       temValor: filtroCategoria !== "",
       onLimpar: () => trocarFiltroCategoria(""),
       elemento: (
-        <FiltroSelect
-          valor={filtroCategoria}
-          onValorChange={trocarFiltroCategoria}
+        <FiltroSelectMulti
+          valores={selecaoMulti(filtroCategoria)}
+          onValoresChange={(valores) => trocarFiltroCategoria(juntarSelecao(valores))}
           opcoes={opcoes("categoria", opcoesCategoria)}
           todosRotulo="Todas as categorias"
           className="max-w-56"
@@ -1063,11 +1064,10 @@ export function FilaAprovacao({
       temValor: filtroFornecedor !== "",
       onLimpar: () => aoTrocarFiltro(() => setFiltroFornecedor("")),
       elemento: (
-        <FiltroSelect
-          valor={filtroFornecedor}
-          onValorChange={(valor) =>
-            aoTrocarFiltro(() => setFiltroFornecedor(valor))
-          }
+        <FiltroSelectMulti
+          valores={selecaoMulti(filtroFornecedor)}
+          onValoresChange={(valores) => ((valor) =>
+            aoTrocarFiltro(() => setFiltroFornecedor(valor)))(juntarSelecao(valores))}
           opcoes={opcoes("fornecedor", opcoesFornecedor)}
           placeholder="Fornecedor"
           todosRotulo="Todos os fornecedores"
@@ -1084,11 +1084,10 @@ export function FilaAprovacao({
       temValor: filtroCentroCusto !== "",
       onLimpar: () => aoTrocarFiltro(() => setFiltroCentroCusto("")),
       elemento: (
-        <FiltroSelect
-          valor={filtroCentroCusto}
-          onValorChange={(valor) =>
-            aoTrocarFiltro(() => setFiltroCentroCusto(valor))
-          }
+        <FiltroSelectMulti
+          valores={selecaoMulti(filtroCentroCusto)}
+          onValoresChange={(valores) => ((valor) =>
+            aoTrocarFiltro(() => setFiltroCentroCusto(valor)))(juntarSelecao(valores))}
           opcoes={opcoes("centroCusto", opcoesCentroCusto)}
           placeholder="Centro de custo"
           todosRotulo="Todos os centros de custo"
@@ -1105,9 +1104,9 @@ export function FilaAprovacao({
       temValor: filtroForma !== "",
       onLimpar: () => aoTrocarFiltro(() => setFiltroForma("")),
       elemento: (
-        <FiltroSelect
-          valor={filtroForma}
-          onValorChange={(valor) => aoTrocarFiltro(() => setFiltroForma(valor))}
+        <FiltroSelectMulti
+          valores={selecaoMulti(filtroForma)}
+          onValoresChange={(valores) => ((valor) => aoTrocarFiltro(() => setFiltroForma(valor)))(juntarSelecao(valores))}
           opcoes={opcoes("forma", opcoesForma)}
           placeholder="Forma de pagamento"
           todosRotulo="Todas as formas"
@@ -1200,11 +1199,10 @@ export function FilaAprovacao({
       temValor: filtroOrigem !== "",
       onLimpar: () => aoTrocarFiltro(() => setFiltroOrigem("")),
       elemento: (
-        <FiltroSelect
-          valor={filtroOrigem}
-          onValorChange={(valor) =>
-            aoTrocarFiltro(() => setFiltroOrigem(valor))
-          }
+        <FiltroSelectMulti
+          valores={selecaoMulti(filtroOrigem)}
+          onValoresChange={(valores) => ((valor) =>
+            aoTrocarFiltro(() => setFiltroOrigem(valor)))(juntarSelecao(valores))}
           opcoes={opcoes("origem", OPCOES_ORIGEM)}
           placeholder="Origem"
           todosRotulo="Todas as origens"

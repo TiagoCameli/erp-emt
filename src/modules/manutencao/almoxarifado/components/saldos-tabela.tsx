@@ -9,6 +9,7 @@ import {
   EmptyState,
   FiltroBusca,
   FiltroSelect,
+  FiltroSelectMulti,
   GradeKpis,
   KPICard,
   MoneyText,
@@ -24,7 +25,7 @@ import {
   resumirSaldos,
   valorEmEstoque,
 } from "@/modules/manutencao/almoxarifado/calculo";
-import { filtrarFacetado, selecao } from "@/modules/_shared/filtros-facetados";
+import { filtrarFacetado, juntarSelecao, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 import type { Opcao, SaldoLinha } from "@/modules/manutencao/almoxarifado/queries";
 
 type FiltroSituacao = "todos" | "com_saldo" | "zerados" | "abaixo";
@@ -94,7 +95,7 @@ export function SaldosTabela({ saldos, depositos }: SaldosTabelaProps) {
 
   const doRecorte = React.useMemo(() => {
     return linhas.filter((linha) => {
-      if (deposito && linha.depositoId !== deposito) return false;
+      if (deposito && !selecaoMulti(deposito).includes(linha.depositoId)) return false;
       return casaBuscaSaldo(linha, busca);
     });
   }, [linhas, busca, deposito]);
@@ -106,7 +107,7 @@ export function SaldosTabela({ saldos, depositos }: SaldosTabelaProps) {
     return filtrarFacetado(
       linhas,
       {
-        deposito: { selecionados: selecao(deposito), chave: (linha) => linha.depositoId },
+        deposito: { selecionados: selecaoMulti(deposito), chave: (linha) => linha.depositoId },
         situacao: {
           selecionados: situacao === "todos" ? [] : [situacao],
           casa: (linha, valor) => {
@@ -240,9 +241,9 @@ export function SaldosTabela({ saldos, depositos }: SaldosTabelaProps) {
             temValor: deposito !== "",
             onLimpar: () => setDeposito(""),
             elemento: (
-              <FiltroSelect
-                valor={deposito}
-                onValorChange={setDeposito}
+              <FiltroSelectMulti
+                valores={selecaoMulti(deposito)}
+                onValoresChange={(valores) => setDeposito(juntarSelecao(valores))}
                 opcoes={opcoes("deposito", depositos.map((d) => ({ valor: d.id, rotulo: d.nome })))}
                 placeholder="Depósito"
                 todosRotulo="Todos os depósitos"

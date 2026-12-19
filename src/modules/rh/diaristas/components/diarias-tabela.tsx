@@ -12,7 +12,7 @@ import {
   EmptyState,
   FiltroBusca,
   FiltroPeriodo,
-  FiltroSelect,
+  FiltroSelectMulti,
   FiltroValor,
   StatusBadge,
 } from "@/components/canonicos";
@@ -36,6 +36,7 @@ import { formatarPercentual } from "@/modules/rh/diaristas/rateio";
 import type { DiaristaOpcao } from "@/modules/rh/_shared/queries";
 import { DiariaFormDrawer } from "./diaria-form-drawer";
 import { useFiltroSessao } from "@/components/canonicos/use-filtro-sessao";
+import { juntarSelecao, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 
 /** Opções do filtro de situação: espelham a coluna Situação da tabela. */
 const OPCOES_SITUACAO = [
@@ -363,9 +364,9 @@ export function DiariasTabela({
             temValor: competencia !== "",
             onLimpar: () => setCompetencia(""),
             elemento: (
-              <FiltroSelect
-                valor={competencia}
-                onValorChange={setCompetencia}
+              <FiltroSelectMulti
+                valores={selecaoMulti(competencia)}
+                onValoresChange={(valores) => setCompetencia(juntarSelecao(valores))}
                 opcoes={opcoesMes}
                 placeholder="Competência"
                 todosRotulo="Todas as competências"
@@ -379,9 +380,9 @@ export function DiariasTabela({
             temValor: obraId !== "",
             onLimpar: () => setObraId(""),
             elemento: (
-              <FiltroSelect
-                valor={obraId}
-                onValorChange={setObraId}
+              <FiltroSelectMulti
+                valores={selecaoMulti(obraId)}
+                onValoresChange={(valores) => setObraId(juntarSelecao(valores))}
                 opcoes={opcoes("obra", opcoesObra)}
                 placeholder="Obra"
                 todosRotulo="Todas as obras"
@@ -396,9 +397,9 @@ export function DiariasTabela({
             temValor: colaboradorId !== "",
             onLimpar: () => setColaboradorId(""),
             elemento: (
-              <FiltroSelect
-                valor={colaboradorId}
-                onValorChange={setColaboradorId}
+              <FiltroSelectMulti
+                valores={selecaoMulti(colaboradorId)}
+                onValoresChange={(valores) => setColaboradorId(juntarSelecao(valores))}
                 opcoes={opcoes("colaborador", opcoesDiarista)}
                 placeholder="Diarista"
                 todosRotulo="Todos os diaristas"
@@ -413,9 +414,9 @@ export function DiariasTabela({
             temValor: situacao !== "",
             onLimpar: () => setSituacao(""),
             elemento: (
-              <FiltroSelect
-                valor={situacao}
-                onValorChange={setSituacao}
+              <FiltroSelectMulti
+                valores={selecaoMulti(situacao)}
+                onValoresChange={(valores) => setSituacao(juntarSelecao(valores))}
                 opcoes={opcoes("situacao", OPCOES_SITUACAO)}
                 placeholder="Situação"
                 todosRotulo="Todas as situações"

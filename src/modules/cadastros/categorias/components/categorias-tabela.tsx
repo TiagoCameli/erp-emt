@@ -14,6 +14,7 @@ import {
   EmptyState,
   FiltroBusca,
   FiltroSelect,
+  FiltroSelectMulti,
   StatusBadge,
 } from "@/components/canonicos";
 import { Button } from "@/components/ui/button";
@@ -33,7 +34,7 @@ import type {
   GrupoComCategorias,
   GrupoOpcao,
 } from "@/modules/cadastros/categorias/queries";
-import { filtrarFacetado, selecao } from "@/modules/_shared/filtros-facetados";
+import { filtrarFacetado, juntarSelecao, selecao, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 import { facetaAtivo } from "@/modules/cadastros/_shared/faceta-ativo";
 import { CategoriasFormDrawer } from "./categorias-form-drawer";
 import { useFiltroSessao } from "@/components/canonicos/use-filtro-sessao";
@@ -133,7 +134,7 @@ export function CategoriasTabela({
         status: facetaAtivo(status, (linha: { categoria: { ativo: boolean } }) =>
           linha.categoria.ativo,
         ),
-        grupo: { selecionados: selecao(grupoId), chave: (linha) => linha.grupoId },
+        grupo: { selecionados: selecaoMulti(grupoId), chave: (linha) => linha.grupoId },
         insumos: {
           selecionados: selecao(comInsumos),
           casa: ({ categoria }, valor) =>
@@ -152,7 +153,7 @@ export function CategoriasTabela({
       filtrados: grupos
         // Filtrar por grupo esconde a seção inteira: é o jeito de olhar um grupo
         // sem as outras três seções no caminho.
-        .filter((grupo) => grupoId === "" || grupo.id === grupoId)
+        .filter((grupo) => grupoId === "" || selecaoMulti(grupoId).includes(grupo.id))
         .map((grupo) => ({
           ...grupo,
           categorias: grupo.categorias.filter((categoria) =>
@@ -302,9 +303,9 @@ export function CategoriasTabela({
             temValor: grupoId !== "",
             onLimpar: () => setGrupoId(""),
             elemento: (
-              <FiltroSelect
-                valor={grupoId}
-                onValorChange={setGrupoId}
+              <FiltroSelectMulti
+                valores={selecaoMulti(grupoId)}
+                onValoresChange={(valores) => setGrupoId(juntarSelecao(valores))}
                 opcoes={opcoes(
                   "grupo",
                   opcoesGrupo.map((grupo) => ({

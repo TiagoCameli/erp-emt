@@ -10,13 +10,14 @@ import {
   FiltroBusca,
   FiltroPeriodo,
   FiltroSelect,
+  FiltroSelectMulti,
   StatusBadge,
 } from "@/components/canonicos";
 import { Badge } from "@/components/ui/badge";
 import { casaBusca, textoPesquisavel } from "@/lib/busca";
 import { dataLocalISO, formatarData } from "@/lib/formatadores";
 import type { PerfilOpcao, UsuarioLista } from "@/modules/administracao/usuarios/queries";
-import { filtrarFacetado, selecao } from "@/modules/_shared/filtros-facetados";
+import { filtrarFacetado, juntarSelecao, selecao, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 import { DetalheUsuarioDrawer } from "./detalhe-usuario-drawer";
 import { useFiltroSessao } from "@/components/canonicos/use-filtro-sessao";
 
@@ -142,7 +143,7 @@ export function UsuariosTabela({
       usuarios,
       {
         perfil: {
-          selecionados: selecao(perfilId),
+          selecionados: selecaoMulti(perfilId),
           chave: (usuario) => usuario.perfilId ?? SEM_PERFIL,
         },
         status: {
@@ -221,9 +222,9 @@ export function UsuariosTabela({
             temValor: perfilId !== "",
             onLimpar: () => setPerfilId(""),
             elemento: (
-              <FiltroSelect
-                valor={perfilId}
-                onValorChange={setPerfilId}
+              <FiltroSelectMulti
+                valores={selecaoMulti(perfilId)}
+                onValoresChange={(valores) => setPerfilId(juntarSelecao(valores))}
                 opcoes={opcoes("perfil", [
                   ...perfis.map((perfil) => ({
                     valor: perfil.id,

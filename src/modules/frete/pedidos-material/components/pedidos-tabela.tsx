@@ -12,6 +12,7 @@ import {
   EmptyState,
   FiltroPeriodo,
   FiltroSelect,
+  FiltroSelectMulti,
   MoneyText,
 } from "@/components/canonicos";
 import { toast } from "@/components/canonicos/toast";
@@ -26,6 +27,7 @@ import { filtrarPedidosFacetado, rotuloTotalPedidos } from "@/modules/frete/pedi
 import { PedidoDetalhe } from "./pedido-detalhe";
 import { PedidoFormDrawer } from "./pedido-form-drawer";
 import { PedidoItens } from "./pedido-itens";
+import { juntarSelecao, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 
 /** Nomes dos filtros de sessão: a tabela e o botão de exportar leem os mesmos. */
 export const FILTRO_PEDIDOS = {
@@ -237,9 +239,9 @@ export function PedidosTabela({
             temValor: fornecedorId !== "",
             onLimpar: () => setFornecedorId(""),
             elemento: (
-              <FiltroSelect
-                valor={fornecedorId}
-                onValorChange={setFornecedorId}
+              <FiltroSelectMulti
+                valores={selecaoMulti(fornecedorId)}
+                onValoresChange={(valores) => setFornecedorId(juntarSelecao(valores))}
                 opcoes={opcoes("fornecedor", opcoesFornecedor)}
                 placeholder="Fornecedor"
                 todosRotulo="Todos os fornecedores"
@@ -252,9 +254,9 @@ export function PedidosTabela({
             temValor: materialId !== "",
             onLimpar: () => setMaterialId(""),
             elemento: (
-              <FiltroSelect
-                valor={materialId}
-                onValorChange={setMaterialId}
+              <FiltroSelectMulti
+                valores={selecaoMulti(materialId)}
+                onValoresChange={(valores) => setMaterialId(juntarSelecao(valores))}
                 opcoes={opcoes("material", opcoesMaterial)}
                 placeholder="Material"
                 todosRotulo="Todos os materiais"

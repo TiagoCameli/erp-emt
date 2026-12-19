@@ -22,6 +22,7 @@ import {
   FiltroBusca,
   FiltroPeriodo,
   FiltroSelect,
+  FiltroSelectMulti,
   FiltroValor,
   MoneyText,
   StatusBadge,
@@ -39,7 +40,7 @@ import { removerAdiantamento } from "@/modules/rh/adiantamentos/actions";
 import { dividirEmParcelas } from "@/modules/rh/adiantamentos/parcelamento";
 import type { AdiantamentoLista } from "@/modules/rh/adiantamentos/queries";
 import { naFaixa, noPeriodo } from "@/modules/rh/_shared/filtros";
-import { filtrarFacetado, selecao } from "@/modules/_shared/filtros-facetados";
+import { filtrarFacetado, juntarSelecao, selecao, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 import type { FormaPagamentoOpcao } from "@/modules/financeiro/lancamentos/queries";
 import type { ColaboradorOpcao } from "@/modules/rh/_shared/queries";
 import { AdiantamentoFormDrawer } from "./adiantamento-form-drawer";
@@ -185,7 +186,7 @@ export function AdiantamentosTabela({
       adiantamentos,
       {
         colaborador: {
-          selecionados: selecao(colaboradorId),
+          selecionados: selecaoMulti(colaboradorId),
           chave: (item) => item.colaboradorId,
         },
         situacao: {
@@ -194,7 +195,7 @@ export function AdiantamentosTabela({
         },
       },
       [
-        (item) => !competencia || item.competencia === competencia,
+        (item) => !competencia || selecaoMulti(competencia).includes(item.competencia),
         (item) => noPeriodo(item.data, dataDe, dataAte),
         (item) => naFaixa(item.valor, valorDe, valorAte),
         // Busca universal (src/lib/busca.ts): tudo o que a linha carrega.
@@ -409,9 +410,9 @@ export function AdiantamentosTabela({
             temValor: competencia !== "",
             onLimpar: () => setCompetencia(""),
             elemento: (
-              <FiltroSelect
-                valor={competencia}
-                onValorChange={setCompetencia}
+              <FiltroSelectMulti
+                valores={selecaoMulti(competencia)}
+                onValoresChange={(valores) => setCompetencia(juntarSelecao(valores))}
                 opcoes={opcoesMes}
                 placeholder="Competência"
                 todosRotulo="Todas as competências"
@@ -425,9 +426,9 @@ export function AdiantamentosTabela({
             temValor: colaboradorId !== "",
             onLimpar: () => setColaboradorId(""),
             elemento: (
-              <FiltroSelect
-                valor={colaboradorId}
-                onValorChange={setColaboradorId}
+              <FiltroSelectMulti
+                valores={selecaoMulti(colaboradorId)}
+                onValoresChange={(valores) => setColaboradorId(juntarSelecao(valores))}
                 opcoes={opcoes("colaborador", opcoesColaborador)}
                 placeholder="Colaborador"
                 todosRotulo="Todos os colaboradores"

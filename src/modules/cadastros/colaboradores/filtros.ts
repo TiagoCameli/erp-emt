@@ -1,7 +1,7 @@
 import {
   filtrarFacetado,
-  selecao,
   type ResultadoFacetado,
+  selecaoMulti,
 } from "@/modules/_shared/filtros-facetados";
 import { casaBusca, textoPesquisavel } from "@/lib/busca";
 import { facetaAtivo } from "@/modules/cadastros/_shared/faceta-ativo";
@@ -45,15 +45,15 @@ export function filtrarColaboradores(
     colaboradores,
     {
       status: facetaAtivo(filtros.status),
-      funcao: { selecionados: selecao(filtros.funcaoId), chave: (c) => c.funcaoId },
-      obra: { selecionados: selecao(filtros.obraId), chave: (c) => c.obraId },
-      jornada: { selecionados: selecao(filtros.jornadaId), chave: (c) => c.jornadaId },
-      vinculo: { selecionados: selecao(filtros.vinculo), chave: (c) => c.vinculo },
+      funcao: { selecionados: selecaoMulti(filtros.funcaoId), chave: (c) => c.funcaoId },
+      obra: { selecionados: selecaoMulti(filtros.obraId), chave: (c) => c.obraId },
+      jornada: { selecionados: selecaoMulti(filtros.jornadaId), chave: (c) => c.jornadaId },
+      vinculo: { selecionados: selecaoMulti(filtros.vinculo), chave: (c) => c.vinculo },
       centroCusto: {
-        selecionados: selecao(filtros.centroCustoId),
+        selecionados: selecaoMulti(filtros.centroCustoId),
         chave: (c) => c.centroCustoId,
       },
-      cnh: { selecionados: selecao(filtros.cnh), chave: (c) => c.cnhCategoria },
+      cnh: { selecionados: selecaoMulti(filtros.cnh), chave: (c) => c.cnhCategoria },
     },
     [
       // Datas em "YYYY-MM-DD": comparação de string já é cronológica. Sem data de

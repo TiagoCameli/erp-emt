@@ -2,8 +2,7 @@ import { casaBusca, textoPesquisavel } from "@/lib/busca";
 import {
   filtrarFacetado,
   selecao,
-  type ResultadoFacetado,
-} from "@/modules/_shared/filtros-facetados";
+  type ResultadoFacetado, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 import { noPeriodo } from "@/modules/rh/_shared/filtros";
 import type { EpiLista } from "@/modules/rh/epis/queries";
 
@@ -37,7 +36,7 @@ export function filtrarEpis(
     epis,
     {
       colaborador: {
-        selecionados: selecao(f.colaboradorId),
+        selecionados: selecaoMulti(f.colaboradorId),
         chave: (item) => item.colaboradorId,
       },
       situacao: {

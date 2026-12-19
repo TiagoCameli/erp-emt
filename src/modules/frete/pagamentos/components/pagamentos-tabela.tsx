@@ -12,6 +12,7 @@ import {
   EmptyState,
   FiltroPeriodo,
   FiltroSelect,
+  FiltroSelectMulti,
   MoneyText,
 } from "@/components/canonicos";
 import { toast } from "@/components/canonicos/toast";
@@ -34,6 +35,7 @@ import {
 import { formatarValorOperacional } from "@/modules/manutencao/servicos/formato";
 import { PagamentoDetalhe } from "./pagamento-detalhe";
 import { PagamentoFormDrawer } from "./pagamento-form-drawer";
+import { juntarSelecao, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 
 export const colunasPagamentos: ColumnDef<PagamentoLinha, unknown>[] = [
   colunaData<PagamentoLinha>("data", "Data", formatarData),
@@ -215,9 +217,9 @@ export function PagamentosTabela({
             temValor: transportadoraId !== "",
             onLimpar: () => setTransportadoraId(""),
             elemento: (
-              <FiltroSelect
-                valor={transportadoraId}
-                onValorChange={setTransportadoraId}
+              <FiltroSelectMulti
+                valores={selecaoMulti(transportadoraId)}
+                onValoresChange={(valores) => setTransportadoraId(juntarSelecao(valores))}
                 opcoes={opcoes("transportadora", opcoesTransportadora)}
                 placeholder="Transportadora"
                 todosRotulo="Todas as transportadoras"
@@ -230,9 +232,9 @@ export function PagamentosTabela({
             temValor: mes !== "",
             onLimpar: () => setMes(""),
             elemento: (
-              <FiltroSelect
-                valor={mes}
-                onValorChange={setMes}
+              <FiltroSelectMulti
+                valores={selecaoMulti(mes)}
+                onValoresChange={(valores) => setMes(juntarSelecao(valores))}
                 opcoes={opcoesMes}
                 placeholder="Mês"
                 todosRotulo="Todos os meses"
@@ -265,9 +267,9 @@ export function PagamentosTabela({
             temValor: metodo !== "",
             onLimpar: () => setMetodo(""),
             elemento: (
-              <FiltroSelect
-                valor={metodo}
-                onValorChange={setMetodo}
+              <FiltroSelectMulti
+                valores={selecaoMulti(metodo)}
+                onValoresChange={(valores) => setMetodo(juntarSelecao(valores))}
                 opcoes={opcoes("metodo", OPCOES_METODO)}
                 placeholder="Método"
                 todosRotulo="Todos os métodos"
@@ -281,9 +283,9 @@ export function PagamentosTabela({
             temValor: pagoPor !== "",
             onLimpar: () => setPagoPor(""),
             elemento: (
-              <FiltroSelect
-                valor={pagoPor}
-                onValorChange={setPagoPor}
+              <FiltroSelectMulti
+                valores={selecaoMulti(pagoPor)}
+                onValoresChange={(valores) => setPagoPor(juntarSelecao(valores))}
                 opcoes={opcoes("pagoPor", opcoesPagoPorFiltro)}
                 placeholder="Pago por"
                 todosRotulo="Todos (pago por)"

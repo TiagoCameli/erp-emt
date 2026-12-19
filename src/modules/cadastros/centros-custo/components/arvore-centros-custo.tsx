@@ -19,6 +19,7 @@ import {
   EmptyState,
   FiltroBusca,
   FiltroSelect,
+  FiltroSelectMulti,
   MoneyText,
   StatusBadge,
   type OpcaoFiltro,
@@ -52,7 +53,7 @@ import {
   type TipoCentro,
 } from "@/modules/cadastros/centros-custo/schemas";
 import { NoFormDrawer, type ModoNo } from "./no-form-drawer";
-import { filtrarFacetado, selecao } from "@/modules/_shared/filtros-facetados";
+import { filtrarFacetado, juntarSelecao, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 import { facetaAtivo } from "@/modules/cadastros/_shared/faceta-ativo";
 import { useFiltroSessao } from "@/components/canonicos/use-filtro-sessao";
 import { motivoParaNaoDesativar } from "@/modules/cadastros/centros-custo/travas-de-status";
@@ -148,7 +149,7 @@ function semFiltroDeLinha(filtros: FiltrosDeLinha): boolean {
 function noCasa(no: NoCentroCusto, filtros: FiltrosDeLinha): boolean {
   if (filtros.status === "ativos" && !no.ativo) return false;
   if (filtros.status === "inativos" && no.ativo) return false;
-  if (filtros.nivel !== "" && String(no.nivel) !== filtros.nivel) return false;
+  if (filtros.nivel !== "" && !selecaoMulti(filtros.nivel).includes(String(no.nivel))) return false;
   // Busca universal (src/lib/busca.ts): nome e código, sem acento e por palavra.
   return casaBusca(textoPesquisavel(no.nome, no.codigo), filtros.termo);
 }
@@ -182,8 +183,8 @@ function filtrarRaizes(
 ): NoArvore[] {
   if (tipo === "" && obraId === "") return raizes;
   return raizes.filter((raiz) => {
-    if (tipo !== "" && raiz.tipo !== tipo) return false;
-    if (obraId !== "" && raiz.obra_id !== obraId) return false;
+    if (tipo !== "" && !selecaoMulti(tipo).includes(raiz.tipo ?? "")) return false;
+    if (obraId !== "" && !selecaoMulti(obraId).includes(raiz.obra_id ?? "")) return false;
     return true;
   });
 }
@@ -272,10 +273,10 @@ export function ArvoreCentrosCusto({
       linhas,
       {
         status: facetaAtivo(status, (linha: { no: NoCentroCusto }) => linha.no.ativo),
-        tipo: { selecionados: selecao(tipo), chave: (linha) => linha.raiz.tipo },
-        obra: { selecionados: selecao(obraId), chave: (linha) => linha.raiz.obra_id },
+        tipo: { selecionados: selecaoMulti(tipo), chave: (linha) => linha.raiz.tipo },
+        obra: { selecionados: selecaoMulti(obraId), chave: (linha) => linha.raiz.obra_id },
         nivel: {
-          selecionados: selecao(nivel),
+          selecionados: selecaoMulti(nivel),
           chave: (linha) => String(linha.no.nivel),
         },
       },
@@ -607,9 +608,9 @@ export function ArvoreCentrosCusto({
             temValor: tipo !== "",
             onLimpar: () => setTipo(""),
             elemento: (
-              <FiltroSelect
-                valor={tipo}
-                onValorChange={setTipo}
+              <FiltroSelectMulti
+                valores={selecaoMulti(tipo)}
+                onValoresChange={(valores) => setTipo(juntarSelecao(valores))}
                 opcoes={opcoes("tipo", OPCOES_TIPO)}
                 placeholder="Tipo"
                 todosRotulo="Todos os tipos"
@@ -623,9 +624,9 @@ export function ArvoreCentrosCusto({
             temValor: obraId !== "",
             onLimpar: () => setObraId(""),
             elemento: (
-              <FiltroSelect
-                valor={obraId}
-                onValorChange={setObraId}
+              <FiltroSelectMulti
+                valores={selecaoMulti(obraId)}
+                onValoresChange={(valores) => setObraId(juntarSelecao(valores))}
                 opcoes={opcoes("obra", opcoesObra)}
                 placeholder="Obra"
                 todosRotulo="Todas as obras"
@@ -640,9 +641,9 @@ export function ArvoreCentrosCusto({
             temValor: nivel !== "",
             onLimpar: () => setNivel(""),
             elemento: (
-              <FiltroSelect
-                valor={nivel}
-                onValorChange={setNivel}
+              <FiltroSelectMulti
+                valores={selecaoMulti(nivel)}
+                onValoresChange={(valores) => setNivel(juntarSelecao(valores))}
                 opcoes={opcoes("nivel", OPCOES_NIVEL)}
                 placeholder="Nível"
                 todosRotulo="Todos os níveis"

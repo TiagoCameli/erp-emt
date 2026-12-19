@@ -11,7 +11,7 @@ import {
   DataTable,
   EmptyState,
   FiltroBusca,
-  FiltroSelect,
+  FiltroSelectMulti,
   MoneyText,
 } from "@/components/canonicos";
 import { toast } from "@/components/canonicos/toast";
@@ -19,7 +19,7 @@ import { useFiltroSessao } from "@/components/canonicos/use-filtro-sessao";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { casaBusca, textoPesquisavel } from "@/lib/busca";
 import { formatarData, formatarQuantidade } from "@/lib/formatadores";
-import { filtrarFacetado, selecao } from "@/modules/_shared/filtros-facetados";
+import { filtrarFacetado, juntarSelecao, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 import { excluirEntrada } from "@/modules/manutencao/almoxarifado/actions";
 import { formatarPreco } from "@/modules/manutencao/almoxarifado/calculo";
 import type { EntradaLinha, Opcao } from "@/modules/manutencao/almoxarifado/queries";
@@ -57,7 +57,7 @@ export function EntradasTabela({
   const { linhas: filtradas, opcoes } = React.useMemo(() => {
     return filtrarFacetado(
       entradas,
-      { deposito: { selecionados: selecao(deposito), chave: (entrada) => entrada.depositoId } },
+      { deposito: { selecionados: selecaoMulti(deposito), chave: (entrada) => entrada.depositoId } },
       [
         // Busca universal (src/lib/busca.ts): tudo o que a linha carrega.
         (entrada) =>
@@ -190,9 +190,9 @@ export function EntradasTabela({
             temValor: deposito !== "",
             onLimpar: () => setDeposito(""),
             elemento: (
-              <FiltroSelect
-                valor={deposito}
-                onValorChange={setDeposito}
+              <FiltroSelectMulti
+                valores={selecaoMulti(deposito)}
+                onValoresChange={(valores) => setDeposito(juntarSelecao(valores))}
                 opcoes={opcoes("deposito", depositos.map((d) => ({ valor: d.id, rotulo: d.nome })))}
                 placeholder="Depósito"
                 todosRotulo="Todos os depósitos"

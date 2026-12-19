@@ -12,6 +12,7 @@ import {
   EmptyState,
   FiltroBusca,
   FiltroSelect,
+  FiltroSelectMulti,
   FiltroValor,
   StatusBadge,
 } from "@/components/canonicos";
@@ -23,7 +24,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { opcoesNumericasDistintas } from "@/modules/cadastros/_shared/opcoes-filtro";
-import { filtrarFacetado, selecao } from "@/modules/_shared/filtros-facetados";
+import { filtrarFacetado, juntarSelecao, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 import { facetaAtivo } from "@/modules/cadastros/_shared/faceta-ativo";
 import { desativarCondicao } from "@/modules/cadastros/condicoes-pagamento/actions";
 import type { CondicaoLista } from "@/modules/cadastros/condicoes-pagamento/queries";
@@ -118,7 +119,7 @@ export function CondicoesTabela({
       {
         status: facetaAtivo<CondicaoLista>(status),
         parcelas: {
-          selecionados: selecao(qtdParcelas),
+          selecionados: selecaoMulti(qtdParcelas),
           chave: (condicao) => String(condicao.qtdParcelas),
         },
       },
@@ -269,9 +270,9 @@ export function CondicoesTabela({
             temValor: qtdParcelas !== "",
             onLimpar: () => setQtdParcelas(""),
             elemento: (
-              <FiltroSelect
-                valor={qtdParcelas}
-                onValorChange={setQtdParcelas}
+              <FiltroSelectMulti
+                valores={selecaoMulti(qtdParcelas)}
+                onValoresChange={(valores) => setQtdParcelas(juntarSelecao(valores))}
                 opcoes={opcoes("parcelas", opcoesQtdParcelas)}
                 placeholder="Parcelas"
                 todosRotulo="Qualquer número"

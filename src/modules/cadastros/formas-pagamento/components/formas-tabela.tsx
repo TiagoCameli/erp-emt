@@ -10,6 +10,7 @@ import {
   EmptyState,
   FiltroBusca,
   FiltroSelect,
+  FiltroSelectMulti,
   StatusBadge,
 } from "@/components/canonicos";
 import { casaBusca, textoPesquisavel } from "@/lib/busca";
@@ -27,7 +28,7 @@ import {
 } from "@/modules/_shared/forma-pagamento";
 import type { FormaLista } from "@/modules/cadastros/formas-pagamento/queries";
 import { FormaFormDrawer } from "./forma-form-drawer";
-import { filtrarFacetado, selecao } from "@/modules/_shared/filtros-facetados";
+import { filtrarFacetado, juntarSelecao, selecao, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 import { facetaAtivo } from "@/modules/cadastros/_shared/faceta-ativo";
 import { useFiltroSessao } from "@/components/canonicos/use-filtro-sessao";
 
@@ -93,7 +94,7 @@ export function FormasTabela({
       formas,
       {
         status: facetaAtivo<FormaLista>(status),
-        tipo: { selecionados: selecao(tipo), chave: (forma) => forma.tipo },
+        tipo: { selecionados: selecaoMulti(tipo), chave: (forma) => forma.tipo },
         uso: {
           selecionados: selecao(uso),
           casa: (forma, valor) =>
@@ -235,9 +236,9 @@ export function FormasTabela({
             temValor: tipo !== "",
             onLimpar: () => setTipo(""),
             elemento: (
-              <FiltroSelect
-                valor={tipo}
-                onValorChange={setTipo}
+              <FiltroSelectMulti
+                valores={selecaoMulti(tipo)}
+                onValoresChange={(valores) => setTipo(juntarSelecao(valores))}
                 opcoes={opcoes("tipo", OPCOES_TIPO)}
                 placeholder="Tipo"
                 todosRotulo="Todos os tipos"

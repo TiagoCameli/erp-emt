@@ -15,6 +15,7 @@ import {
   EmptyState,
   FiltroBusca,
   FiltroSelect,
+  FiltroSelectMulti,
   FiltroValor,
   MoneyText,
   StatusBadge,
@@ -27,7 +28,7 @@ import {
   dentroDaFaixaValor,
   usePaginacaoCliente,
 } from "@/modules/_shared/filtros-cliente";
-import { filtrarFacetado, selecao } from "@/modules/_shared/filtros-facetados";
+import { filtrarFacetado, juntarSelecao, selecaoMulti } from "@/modules/_shared/filtros-facetados";
 import { ROTULO_BANCO } from "@/modules/financeiro/_shared/formato";
 import type { SaldoDaAplicacao } from "@/modules/financeiro/contas-bancarias/aplicacoes-da-subconta";
 import type { ContaLista } from "@/modules/financeiro/contas-bancarias/queries";
@@ -248,8 +249,8 @@ export function ContasTabela({ contas, aplicacoes, podeEditar }: ContasTabelaPro
           selecionados: status === "ativos" || status === "inativos" ? [status] : [],
           chave: (conta) => (conta.ativo ? "ativos" : "inativos"),
         },
-        banco: { selecionados: selecao(banco), chave: (conta) => conta.banco },
-        tipo: { selecionados: selecao(tipo), chave: (conta) => conta.tipo },
+        banco: { selecionados: selecaoMulti(banco), chave: (conta) => conta.banco },
+        tipo: { selecionados: selecaoMulti(tipo), chave: (conta) => conta.tipo },
       },
       [
         (conta) => {
@@ -344,9 +345,9 @@ export function ContasTabela({ contas, aplicacoes, podeEditar }: ContasTabelaPro
       temValor: banco !== "",
       onLimpar: () => mudarBanco(""),
       elemento: (
-        <FiltroSelect
-          valor={banco}
-          onValorChange={mudarBanco}
+        <FiltroSelectMulti
+          valores={selecaoMulti(banco)}
+          onValoresChange={(valores) => mudarBanco(juntarSelecao(valores))}
           opcoes={opcoes("banco", opcoesBanco)}
           placeholder="Banco"
           todosRotulo="Todos os bancos"
@@ -360,9 +361,9 @@ export function ContasTabela({ contas, aplicacoes, podeEditar }: ContasTabelaPro
       temValor: tipo !== "",
       onLimpar: () => mudarTipo(""),
       elemento: (
-        <FiltroSelect
-          valor={tipo}
-          onValorChange={mudarTipo}
+        <FiltroSelectMulti
+          valores={selecaoMulti(tipo)}
+          onValoresChange={(valores) => mudarTipo(juntarSelecao(valores))}
           opcoes={opcoes("tipo", opcoesTipo)}
           placeholder="Tipo de conta"
           todosRotulo="Todos os tipos"
