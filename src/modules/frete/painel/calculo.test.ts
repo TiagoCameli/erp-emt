@@ -16,6 +16,7 @@ import {
   janelaDeComparacao,
   materialTransportado,
   opcoesLocaisFacetadas,
+  opcoesCruzadasFacetadas,
   opcoesObrasFacetadas,
   pagamentosEmpresaMetodo,
   pagamentosPorEmpresa,
@@ -74,7 +75,7 @@ function pedido(over: Partial<PedidoPainel>): PedidoPainel {
 function dadosCom(over: Partial<DadosPainel>): DadosPainel {
   return { fretes: [], pagamentos: [], abastecimentos: [], pedidos: [], saldos: [], nomes, transportadoras: ["tA", "tB"], cardsIds: [], mapa: { localidades: [], tracados: [] }, ...over };
 }
-const semFiltro = { obraId: "", de: "", ate: "" };
+const semFiltro = { obraIds: [], de: "", ate: "" };
 
 describe("recortes do topo", () => {
   it("frete por data e obra; pagamento pelo mês de referência e sem obra", () => {
@@ -82,7 +83,7 @@ describe("recortes do topo", () => {
       fretes: [frete({ id: "a" }), frete({ id: "b", data: "2026-04-01" }), frete({ id: "c", obraId: "o2" })],
       pagamentos: [pag({ id: "x", data: "2026-05-01", mesReferencia: "2026-03" }), pag({ id: "y", data: "2026-03-02", mesReferencia: "2026-02" })],
     });
-    const b = recortarBases(dados, { obraId: "o1", de: "2026-03-01", ate: "2026-03-31" });
+    const b = recortarBases(dados, { obraIds: ["o1"], de: "2026-03-01", ate: "2026-03-31" });
     expect(b.fretes.map((f) => f.id)).toEqual(["a"]);
     // pela data, "y" entraria e "x" não: vale o mês de referência.
     expect(b.pagamentos.map((p) => p.id)).toEqual(["x"]);
@@ -121,16 +122,35 @@ describe("comparação de períodos e DeltaChip", () => {
 describe("cross-filter", () => {
   it("clicar de novo desmarca; cada gráfico ignora a própria dimensão", () => {
     let c = alternarCruzado({}, "transportadora", "tA");
-    expect(c.transportadora).toBe("tA");
+    expect(c.transportadora).toEqual(["tA"]);
+    c = alternarCruzado(c, "transportadora", "tB");
+    expect(c.transportadora).toEqual(["tA", "tB"]);
     c = alternarCruzado(c, "transportadora", "tA");
+    expect(c.transportadora).toEqual(["tB"]);
+    c = alternarCruzado(c, "transportadora", "tB");
     expect(c.transportadora).toBeUndefined();
 
     const fretes = [frete({ id: "a", transportadoraId: "tA" }), frete({ id: "b", transportadoraId: "tB", valorTotal: 5000 })];
-    const a = analisarFretes({ fretes, pagamentos: [], abastecimentos: [], pedidos: [] }, { transportadora: "tA" }, nomes);
+    const a = analisarFretes({ fretes, pagamentos: [], abastecimentos: [], pedidos: [] }, { transportadora: ["tA"] }, nomes);
     expect(a.qtdFretes).toBe(1);
     // o ranking da própria dimensão continua mostrando as duas
     expect(a.topTransportadoras.map((t) => t.id)).toEqual(["tB", "tA"]);
-    expect(cruzarFretes(fretes, { mes: "2026-04" })).toHaveLength(0);
+    expect(cruzarFretes(fretes, { mes: ["2026-04"] })).toHaveLength(0);
+    expect(cruzarFretes(fretes, { transportadora: ["tA", "tB"] })).toHaveLength(2);
+  });
+
+  it("filtros do topo: cada um oferece o que existe nos outros e nunca esconde o marcado", () => {
+    const fretes = [
+      frete({ id: "a", transportadoraId: "tA", insumoId: "brita" }),
+      frete({ id: "b", transportadoraId: "tB", insumoId: "bgs" }),
+    ];
+    const bases = { fretes, pagamentos: [], abastecimentos: [], pedidos: [] };
+    const o = opcoesCruzadasFacetadas(bases, { transportadora: ["tA"] }, nomes);
+    // a própria dimensão continua com as duas; material só oferece o da tA
+    expect(o.transportadora.map((x) => x.valor).sort()).toEqual(["tA", "tB"]);
+    expect(o.insumoId.map((x) => x.valor)).toEqual(["brita"]);
+    const marcadoSemLinha = opcoesCruzadasFacetadas(bases, { transportadora: ["tA"], insumoId: ["bgs"] }, nomes);
+    expect(marcadoSemLinha.insumoId.map((x) => x.valor).sort()).toEqual(["bgs", "brita"]);
   });
 });
 
@@ -217,7 +237,7 @@ describe("analytics", () => {
     const todos = analisarMateriais(bases, {}, nomes);
     expect(todos.totalComprado).toBe(1000 + 400 + 1100);
     expect(todos.topMateriais[0]).toMatchObject({ id: "brita", ultimoPreco: 110, precoMedio: 105 });
-    const soBgs = analisarMateriais(bases, { insumoId: "bgs" }, nomes);
+    const soBgs = analisarMateriais(bases, { insumoId: ["bgs"] }, nomes);
     expect(soBgs.totalComprado).toBe(400);
     expect(soBgs.pedidosEmitidos).toBe(1);
   });
@@ -289,9 +309,9 @@ describe("tabelas", () => {
     const o = opcoesLocaisFacetadas(fretes, { pedreiras: [], materiais: ["bgs"], destinos: [] }, nomes);
     expect(o.destinos.map((x) => x.valor)).toEqual(["lUsina"]);
     expect(o.materiais.map((x) => x.valor).sort()).toEqual(["bgs", "brita"]);
-    const obras = opcoesObrasFacetadas(fretes, { obraId: "o1", de: "2026-04-01", ate: "" }, {}, nomes);
+    const obras = opcoesObrasFacetadas(fretes, { obraIds: ["o1"], de: "2026-04-01", ate: "" }, {}, nomes);
     expect(obras.map((x) => x.valor)).toEqual(["o1", "o2"]);
-    expect(opcoesObrasFacetadas(fretes, { obraId: "", de: "2026-04-01", ate: "" }, {}, nomes).map((x) => x.valor)).toEqual(["o2"]);
+    expect(opcoesObrasFacetadas(fretes, { obraIds: [], de: "2026-04-01", ate: "" }, {}, nomes).map((x) => x.valor)).toEqual(["o2"]);
   });
 
   it("custo material + frete: preço ponderado do pedido da pedreira da origem, sem transferência", () => {

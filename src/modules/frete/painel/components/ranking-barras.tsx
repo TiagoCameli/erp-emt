@@ -17,8 +17,8 @@ export interface ItemBarra {
 
 export interface RankingBarrasProps {
   itens: ItemBarra[];
-  /** Valor da dimensão escolhida no cross-filter; os outros esmaecem, como na origem. */
-  selecionado?: string;
+  /** Itens escolhidos no cross-filter (um ou vários); os outros esmaecem, como na origem. */
+  selecionados?: readonly string[];
   /** Sem ele a lista é só leitura. */
   onAlternar?: (id: string) => void;
   vazio: string;
@@ -27,19 +27,19 @@ export interface RankingBarrasProps {
 /**
  * Ranking em barras horizontais de HTML (o mesmo desenho de `BarrasHorizontais` do
  * painel de Gestão), com o clique do cross-filter da origem: clicar filtra o painel
- * inteiro pela entidade, clicar de novo desfaz.
+ * inteiro pela entidade, clicar em outra soma ela ao filtro, clicar de novo desfaz.
  *
  * Uma cor só (a do verde da marca): o comprimento já carrega a grandeza e a cor segue a
  * entidade, nunca a posição. A barra mede contra o maior da lista.
  */
-export function RankingBarras({ itens, selecionado, onAlternar, vazio }: RankingBarrasProps) {
+export function RankingBarras({ itens, selecionados = [], onAlternar, vazio }: RankingBarrasProps) {
   if (itens.length === 0) return <p className="py-6 text-center text-detalhe text-muted-foreground">{vazio}</p>;
   const maior = Math.max(...itens.map((i) => i.valor), 0);
   return (
     <ul className="space-y-2.5">
       {itens.map((item) => {
         const largura = maior === 0 ? 0 : (Math.max(item.valor, 0) / maior) * 100;
-        const apagado = !!selecionado && selecionado !== item.id;
+        const apagado = selecionados.length > 0 && !selecionados.includes(item.id);
         const clicavel = !!onAlternar && !item.agregado;
         const conteudo = (
           <>
@@ -67,7 +67,7 @@ export function RankingBarras({ itens, selecionado, onAlternar, vazio }: Ranking
               <button
                 type="button"
                 onClick={() => onAlternar(item.id)}
-                aria-pressed={selecionado === item.id}
+                aria-pressed={selecionados.includes(item.id)}
                 className="block w-full rounded-sm text-left hover:bg-surface foco-anel"
               >
                 {conteudo}
