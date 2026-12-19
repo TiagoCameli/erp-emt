@@ -36,8 +36,9 @@ import {
   MoneyText,
   StatusBadge,
   type FiltroConfiguravel,
+  FiltroSelectMulti,
 } from "@/components/canonicos";
-import { filtrarFacetado, selecao } from "@/modules/_shared/filtros-facetados";
+import { filtrarFacetado, selecao, selecaoMulti, juntarSelecao } from "@/modules/_shared/filtros-facetados";
 import { toast } from "@/components/canonicos/toast";
 import { Button } from "@/components/ui/button";
 import { casaBusca, textoPesquisavel } from "@/lib/busca";
@@ -1734,7 +1735,7 @@ function TabelaCasados({
       transacoes,
       {
         situacao: {
-          selecionados: selecao(situacao),
+          selecionados: selecaoMulti(situacao),
           casa: (t, valor) =>
             valor === "confira"
               ? precisaConferir(t)
@@ -1898,10 +1899,10 @@ function TabelaCasados({
       temValor: situacao !== "",
       onLimpar: () => setSituacao(""),
       elemento: (
-        <FiltroSelect
-          valor={situacao}
-          onValorChange={(v) => {
-            setSituacao(v);
+        <FiltroSelectMulti
+          valores={selecaoMulti(situacao)}
+          onValoresChange={(v) => {
+            setSituacao(juntarSelecao(v));
             zerarPagina();
           }}
           opcoes={opcoesFacetadas("situacao", [

@@ -69,7 +69,11 @@ export function pessoaNoFiltro(
   p: PessoaMapa,
   filtros: { busca: string; obraId: string },
 ): boolean {
-  if (filtros.obraId && p.obraId !== filtros.obraId) return false;
+  if (
+    filtros.obraId &&
+    !filtros.obraId.split(",").includes(p.obraId ?? "")
+  )
+    return false;
   const termo = normalizarBusca(filtros.busca);
   if (!termo) return true;
   return normalizarBusca(

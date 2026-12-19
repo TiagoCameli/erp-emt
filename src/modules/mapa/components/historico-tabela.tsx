@@ -11,7 +11,7 @@ import {
   EmptyState,
   FiltroBusca,
   FiltroPeriodo,
-  FiltroSelect,
+  FiltroSelectMulti,
 } from "@/components/canonicos";
 import { toast } from "@/components/canonicos/toast";
 import { Badge } from "@/components/ui/badge";
@@ -31,6 +31,7 @@ import {
   excluirMovimentacao,
 } from "@/modules/mapa/historico-actions";
 import type { MaquinaOpcao } from "@/modules/mapa/historico-queries";
+import { selecaoMulti, juntarSelecao } from "@/modules/_shared/filtros-facetados";
 
 interface Linha extends MovimentacaoMapa {
   de: string;
@@ -214,8 +215,9 @@ export function HistoricoTabela({
   const dados = React.useMemo(
     () =>
       comResumo.filter((l) => {
-        if (maquina && l.alvoId !== maquina) return false;
-        if (tipo && l.tipo !== tipo) return false;
+        if (maquina && !selecaoMulti(maquina).includes(l.alvoId ?? ""))
+          return false;
+        if (tipo && !selecaoMulti(tipo).includes(l.tipo)) return false;
         if (de && l.dataEfetiva < de) return false;
         if (ate && l.dataEfetiva > ate) return false;
         return casaBusca(
@@ -306,9 +308,9 @@ export function HistoricoTabela({
             temValor: maquina !== "",
             onLimpar: () => setMaquina(""),
             elemento: (
-              <FiltroSelect
-                valor={maquina}
-                onValorChange={setMaquina}
+              <FiltroSelectMulti
+                valores={selecaoMulti(maquina)}
+                onValoresChange={(v) => setMaquina(juntarSelecao(v))}
                 opcoes={opcoesMaquina}
                 placeholder="Máquina"
                 todosRotulo="Todas as máquinas"
@@ -322,9 +324,9 @@ export function HistoricoTabela({
             temValor: tipo !== "",
             onLimpar: () => setTipo(""),
             elemento: (
-              <FiltroSelect
-                valor={tipo}
-                onValorChange={setTipo}
+              <FiltroSelectMulti
+                valores={selecaoMulti(tipo)}
+                onValoresChange={(v) => setTipo(juntarSelecao(v))}
                 opcoes={TIPOS_MOVIMENTACAO.map((t) => ({
                   valor: t,
                   rotulo: rotuloTipoMovimentacao(t),

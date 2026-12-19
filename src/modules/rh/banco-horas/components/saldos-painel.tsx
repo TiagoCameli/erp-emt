@@ -8,12 +8,12 @@ import {
   DataTable,
   EmptyState,
   FiltroBusca,
-  FiltroSelect,
+  FiltroSelectMulti,
 } from "@/components/canonicos";
 import { casaBusca, textoPesquisavel } from "@/lib/busca";
 import { formatarQuantidade } from "@/lib/formatadores";
 import { cn } from "@/lib/utils";
-import { filtrarFacetado, selecao } from "@/modules/_shared/filtros-facetados";
+import { filtrarFacetado, selecaoMulti, juntarSelecao } from "@/modules/_shared/filtros-facetados";
 import type { SaldoColaborador } from "@/modules/rh/banco-horas/queries";
 import { useFiltroSessao } from "@/components/canonicos/use-filtro-sessao";
 
@@ -59,7 +59,14 @@ export function SaldosPainel({ saldos }: SaldosPainelProps) {
   const [busca, setBusca] = useFiltroSessao("busca", "");
   // Com a lista de válidos: valor velho da sessão que não é sinal nenhum cai no
   // inicial, em vez de esconder todas as linhas.
-  const [sinal, setSinal] = useFiltroSessao<FiltroSinal>("sinal", "", SINAIS);
+  // Marcação múltipla: os sinais ficam juntos por vírgula na sessão, e o que
+  // não for sinal nenhum é descartado item a item.
+  const [sinalSalvo, setSinal] = useFiltroSessao("sinal", "");
+  const sinal = juntarSelecao(
+    selecaoMulti(sinalSalvo).filter(
+      (valor) => valor !== "" && (SINAIS as readonly string[]).includes(valor),
+    ),
+  );
 
   // Facetado: o sinal só oferece o que existe na lista filtrada pela busca
   // (ver `_shared/filtros-facetados`).
@@ -68,7 +75,7 @@ export function SaldosPainel({ saldos }: SaldosPainelProps) {
       saldos,
       {
         sinal: {
-          selecionados: selecao(sinal),
+          selecionados: selecaoMulti(sinal),
           casa: (item, valor) =>
             (valor === "negativo" && item.saldo < 0) ||
             (valor === "positivo" && item.saldo > 0) ||
@@ -135,9 +142,9 @@ export function SaldosPainel({ saldos }: SaldosPainelProps) {
           temValor: sinal !== "",
           onLimpar: () => setSinal(""),
           elemento: (
-            <FiltroSelect
-              valor={sinal}
-              onValorChange={(valor) => setSinal(valor as FiltroSinal)}
+            <FiltroSelectMulti
+              valores={selecaoMulti(sinal)}
+              onValoresChange={(valores) => setSinal(juntarSelecao(valores))}
               opcoes={opcoes("sinal", OPCOES_SINAL)}
               placeholder="Saldo"
               todosRotulo="Qualquer saldo"

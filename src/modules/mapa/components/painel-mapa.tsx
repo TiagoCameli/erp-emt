@@ -15,6 +15,7 @@ import {
   type PermissoesMapa,
   type PessoaMapa,
 } from "@/modules/mapa/tipos";
+import { selecaoMulti, juntarSelecao } from "@/modules/_shared/filtros-facetados";
 
 /**
  * O painel ao lado do mapa: contagem por estado (chips clicáveis, que recortam a cena e as listas
@@ -26,8 +27,10 @@ import {
 
 export interface FiltrosMapa {
   busca: string;
+  /** Obras marcadas, por vírgula ("" = todas). */
   obraId: string;
-  estado: EstadoEfetivo | "";
+  /** Estados marcados, por vírgula ("" = todos). */
+  estado: string;
 }
 
 export const FILTROS_VAZIOS: FiltrosMapa = {
@@ -158,15 +161,26 @@ export function PainelMapa({
           <button
             key={k}
             type="button"
-            onClick={() =>
-              onFiltros({ ...filtros, estado: filtros.estado === k ? "" : k })
-            }
+            // Marca e desmarca o estado, somando aos já marcados.
+            onClick={() => {
+              const marcados = selecaoMulti(filtros.estado);
+              onFiltros({
+                ...filtros,
+                estado: juntarSelecao(
+                  marcados.includes(k)
+                    ? marcados.filter((m) => m !== k)
+                    : [...marcados, k],
+                ),
+              });
+            }}
             className={cn(
               "rounded-full border px-2 py-0.5 text-legenda foco-anel",
-              filtros.estado === k ? "border-foreground" : "border-transparent",
+              selecaoMulti(filtros.estado).includes(k)
+                ? "border-foreground"
+                : "border-transparent",
               CLASSES_ESTADO[k],
             )}
-            aria-pressed={filtros.estado === k}
+            aria-pressed={selecaoMulti(filtros.estado).includes(k)}
           >
             {ROTULO_ESTADO[k]} {contagens[k]}
           </button>
