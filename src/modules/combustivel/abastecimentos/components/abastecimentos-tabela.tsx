@@ -239,6 +239,8 @@ export interface OpcoesFiltroAbastecimentos {
   transportadoras: OpcaoFiltroAbastecimento[];
   obras: OpcaoFiltroAbastecimento[];
   combustiveis: OpcaoFiltroAbastecimento[];
+  /** Quem lançou alguma saída (nome pela RPC do Combustível). */
+  usuarios: OpcaoFiltroAbastecimento[];
 }
 
 /**
@@ -593,6 +595,14 @@ export function AbastecimentosTabela({
       opcoesDoTexto("operador", filtros.operadores),
       "Todos",
       { ocultoPorPadrao: true },
+    ),
+    filtroMulti(
+      "lancado",
+      "Lançado por",
+      CHAVE.lancado,
+      filtros.lancadoPorIds,
+      paraOpcoes("lancado", opcoesFiltro.usuarios, filtros.lancadoPorIds),
+      "Todos",
     ),
     filtroMulti(
       "origem",

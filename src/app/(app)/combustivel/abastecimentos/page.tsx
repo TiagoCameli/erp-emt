@@ -19,6 +19,8 @@ import {
 } from "@/modules/combustivel/abastecimentos/queries";
 import { obrasParaAlocacao } from "@/modules/combustivel/abastecimentos/opcoes";
 import { listarInsumosCombustivel, listarTanques } from "@/modules/combustivel/entradas/queries";
+import { nomesUsuariosCombustivel } from "@/modules/combustivel/_shared/usuarios";
+import { createClient } from "@/lib/supabase/server";
 
 const RECURSO = "combustivel.saidas" as const;
 
@@ -64,6 +66,16 @@ export default async function PaginaAbastecimentos({
     carregaFormulario ? buscarTransportadoraEmt() : Promise.resolve(null),
   ]);
 
+  // "Lançado por": quem aparece na faceta (lançou alguma saída do recorte) e quem já está
+  // marcado, para dar para desmarcar. Sem nome (usuário apagado), fica de fora.
+  const nomesUsuarios = await nomesUsuariosCombustivel(await createClient(), [
+    ...facetas.lancado,
+    ...filtros.lancadoPorIds,
+  ]);
+  const usuarios = [...nomesUsuarios.entries()]
+    .map(([id, rotulo]) => ({ id, rotulo }))
+    .sort((a, b) => a.rotulo.localeCompare(b.rotulo, "pt-BR"));
+
   const inativo = (rotulo: string, ativo: boolean) => (ativo ? rotulo : `${rotulo} (inativo)`);
   const obras = obrasParaAlocacao(centros);
 
@@ -96,6 +108,7 @@ export default async function PaginaAbastecimentos({
           transportadoras: transportadoras.map((t) => ({ id: t.id, rotulo: inativo(t.nome, t.ativo) })),
           obras: obras.map((o) => ({ id: o.id, rotulo: o.nome })),
           combustiveis: insumos.map((i) => ({ id: i.id, rotulo: inativo(i.nome, i.ativo) })),
+          usuarios,
         }}
       />
     </>

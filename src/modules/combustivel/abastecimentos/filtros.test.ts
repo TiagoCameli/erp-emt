@@ -40,6 +40,7 @@ describe("lerFiltrosAbastecimentos", () => {
       operadores: [],
       transportadoraIds: [],
       placas: [],
+      lancadoPorIds: [],
       visao: "todas",
       origensExternas: [],
       origem: undefined,
@@ -213,6 +214,14 @@ describe("aplicarFiltrosAbastecimentos", () => {
     ]);
   });
 
+  it("'Lançado por' filtra por created_by; id inválido na URL é ignorado", () => {
+    const { consulta, chamadas } = consultaEspia();
+    aplicarFiltrosAbastecimentos(consulta, lerFiltrosAbastecimentos({ lancado: `${ID},nao-e-id,${OUTRO}` }), {
+      idsTanquesExternos: [],
+    });
+    expect(chamadas).toEqual(["eq tipo_consumidor equipamento_proprio", `in created_by ${ID},${OUTRO}`]);
+  });
+
   it("modo carretas filtra as carretas, com transportadora e placa", () => {
     const { consulta, chamadas } = consultaEspia();
     aplicarFiltrosAbastecimentos(
@@ -285,6 +294,7 @@ describe("facetas da lista de Saídas", () => {
       insumo_id: null,
       placa: null,
       motorista: null,
+      created_by: null,
       origem: "tanque",
       canal: "computador",
       filtro_obra: [],
