@@ -2,6 +2,7 @@ import { casaBusca, textoPesquisavel, type CampoBusca } from "@/lib/busca";
 import { dataLocalISO, formatarBRL, formatarData } from "@/lib/formatadores";
 import { CASAS_VALOR_OPERACIONAL } from "@/lib/casas-decimais";
 import { formatarLitros } from "@/modules/combustivel/_shared/rotulos";
+import { selecaoMulti } from "@/modules/_shared/filtros-facetados";
 
 /**
  * O extrato da conta corrente da transportadora, igual ao Gestão Obras
@@ -414,12 +415,13 @@ export function categoriaDoTipo(tipo: TipoMovimento): CategoriaAbastecimento | n
 
 export function filtrarAbastecimentos(
   movimentos: readonly MovimentoExtrato[],
-  categoria: CategoriaAbastecimento | "",
+  /** Categorias marcadas, juntas por vírgula ("" = todas). */
+  categoria: string,
   busca: string,
 ): MovimentoExtrato[] {
   return movimentos
     .filter((m) => categoriaDoTipo(m.tipo) !== null)
-    .filter((m) => categoria === "" || categoriaDoTipo(m.tipo) === categoria)
+    .filter((m) => categoria === "" || selecaoMulti(categoria).includes(categoriaDoTipo(m.tipo) ?? ""))
     .filter((m) =>
       contem(
         m,
@@ -450,12 +452,13 @@ export function precoBaseAbastecimento(m: MovimentoExtrato): number {
 
 export function filtrarPagamentos(
   movimentos: readonly MovimentoExtrato[],
-  metodo: MetodoPagamento | "",
+  /** Métodos marcados, juntos por vírgula ("" = todos). */
+  metodo: string,
   busca: string,
 ): MovimentoExtrato[] {
   return movimentos
     .filter((m) => m.tipo === "debito_pagamento_frete")
-    .filter((m) => metodo === "" || m.pagamentoMetodo === metodo)
+    .filter((m) => metodo === "" || selecaoMulti(metodo).includes(m.pagamentoMetodo ?? ""))
     .filter((m) =>
       contem(
         m,

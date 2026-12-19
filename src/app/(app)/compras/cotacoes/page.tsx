@@ -23,6 +23,7 @@ import {
   OC_GERADA_COTACAO,
   STATUS_COTACAO,
 } from "@/modules/compras/cotacoes/schemas";
+import { lerCatalogoDaUrl, lerUuidsDaUrl } from "@/modules/financeiro/_shared/listas-na-url";
 
 export default async function PaginaCotacoes({
   searchParams,
@@ -35,12 +36,14 @@ export default async function PaginaCotacoes({
   }
 
   const params = await searchParams;
-  const { pagina, tamanho, busca, fornecedorId, de, ate } =
-    lerParametrosLista(params);
-  const status = parametroValido(params.status, STATUS_COTACAO);
-  const categoriaId = parametroUuid(params.categoria);
-  const vencedorId = parametroUuid(params.vencedor);
-  const insumoId = parametroUuid(params.insumo);
+  const { pagina, tamanho, busca, de, ate } = lerParametrosLista(params);
+  // Marcação múltipla: `?fornecedor=a,b`. Só o que é válido passa.
+  const lista = (valores: string[]) => valores.join(",") || undefined;
+  const status = lista(lerCatalogoDaUrl(params.status, STATUS_COTACAO));
+  const categoriaId = lista(lerUuidsDaUrl(params.categoria));
+  const fornecedorId = lista(lerUuidsDaUrl(params.fornecedor));
+  const vencedorId = lista(lerUuidsDaUrl(params.vencedor));
+  const insumoId = lista(lerUuidsDaUrl(params.insumo));
   const autoria = parametroValido(params.autor, AUTORIA_COTACAO);
   // Sem permissão de ver OC o filtro nem aparece na tela, então o parâmetro é
   // descartado aqui também: URL colada na mão não vira lista errada.
