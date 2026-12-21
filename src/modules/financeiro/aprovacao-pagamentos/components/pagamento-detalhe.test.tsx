@@ -73,6 +73,7 @@ function lancamento(troca: Partial<LancamentoDetalhe> = {}): LancamentoDetalhe {
     id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
     numero: "LAN-2026-1362",
     numeroDocumento: null,
+    dadosPagamento: null,
     tipo: "a_pagar",
     origem: "manual",
     origemId: null,

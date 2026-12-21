@@ -496,6 +496,18 @@ export function PagamentoDetalheView({
                   destino={destino}
                   formaPagamentoNome={lancamento.formaPagamentoNome}
                 />
+                {/* Atalho para quem pode corrigir: o campo mora no lançamento,
+                    não aqui, que é tela de conferência. */}
+                {podeEditarLancamento && !pagamentoDireto ? (
+                  <Link
+                    href={`/financeiro/lancamentos/${lancamento.id}`}
+                    className="mt-0.5 block text-legenda font-normal text-primary hover:underline"
+                  >
+                    {destino?.origem === "lancamento"
+                      ? "Editar dados para pagamento"
+                      : "Informar no lançamento"}
+                  </Link>
+                ) : null}
               </Linha>
               <Linha rotulo="Origem" className={recolhido}>
                 {lancamento.origem === "oc" && lancamento.origemId ? (

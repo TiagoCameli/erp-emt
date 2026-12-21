@@ -21,7 +21,7 @@ export function DestinoPagamentoTexto({
   const texto = textoDestino(destino);
   if (texto) {
     return (
-      <span className="break-words">
+      <span className="break-words whitespace-pre-line">
         {texto}
         {destino?.origem === "observacao" ? (
           <span className="ml-1 font-normal text-muted-foreground">

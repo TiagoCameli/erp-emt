@@ -217,7 +217,7 @@ export async function listarParcelasPendentes(): Promise<ParcelaPendente[]> {
        lancamento_formas(formas_pagamento(nome, tipo)),
        lancamentos!inner(
          numero, descricao, tipo, status, origem, origem_id,
-         mes_competencia, data_compra, observacoes,
+         mes_competencia, data_compra, observacoes, dados_pagamento,
          categorias_financeiras(nome),
          formas_pagamento(nome, tipo),
          fornecedores(razao_social, nome_fantasia, chave_pix, banco, agencia, conta, tipo_conta),
@@ -325,6 +325,7 @@ export async function listarParcelasPendentes(): Promise<ParcelaPendente[]> {
           lancamento?.colaboradores ?? null,
         ),
         lancamento?.observacoes ?? null,
+        lancamento?.dados_pagamento ?? null,
       ),
     };
   });
@@ -343,7 +344,7 @@ export async function destinoDoLancamento(
   const { data, error } = await supabase
     .from("lancamentos")
     .select(
-      `observacoes,
+      `observacoes, dados_pagamento,
        fornecedores(chave_pix, banco, agencia, conta, tipo_conta),
        colaboradores(chave_pix, banco, agencia, conta, tipo_conta)`,
     )
@@ -354,6 +355,7 @@ export async function destinoDoLancamento(
   return destinoDoPagamento(
     dadosBancariosDeQuemRecebe(data.fornecedores, data.colaboradores),
     data.observacoes,
+    data.dados_pagamento,
   );
 }
 

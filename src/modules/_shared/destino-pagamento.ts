@@ -9,6 +9,12 @@
  * Sem 'use server': é só dado, importável por Server e Client Components.
  */
 
+/**
+ * Teto do campo "Dados para pagamento" do lançamento, o mesmo check do banco
+ * (lancamentos_dados_pagamento_tamanho).
+ */
+export const MAX_DADOS_PAGAMENTO = 500;
+
 /** Dados bancários como estão no cadastro (fornecedor ou colaborador). */
 export interface DadosBancarios {
   chavePix: string | null;
@@ -19,9 +25,14 @@ export interface DadosBancarios {
 }
 
 /** De onde o destino saiu, para a tela dizer se é do cadastro ou da observação. */
-export type OrigemDestino = "cadastro" | "observacao";
+export type OrigemDestino = "lancamento" | "cadastro" | "observacao";
 
 export interface DestinoPagamento {
+  /**
+   * O que foi escrito no campo "Dados para pagamento" do lançamento: texto
+   * livre (Pix, conta, linha digitável). Quando existe, é o destino inteiro.
+   */
+  informado?: string | null;
   /** Chave Pix, sem o rótulo. */
   pix: string | null;
   /** "Banco do Brasil · Ag 1234 · CC 5678-9", sem o rótulo. */
@@ -73,13 +84,22 @@ export function pixDaObservacao(observacoes: string | null): string | null {
 }
 
 /**
- * Destino do pagamento: o cadastro de quem recebe manda; a observação do
- * lançamento é a reserva, só para a chave Pix. Null quando nenhum dos dois diz.
+ * Destino do pagamento, nesta ordem:
+ * 1. "Dados para pagamento" escrito no próprio lançamento (manda sobre tudo:
+ *    é o destino deste pagamento, não o padrão do fornecedor);
+ * 2. cadastro de quem recebe (fornecedor ou colaborador);
+ * 3. chave Pix escrita na observação do lançamento.
+ * Null quando ninguém diz.
  */
 export function destinoDoPagamento(
   dados: DadosBancarios | null,
   observacoes: string | null,
+  informado: string | null = null,
 ): DestinoPagamento | null {
+  const doLancamento = limpo(informado);
+  if (doLancamento) {
+    return { informado: doLancamento, pix: null, conta: null, origem: "lancamento" };
+  }
   if (dados) {
     const pix = limpo(dados.chavePix);
     const conta = descreverConta(dados);
@@ -93,6 +113,7 @@ export function destinoDoPagamento(
 /** Texto único para mensagem e célula: "Pix X · Banco Y · Ag Z · CC W". */
 export function textoDestino(destino: DestinoPagamento | null): string | null {
   if (!destino) return null;
+  if (destino.informado) return destino.informado;
   const partes: string[] = [];
   if (destino.pix) partes.push(`Pix ${destino.pix}`);
   if (destino.conta) partes.push(destino.conta);

@@ -96,6 +96,27 @@ describe("destinoDoPagamento", () => {
     );
   });
 
+  it("o campo do lançamento manda sobre cadastro e observação", () => {
+    const destino = destinoDoPagamento(
+      { ...vazio, chavePix: "cadastro" },
+      "CHAVE PIX: observacao",
+      "  Linha digitável 23790.12345 ...  ",
+    );
+    expect(destino).toEqual({
+      informado: "Linha digitável 23790.12345 ...",
+      pix: null,
+      conta: null,
+      origem: "lancamento",
+    });
+    expect(textoDestino(destino)).toBe("Linha digitável 23790.12345 ...");
+  });
+
+  it("campo do lançamento em branco cai no cadastro", () => {
+    expect(
+      destinoDoPagamento({ ...vazio, chavePix: "abc" }, null, "   ")?.origem,
+    ).toBe("cadastro");
+  });
+
   it("nada em lugar nenhum devolve null", () => {
     expect(destinoDoPagamento(vazio, "NF 1")).toBeNull();
   });

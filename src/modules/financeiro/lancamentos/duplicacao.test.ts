@@ -350,6 +350,7 @@ describe("avisosDaDuplicacao", () => {
         origem: "oc",
         origemId: "oc-1",
         numeroDocumento: null,
+        dadosPagamento: null,
       }),
     );
     expect(avisos.map((a) => a.chave)).toEqual(["origem"]);

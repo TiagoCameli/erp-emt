@@ -5339,6 +5339,7 @@ export type Database = {
           condicao_pagamento_id: string | null;
           created_at: string;
           created_by: string | null;
+          dados_pagamento: string | null;
           data_compra: string;
           data_vencimento: string | null;
           descricao: string;
@@ -5375,6 +5376,7 @@ export type Database = {
           condicao_pagamento_id?: string | null;
           created_at?: string;
           created_by?: string | null;
+          dados_pagamento?: string | null;
           data_compra?: string;
           data_vencimento?: string | null;
           descricao: string;
@@ -5411,6 +5413,7 @@ export type Database = {
           condicao_pagamento_id?: string | null;
           created_at?: string;
           created_by?: string | null;
+          dados_pagamento?: string | null;
           data_compra?: string;
           data_vencimento?: string | null;
           descricao?: string;
@@ -11088,6 +11091,10 @@ export type Database = {
       fn_criar_ordem_compra: {
         Args: { p_cabecalho: Json; p_itens: Json };
         Returns: string;
+      };
+      fn_definir_dados_pagamento_lancamento: {
+        Args: { p_lanc_id: string; p_texto: string };
+        Returns: undefined;
       };
       fn_definir_conta_lancamento: {
         Args: { p_conta_id: string; p_lanc_id: string };
