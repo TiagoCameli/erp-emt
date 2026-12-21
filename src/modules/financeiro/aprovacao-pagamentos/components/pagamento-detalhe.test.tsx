@@ -147,6 +147,7 @@ const PADRAO = {
   podeRevisar: true,
   podeEditarLancamento: true,
   semNota: false,
+  destino: null,
 };
 
 describe("PagamentoDetalheView mostra o pagamento inteiro", () => {
@@ -170,6 +171,54 @@ describe("PagamentoDetalheView mostra o pagamento inteiro", () => {
     // Pela parte numérica: o `getByText` normaliza o espaço não separável que o
     // formatarBRL põe depois do "R$", e comparar com a string crua nunca casa.
     expect(screen.getAllByText(/7\.204,66/).length).toBeGreaterThan(0);
+  });
+
+  it("mostra a chave Pix e a conta para onde vai o dinheiro", () => {
+    render(
+      <PagamentoDetalheView
+        lancamento={lancamento()}
+        parcela={parcela()}
+        {...PADRAO}
+        destino={{
+          pix: "11.222.333/0001-44",
+          conta: "Itaú · Ag 1 · CC 2",
+          origem: "cadastro",
+        }}
+      />,
+    );
+
+    expect(screen.getByText("Pagar em")).toBeInTheDocument();
+    expect(
+      screen.getByText("Pix 11.222.333/0001-44 · Itaú · Ag 1 · CC 2"),
+    ).toBeInTheDocument();
+  });
+
+  it("avisa quando não há Pix nem conta informados", () => {
+    render(
+      <PagamentoDetalheView
+        lancamento={lancamento({ formaPagamentoNome: "PIX" })}
+        parcela={parcela()}
+        {...PADRAO}
+      />,
+    );
+
+    expect(
+      screen.getByText("Pix/conta não informados no cadastro"),
+    ).toBeInTheDocument();
+  });
+
+  it("boleto sem dado bancário não acusa falta de Pix", () => {
+    render(
+      <PagamentoDetalheView
+        lancamento={lancamento()}
+        parcela={parcela()}
+        {...PADRAO}
+      />,
+    );
+
+    expect(
+      screen.queryByText("Pix/conta não informados no cadastro"),
+    ).not.toBeInTheDocument();
   });
 
   it("marca qual das parcelas é a desta tela", () => {

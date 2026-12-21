@@ -1,5 +1,6 @@
 import { idSchema } from "@/lib/id";
 import { formatarBRL, formatarData } from "@/lib/formatadores";
+import { textoDestino } from "@/modules/_shared/destino-pagamento";
 import { rotuloParcela } from "@/modules/financeiro/_shared/formato";
 import type { ParcelaPendente } from "@/modules/financeiro/aprovacao-pagamentos/queries";
 
@@ -85,6 +86,30 @@ function somar(parcelas: ParcelaPendente[]): number {
   return centavos / 100;
 }
 
+/** Boleto paga pelo código de barras: não existe Pix nem conta a mostrar. */
+function ehBoleto(parcela: ParcelaPendente): boolean {
+  return /boleto/i.test(parcela.formaPagamentoNome ?? "");
+}
+
+/**
+ * Para onde vai o dinheiro, em uma linha. Sem destino informado a linha
+ * continua e diz isso: quem aprova pelo WhatsApp precisa saber que vai liberar
+ * sem ver a chave, e não achar que a mensagem esqueceu. Boleto é a exceção,
+ * porque ali o destino é o próprio boleto.
+ *
+ * Null quando a linha não se aplica (boleto sem dado bancário).
+ */
+export function linhaDestino(parcela: ParcelaPendente): string | null {
+  const texto = textoDestino(parcela.destino);
+  if (texto) {
+    const daObservacao =
+      parcela.destino?.origem === "observacao" ? " (da observação)" : "";
+    return `Pagar em: ${texto}${daObservacao}`;
+  }
+  if (ehBoleto(parcela)) return null;
+  return "Pagar em: Pix/conta não informados no cadastro";
+}
+
 /** Bloco de uma parcela só: os campos que decidem a aprovação, um por linha. */
 function corpoDeUma(parcela: ParcelaPendente): string[] {
   const linhas = [
@@ -94,6 +119,11 @@ function corpoDeUma(parcela: ParcelaPendente): string[] {
   if (parcela.dataVencimento) {
     linhas.push(`Vencimento: ${formatarData(parcela.dataVencimento)}`);
   }
+  if (parcela.formaPagamentoNome) {
+    linhas.push(`Forma: ${parcela.formaPagamentoNome}`);
+  }
+  const destino = linhaDestino(parcela);
+  if (destino) linhas.push(destino);
   linhas.push(
     `Lançamento: ${rotuloParcela(
       parcela.lancamentoNumero,
@@ -109,14 +139,20 @@ function corpoDeUma(parcela: ParcelaPendente): string[] {
   return linhas;
 }
 
-/** Uma linha por parcela no lote: fornecedor, valor e vencimento. */
+/**
+ * Uma entrada por parcela no lote: fornecedor, valor e vencimento na primeira
+ * linha, para onde vai o dinheiro na segunda (recuada, para o número da lista
+ * continuar sendo o que separa um pagamento do outro).
+ */
 function linhaDoLote(parcela: ParcelaPendente, indice: number): string {
   const vencimento = parcela.dataVencimento
     ? ` · vence ${formatarData(parcela.dataVencimento)}`
     : "";
-  return `${indice + 1}. ${parcela.fornecedorNome} · ${formatarBRL(
+  const primeira = `${indice + 1}. ${parcela.fornecedorNome} · ${formatarBRL(
     parcela.valor,
   )}${vencimento}`;
+  const destino = linhaDestino(parcela);
+  return destino ? `${primeira}\n   ${destino}` : primeira;
 }
 
 /**

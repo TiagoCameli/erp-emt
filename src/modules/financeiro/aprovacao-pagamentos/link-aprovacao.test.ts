@@ -38,6 +38,7 @@ function parcela(troca: Partial<ParcelaPendente> = {}): ParcelaPendente {
     rateios: [],
     anexos: 0,
     semNota: false,
+    destino: null,
     ...troca,
   };
 }
@@ -167,5 +168,63 @@ describe("mensagemAprovacao de várias parcelas", () => {
 describe("mensagemAprovacao sem parcela", () => {
   it("devolve string vazia em vez de uma mensagem com link para nada", () => {
     expect(mensagemAprovacao([], "https://erp.emt.com")).toBe("");
+  });
+});
+
+describe("mensagemAprovacao: para onde vai o dinheiro", () => {
+  const origem = "https://erp.emt.com";
+
+  it("mostra a chave Pix e a conta do cadastro", () => {
+    const texto = mensagemAprovacao(
+      [
+        parcela({
+          destino: {
+            pix: "11.222.333/0001-44",
+            conta: "Banco do Brasil · Ag 1234 · CC 5678-9",
+            origem: "cadastro",
+          },
+        }),
+      ],
+      origem,
+    );
+    expect(texto).toContain(
+      "Pagar em: Pix 11.222.333/0001-44 · Banco do Brasil · Ag 1234 · CC 5678-9",
+    );
+    expect(texto).toContain("Forma: PIX");
+  });
+
+  it("marca a chave que veio da observação", () => {
+    const texto = mensagemAprovacao(
+      [parcela({ destino: { pix: "68 99939-1370", conta: null, origem: "observacao" } })],
+      origem,
+    );
+    expect(texto).toContain("Pagar em: Pix 68 99939-1370 (da observação)");
+  });
+
+  it("avisa quando ninguém informou Pix nem conta", () => {
+    const texto = mensagemAprovacao([parcela()], origem);
+    expect(texto).toContain("Pix/conta não informados no cadastro");
+  });
+
+  it("boleto sem dado bancário não ganha aviso", () => {
+    const texto = mensagemAprovacao(
+      [parcela({ formaPagamentoNome: "Boleto" })],
+      origem,
+    );
+    expect(texto).not.toContain("Pagar em:");
+    expect(texto).toContain("Forma: Boleto");
+  });
+
+  it("no lote, o destino vai na linha de baixo de cada pagamento", () => {
+    const texto = mensagemAprovacao(
+      [
+        parcela({ destino: { pix: "abc", conta: null, origem: "cadastro" } }),
+        parcela({ id: ID_B, fornecedorNome: "Posto Ipê" }),
+      ],
+      origem,
+    );
+    expect(texto).toContain("Transterra Ltda");
+    expect(texto).toContain("\n   Pagar em: Pix abc\n");
+    expect(texto).toContain("\n   Pagar em: Pix/conta não informados no cadastro");
   });
 });

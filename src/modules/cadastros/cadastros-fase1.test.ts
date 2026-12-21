@@ -33,6 +33,11 @@ const FORNECEDOR_VALIDO = {
   ehTransportadora: true,
   ehDonaDeTanque: true,
   taxaLitroPadrao: "0,30",
+  chavePix: "",
+  banco: "",
+  agencia: "",
+  conta: "",
+  tipoConta: "" as const,
   ativo: true,
 };
 
@@ -135,5 +140,27 @@ describe("localidade", () => {
   it("exige nome e aceita endereço vazio", () => {
     expect(localidadeSchema.safeParse({ nome: "Pedreira Vale do Abunã", endereco: "", ativo: true }).success).toBe(true);
     expect(localidadeSchema.safeParse({ nome: " ", endereco: "", ativo: true }).success).toBe(false);
+  });
+});
+
+describe("dados bancários do fornecedor", () => {
+  it("aceita Pix, conta e tipo de conta", () => {
+    const r = fornecedorSchema.safeParse({
+      ...FORNECEDOR_VALIDO,
+      chavePix: "11.222.333/0001-44",
+      banco: "Banco do Brasil",
+      agencia: "1234-5",
+      conta: "67890-1",
+      tipoConta: "corrente",
+    });
+    expect(r.success).toBe(true);
+  });
+
+  it("recusa tipo de conta fora do check do banco", () => {
+    const r = fornecedorSchema.safeParse({
+      ...FORNECEDOR_VALIDO,
+      tipoConta: "salario",
+    });
+    expect(r.success).toBe(false);
   });
 });

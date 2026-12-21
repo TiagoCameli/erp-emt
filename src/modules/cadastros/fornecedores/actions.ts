@@ -47,6 +47,11 @@ function paraLinha(dados: z.output<typeof fornecedorSchema>) {
     eh_transportadora: dados.ehTransportadora,
     eh_dona_de_tanque: dados.ehDonaDeTanque,
     taxa_litro_padrao: taxaLitroParaNumero(dados.taxaLitroPadrao),
+    chave_pix: ouNull(dados.chavePix),
+    banco: ouNull(dados.banco),
+    agencia: ouNull(dados.agencia),
+    conta: ouNull(dados.conta),
+    tipo_conta: dados.tipoConta === "" ? null : dados.tipoConta,
     ativo: dados.ativo,
   };
 }
@@ -237,6 +242,10 @@ export async function importar(
       telefone: dados.telefone ?? null,
       cidade: dados.cidade ?? null,
       uf: dados.uf ?? null,
+      chave_pix: dados.chavePix ?? null,
+      banco: dados.banco ?? null,
+      agencia: dados.agencia ?? null,
+      conta: dados.conta ?? null,
       ativo: true,
     };
   });

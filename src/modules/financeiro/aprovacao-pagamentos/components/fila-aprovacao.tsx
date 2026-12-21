@@ -83,7 +83,9 @@ import { filtrarFacetado, juntarSelecao, selecaoMulti } from "@/modules/_shared/
 import { rotuloParcela } from "@/modules/financeiro/_shared/formato";
 import { cn } from "@/lib/utils";
 import { useTelaCelular } from "@/lib/use-tela-celular";
+import { textoDestino } from "@/modules/_shared/destino-pagamento";
 import { AprovarDialog } from "./aprovar-dialog";
+import { DestinoPagamentoTexto } from "./destino-pagamento";
 import { FilaCelular } from "./fila-celular";
 import { useFiltroSessao } from "@/components/canonicos/use-filtro-sessao";
 
@@ -361,6 +363,7 @@ export function FilaAprovacao({
                   parcela.categoriaNome,
                   parcela.formaPagamentoNome,
                   parcela.contaBancariaNome,
+                  textoDestino(parcela.destino),
                   parcela.rateios.map((rateio) => rateio.nome),
                   { valor: parcela.valor },
                   { data: parcela.dataVencimento },
@@ -798,6 +801,21 @@ export function FilaAprovacao({
               na aprovação
             </span>
           ),
+      },
+      {
+        // Visível por padrão: é para onde vai o dinheiro, e quem aprova confere
+        // a chave junto com o valor (pedido do Tiago, 21/12/2026).
+        id: "destino",
+        accessorFn: (parcela) => textoDestino(parcela.destino) ?? "",
+        header: "Pagar em",
+        size: 240,
+        meta: { rotulo: "Pagar em (Pix ou conta)" },
+        cell: ({ row }) => (
+          <DestinoPagamentoTexto
+            destino={row.original.destino}
+            formaPagamentoNome={row.original.formaPagamentoNome}
+          />
+        ),
       },
       {
         accessorKey: "formaPagamentoNome",

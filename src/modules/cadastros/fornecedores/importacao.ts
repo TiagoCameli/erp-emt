@@ -10,6 +10,10 @@ export interface FornecedorImportacao {
   telefone: string | null;
   cidade: string | null;
   uf: string | null;
+  chavePix: string | null;
+  banco: string | null;
+  agencia: string | null;
+  conta: string | null;
 }
 
 function textoOuNull(valor: unknown): string | null {
@@ -81,5 +85,29 @@ export const COLUNAS_FORNECEDOR: ColunaImportacao<FornecedorImportacao>[] = [
       valor === null || String(valor).length === 2
         ? null
         : "UF deve ter 2 letras",
+  },
+  {
+    chave: "chavePix",
+    rotulo: "Chave Pix",
+    exemplo: "00.000.000/0001-00",
+    transformar: textoOuNull,
+  },
+  {
+    chave: "banco",
+    rotulo: "Banco",
+    exemplo: "Banco do Brasil",
+    transformar: textoOuNull,
+  },
+  {
+    chave: "agencia",
+    rotulo: "Agencia",
+    exemplo: "1234-5",
+    transformar: textoOuNull,
+  },
+  {
+    chave: "conta",
+    rotulo: "Conta",
+    exemplo: "67890-1",
+    transformar: textoOuNull,
   },
 ];

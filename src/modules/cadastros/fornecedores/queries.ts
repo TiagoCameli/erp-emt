@@ -1,7 +1,10 @@
 import "server-only";
 
 import { createClient } from "@/lib/supabase/server";
-import type { TipoFornecedor } from "@/modules/cadastros/fornecedores/schemas";
+import type {
+  TipoConta,
+  TipoFornecedor,
+} from "@/modules/cadastros/fornecedores/schemas";
 
 /** Linha da listagem de fornecedores. Sem FK de saída, nada a resolver. */
 export interface FornecedorLista {
@@ -20,11 +23,20 @@ export interface FornecedorLista {
   ehTransportadora: boolean;
   ehDonaDeTanque: boolean;
   taxaLitroPadrao: number | null;
+  chavePix: string | null;
+  banco: string | null;
+  agencia: string | null;
+  conta: string | null;
+  tipoConta: TipoConta | null;
   ativo: boolean;
 }
 
 function normalizarTipo(valor: string): TipoFornecedor {
   return valor === "pf" ? "pf" : "pj";
+}
+
+function normalizarTipoConta(valor: string | null): TipoConta | null {
+  return valor === "corrente" || valor === "poupanca" ? valor : null;
 }
 
 /** Lista todos os fornecedores ordenados pela razão social. */
@@ -34,7 +46,7 @@ export async function listar(): Promise<FornecedorLista[]> {
   const { data, error } = await supabase
     .from("fornecedores")
     .select(
-      "id, tipo, razao_social, nome_fantasia, cnpj_cpf, inscricao_estadual, email, telefone, cidade, uf, endereco, observacoes, eh_transportadora, eh_dona_de_tanque, taxa_litro_padrao, ativo",
+      "id, tipo, razao_social, nome_fantasia, cnpj_cpf, inscricao_estadual, email, telefone, cidade, uf, endereco, observacoes, eh_transportadora, eh_dona_de_tanque, taxa_litro_padrao, chave_pix, banco, agencia, conta, tipo_conta, ativo",
     )
     .order("razao_social");
 
@@ -58,6 +70,11 @@ export async function listar(): Promise<FornecedorLista[]> {
     ehTransportadora: fornecedor.eh_transportadora,
     ehDonaDeTanque: fornecedor.eh_dona_de_tanque,
     taxaLitroPadrao: fornecedor.taxa_litro_padrao,
+    chavePix: fornecedor.chave_pix,
+    banco: fornecedor.banco,
+    agencia: fornecedor.agencia,
+    conta: fornecedor.conta,
+    tipoConta: normalizarTipoConta(fornecedor.tipo_conta),
     ativo: fornecedor.ativo,
   }));
 }

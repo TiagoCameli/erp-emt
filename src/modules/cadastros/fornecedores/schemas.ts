@@ -14,6 +14,15 @@ export function taxaLitroParaNumero(texto: string): number | null {
   return normalizado === null ? null : Number(normalizado.replace(",", "."));
 }
 
+/** Tipo da conta bancária, o mesmo check do banco em fornecedores e colaboradores. */
+export const TIPOS_CONTA = ["corrente", "poupanca"] as const;
+export type TipoConta = (typeof TIPOS_CONTA)[number];
+
+export const ROTULO_TIPO_CONTA: Record<TipoConta, string> = {
+  corrente: "Corrente",
+  poupanca: "Poupança",
+};
+
 /** Tipos de fornecedor: pessoa física ou jurídica. */
 export const TIPOS_FORNECEDOR = ["pf", "pj"] as const;
 export type TipoFornecedor = (typeof TIPOS_FORNECEDOR)[number];
@@ -92,6 +101,15 @@ export const fornecedorSchema = z.object({
     .refine((valor) => valor === "" || taxaLitroParaNumero(valor) !== null, {
       error: `Informe a taxa em R$ por litro, com até ${CASAS_TAXA} casas decimais`,
     }),
+  // Dados bancários (21/12/2026): é o que a aprovação de pagamento mostra como
+  // destino do dinheiro. Mesmos campos do colaborador.
+  chavePix: z.string().trim().max(255, { error: "Use no máximo 255 caracteres" }),
+  banco: z.string().trim().max(255, { error: "Use no máximo 255 caracteres" }),
+  agencia: z.string().trim().max(255, { error: "Use no máximo 255 caracteres" }),
+  conta: z.string().trim().max(255, { error: "Use no máximo 255 caracteres" }),
+  tipoConta: z.union([z.literal(""), z.enum(TIPOS_CONTA)], {
+    error: "Tipo de conta inválido",
+  }),
   ativo: z.boolean(),
 });
 
