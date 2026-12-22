@@ -106,7 +106,7 @@ function lista(e){cor(e);$('tSub').textContent='Checklist diário e leitura';$('
 function form(eq){cor(eq.e);$('tSub').textContent='Checklist diário e leitura';
   const itens=(MOD[eq.m]||MOD.ger).map(x=>Array.isArray(x)?{t:x[0],b:1}:{t:x,b:0});
   F={eq,itens,r:{},obs:{},fotos:{},leit:'',sit:'op',def:'',dfotos:[],nome:ls.get('ck_nome')||''};
-  let h='<div class="card eqh"><div class="pat">'+esc(eq.p||'s/ código')+'</div><div class="nm">'+esc(eq.n)+'</div>'+(eq.pl?'<span class="pl">'+esc(eq.pl)+'</span>':'')+'</div>'+
+  let h='<div class="card eqh"><div class="pat">'+esc(eq.p||'s/ código')+'</div><div class="nm">'+esc(eq.n)+'</div>'+(eq.pl?'<span class="pl">'+esc(eq.pl)+'</span>':'')+'<p class="hint" id="gpsSt" style="margin:10px 0 0">📍 Buscando a localização…</p></div>'+
    '<div class="card"><label class="l" for="fNome">Seu nome</label><input id="fNome" autocomplete="name" value="'+esc(F.nome)+'" placeholder="Quem está preenchendo">'+
    '<div style="margin-top:14px"><span class="l" style="display:block;font-size:13px;color:var(--mu);margin-bottom:6px">A máquina está</span><div class="seg"><button type="button" data-sit="op" aria-pressed="true">Operando</button><button type="button" class="par" data-sit="par" aria-pressed="false">Parada</button></div></div>'+
    (eq.c?'<div style="margin-top:14px"><label class="l" for="fLeit">'+(eq.c==='h'?'Horímetro agora (h)':'Odômetro agora (km)')+'</label><input id="fLeit" class="big" inputmode="decimal" placeholder="0,0" autocomplete="off"><label class="addf" style="margin-top:8px">📷 Foto do painel (opcional)<input type="file" accept="image/*" capture="environment" data-ft="painel"></label><div class="fotos" id="fp_painel"></div></div>':'')+'</div>'+
@@ -122,7 +122,20 @@ function form(eq){cor(eq.e);$('tSub').textContent='Checklist diário e leitura';
   document.querySelectorAll('.opt button').forEach(b=>b.addEventListener('click',()=>marcar(+b.dataset.i,b.dataset.v)));
   $('tudoOk').addEventListener('click',()=>itens.forEach((_,i)=>{if(!F.r[i])marcar(i,'ok')}));
   itens.forEach((_,i)=>$('ob'+i).addEventListener('input',e=>F.obs[i]=e.target.value));
-  document.querySelectorAll('input[data-ft]').forEach(inp=>inp.addEventListener('change',async()=>{const k=inp.dataset.ft;for(const f of inp.files){const b=await reduzir(f);(F.fotos[k]||(F.fotos[k]=[])).push(b)}inp.value='';mostraFotos(k)}))}
+  document.querySelectorAll('input[data-ft]').forEach(inp=>inp.addEventListener('change',async()=>{const k=inp.dataset.ft;for(const f of inp.files){const b=await reduzir(f);(F.fotos[k]||(F.fotos[k]=[])).push(b)}inp.value='';mostraFotos(k)}));gps()}
+
+// Local de quem preenche, pelo GPS do celular. O GPS funciona sem internet; sem
+// permissão ou sem sinal de satélite a mensagem sai dizendo que não houve local.
+function gps(){F.gps=null;const st=$('gpsSt');
+  if(!navigator.geolocation){st.textContent='📍 Este celular não informa a localização.';return}
+  const eq=F.eq;
+  navigator.geolocation.getCurrentPosition(p=>{if(F.eq!==eq)return;
+    F.gps={la:p.coords.latitude,lo:p.coords.longitude,pr:Math.round(p.coords.accuracy)};
+    st.textContent='📍 Localização registrada (precisão de '+F.gps.pr+' m)'},
+   e=>{if(F.eq!==eq)return;F.gps={erro:e.code===1?'negada':'indisponível'};
+    st.innerHTML=e.code===1?'📍 Localização bloqueada. Libere a localização para este site nos ajustes do navegador e abra de novo.':'📍 Não achou o GPS agora. <button type="button" id="gpsDn" style="border:0;background:none;color:var(--c);font-weight:600;text-decoration:underline;padding:0">Tentar de novo</button>';
+    const b=$('gpsDn');if(b)b.onclick=()=>{st.textContent='📍 Buscando a localização…';gps()}},
+   {enableHighAccuracy:true,timeout:30000,maximumAge:120000})}
 
 function marcar(i,v){F.r[i]=v;document.querySelectorAll('.opt button[data-i="'+i+'"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
   $('det'+i).hidden=v==='ok';
@@ -147,15 +160,23 @@ function validar(){const er=[];const eq=F.eq;
 
 function texto(){const eq=F.eq,d=new Date();const dt=pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()+' '+pad(d.getHours())+':'+pad(d.getMinutes());
   const v=num(F.leit);const nok=F.itens.map((it,i)=>[it,i]).filter(([_,i])=>F.r[i]!=='ok');
-  let t='🔧 *CHECKLIST '+(eq.e==='emt'?'EMT':'AMAZÔNIA')+'* · *'+(eq.p||'s/ código')+'*\n'+eq.n+(eq.pl?' · '+eq.pl:'')+'\n';
-  t+='📅 '+dt+'\n👷 '+F.nome.trim()+'\n';
-  t+=(F.sit==='par'?'🔴 *MÁQUINA PARADA*':'🟢 Operando')+'\n';
+  const nV=nok.filter(([_,i])=>F.r[i]==='vm').length,nA=nok.length-nV,nOk=F.itens.length-nok.length;
+  const nf=Object.values(F.fotos).reduce((a,l)=>a+l.length,0);
+  let t='🔧 *CHECKLIST DIÁRIO · '+EMP[eq.e].nome.toUpperCase()+'*\n━━━━━━━━━━━━━━\n';
+  t+='🚜 *'+(eq.p||'s/ código')+'* · '+eq.n+'\n';
+  if(eq.pl)t+='🔖 Placa: '+eq.pl+'\n';
+  t+='📅 '+dt.replace(' ',' às ')+'\n👷 Responsável: '+F.nome.trim()+'\n';
+  t+=(F.sit==='par'?'🔴 Situação: *MÁQUINA PARADA*':'🟢 Situação: *Operando*')+'\n';
   if(eq.c)t+='⏱️ '+(eq.c==='h'?'Horímetro':'Odômetro')+': *'+fL(v)+' '+(eq.c==='h'?'h':'km')+'*\n';
-  t+='\n';
-  if(!nok.length)t+='✅ Todos os '+F.itens.length+' itens OK\n';
-  else{for(const [it,i] of nok)t+=(F.r[i]==='vm'?'🔴 *Problema*: ':'🟡 Atenção: ')+it.t+((F.obs[i]||'').trim()?' · '+F.obs[i].trim():'')+'\n';
-    t+='✅ '+(F.itens.length-nok.length)+' itens OK\n'}
-  if(F.def.trim())t+='\n📝 '+F.def.trim()+'\n';
+  if(F.gps&&F.gps.la!=null)t+='📍 Local: https://maps.google.com/?q='+F.gps.la.toFixed(6)+','+F.gps.lo.toFixed(6)+' (±'+F.gps.pr+' m)\n';
+  else t+='📍 Local: '+(F.gps&&F.gps.erro==='negada'?'localização não autorizada no celular':'GPS sem sinal no envio')+'\n';
+  if(nf)t+='📷 Fotos: '+nf+'\n';
+  t+='\n📊 *RESUMO*: ✅ '+nOk+' OK · 🟡 '+nA+' atenção · 🔴 '+nV+' problema\n';
+  t+='\n📋 *ITENS VERIFICADOS*\n';
+  F.itens.forEach((it,i)=>{const r=F.r[i],o=(F.obs[i]||'').trim();
+    t+=(r==='vm'?'🔴 *'+it.t+'*':r==='am'?'🟡 *'+it.t+'*':'✅ '+it.t)+(r!=='ok'&&it.b?' (segurança)':'')+(o?' · _'+o+'_':'')+'\n'});
+  if(F.def.trim())t+='\n📝 *Observações*: '+F.def.trim()+'\n';
+  if(F.sit==='par'||nV)t+='\n⚠️ *Precisa de atendimento da manutenção*'+(nok.some(([it,i])=>it.b&&F.r[i]==='vm')?': problema em item de segurança, avaliar parada da máquina':'')+'\n';
   const cod=['CK1',eq.e,eq.i,d.toISOString().slice(0,16),eq.c?(isNaN(v)?'':String(v)):'',eq.c||'',F.sit,nok.map(([_,i])=>i+(F.r[i]==='vm'?'V':'A')).join('.')].join('|');
   t+='\n```'+cod+'```';
   return t}
@@ -177,6 +198,8 @@ function enviado(t,nf,semFotos){const d=$('dlg');
   $('dNovo').onclick=()=>{d.close();lista(F.eq.e);scrollTo(0,0)};$('dFe').onclick=()=>d.close()}
 
 route();
+// Guarda o formulário no celular para o QR abrir sem sinal depois (public/sw-checklist.js).
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('/sw-checklist.js',{scope:'/checklist'}).catch(()=>{});
 </script>
 </body>
 </html>
