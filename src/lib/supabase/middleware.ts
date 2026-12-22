@@ -17,6 +17,9 @@ import { PARAM_DESTINO } from "@/modules/auth/destino";
  * permissão por conta própria. `/sw-campo.js` e `/campo.webmanifest` são o service
  * worker e o manifesto das telas de campo: o navegador os busca sem cookie de sessão
  * garantido, e redirecionados eles quebram a atualização do worker.
+ *
+ * `/checklist` é o formulário estático do QR das máquinas (public/checklist.html):
+ * quem preenche não tem conta e a página não toca no banco.
  */
 const ROTAS_PUBLICAS = [
   "/login",
@@ -26,6 +29,7 @@ const ROTAS_PUBLICAS = [
   "/api/campo/",
   "/sw-campo.js",
   "/campo.webmanifest",
+  "/checklist",
 ];
 
 /**
