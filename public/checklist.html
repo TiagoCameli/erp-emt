@@ -97,6 +97,7 @@ Object.assign(MOD,{
  daf:DAF.concat(REB)
 });
 for(const k of ['cacamba','munck','pipa','espargidor','betoneira'])MOD['mb_'+k]=MB.concat(IMP[k]);
+MOD.daf_plataforma=DAF.concat([['Implemento: plataforma roll-on, travas e cilindros sem vazamento',1]]);
 MOD.mb_cavalo=MB.concat([['Folga do engate da quinta roda',1]],REB);MOD.mb=MB;
 for(const k of ['pipa','betoneira','meloza'])MOD['ford_'+k]=FORD.concat(IMP[k]);
 const FONTE={pc200:'Komatsu PC200-10M0, manual de operação PEN01607-00 (inspeção visual e verificações antes da partida)',cat416e:'Caterpillar 416E, manual de operação SPBU7970 (a cada 10 horas ou diariamente)',catcp56:'Caterpillar CP56, manual KEBU7543 (a cada 10 horas ou diariamente)',bobs450:'Bobcat S450, manual de operação (a cada 10 horas, antes de dar partida)',af4500:'Ciber AF4500 série CP45, manual 2600620 (verificações antes de ligar e itens diários)',daf:'DAF XF, manual do proprietário (verificações diárias do motorista)',mb:'Mercedes-Benz, manual de manutenção (inspeção diária)',ford:'Ford Cargo, manual de operação (verificações diárias e ao conduzir)'};
