@@ -147,15 +147,21 @@ function validar(){const er=[];const eq=F.eq;
 
 function texto(){const eq=F.eq,d=new Date();const dt=pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()+' '+pad(d.getHours())+':'+pad(d.getMinutes());
   const v=num(F.leit);const nok=F.itens.map((it,i)=>[it,i]).filter(([_,i])=>F.r[i]!=='ok');
-  let t='🔧 *CHECKLIST '+(eq.e==='emt'?'EMT':'AMAZÔNIA')+'* · *'+(eq.p||'s/ código')+'*\n'+eq.n+(eq.pl?' · '+eq.pl:'')+'\n';
-  t+='📅 '+dt+'\n👷 '+F.nome.trim()+'\n';
-  t+=(F.sit==='par'?'🔴 *MÁQUINA PARADA*':'🟢 Operando')+'\n';
+  const nV=nok.filter(([_,i])=>F.r[i]==='vm').length,nA=nok.length-nV,nOk=F.itens.length-nok.length;
+  const nf=Object.values(F.fotos).reduce((a,l)=>a+l.length,0);
+  let t='🔧 *CHECKLIST DIÁRIO · '+EMP[eq.e].nome.toUpperCase()+'*\n━━━━━━━━━━━━━━\n';
+  t+='🚜 *'+(eq.p||'s/ código')+'* · '+eq.n+'\n';
+  if(eq.pl)t+='🔖 Placa: '+eq.pl+'\n';
+  t+='📅 '+dt.replace(' ',' às ')+'\n👷 Responsável: '+F.nome.trim()+'\n';
+  t+=(F.sit==='par'?'🔴 Situação: *MÁQUINA PARADA*':'🟢 Situação: *Operando*')+'\n';
   if(eq.c)t+='⏱️ '+(eq.c==='h'?'Horímetro':'Odômetro')+': *'+fL(v)+' '+(eq.c==='h'?'h':'km')+'*\n';
-  t+='\n';
-  if(!nok.length)t+='✅ Todos os '+F.itens.length+' itens OK\n';
-  else{for(const [it,i] of nok)t+=(F.r[i]==='vm'?'🔴 *Problema*: ':'🟡 Atenção: ')+it.t+((F.obs[i]||'').trim()?' · '+F.obs[i].trim():'')+'\n';
-    t+='✅ '+(F.itens.length-nok.length)+' itens OK\n'}
-  if(F.def.trim())t+='\n📝 '+F.def.trim()+'\n';
+  if(nf)t+='📷 Fotos: '+nf+'\n';
+  t+='\n📊 *RESUMO*: ✅ '+nOk+' OK · 🟡 '+nA+' atenção · 🔴 '+nV+' problema\n';
+  t+='\n📋 *ITENS VERIFICADOS*\n';
+  F.itens.forEach((it,i)=>{const r=F.r[i],o=(F.obs[i]||'').trim();
+    t+=(r==='vm'?'🔴 *'+it.t+'*':r==='am'?'🟡 *'+it.t+'*':'✅ '+it.t)+(r!=='ok'&&it.b?' (segurança)':'')+(o?' · _'+o+'_':'')+'\n'});
+  if(F.def.trim())t+='\n📝 *Observações*: '+F.def.trim()+'\n';
+  if(F.sit==='par'||nV)t+='\n⚠️ *Precisa de atendimento da manutenção*'+(nok.some(([it,i])=>it.b&&F.r[i]==='vm')?': problema em item de segurança, avaliar parada da máquina':'')+'\n';
   const cod=['CK1',eq.e,eq.i,d.toISOString().slice(0,16),eq.c?(isNaN(v)?'':String(v)):'',eq.c||'',F.sit,nok.map(([_,i])=>i+(F.r[i]==='vm'?'V':'A')).join('.')].join('|');
   t+='\n```'+cod+'```';
   return t}
