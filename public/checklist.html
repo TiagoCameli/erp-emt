@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070b09">
+<title>Checklist da máquina</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070b09;--p:#0d1411;--p2:#121b17;--ln:#1f2c26;--ln2:#2a3b33;--ink:#e8f1ec;--mu:#8ea197;--g:#00c472;--am:#f0b429;--rd:#ff5a47;--c:var(--am)}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;padding-bottom:110px}
+h1,h2,h3,.sg{font-family:"Space Grotesk",Inter,sans-serif;margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:5;background:#070b09f2;border-bottom:1px solid var(--ln);padding:12px 16px calc(12px);display:flex;align-items:center;gap:12px;backdrop-filter:blur(8px)}
+.top .dot{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 12px var(--c)}
+.top b{font:600 15px "Space Grotesk",sans-serif}.top span{color:var(--mu);font-size:13px}
+main{max-width:620px;margin:0 auto;padding:16px}
+.card{background:var(--p);border:1px solid var(--ln);border-radius:14px;padding:16px;margin-bottom:14px}
+.eqh .pat{font:700 34px/1 "Space Grotesk",sans-serif;color:var(--c);letter-spacing:.02em}
+.eqh .nm{font-size:17px;margin-top:6px}.eqh .pl{display:inline-block;margin-top:8px;border:1px solid var(--ln2);border-radius:6px;padding:2px 8px;font:600 13px "Space Grotesk",sans-serif;color:var(--mu)}
+label.l{display:block;font-size:13px;color:var(--mu);margin:0 0 6px}
+input[type=text],input[type=number],input:not([type]),textarea,select{width:100%;min-height:52px;background:var(--bg);border:1px solid var(--ln2);border-radius:10px;padding:12px 14px;font-size:17px}
+textarea{min-height:80px;resize:vertical}
+.big{font:700 28px "Space Grotesk",sans-serif!important;text-align:right;font-variant-numeric:tabular-nums}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button,.opt button{min-height:52px;border-radius:10px;border:1px solid var(--ln2);background:var(--p2);font-weight:600;cursor:pointer}
+.seg button[aria-pressed=true]{background:#0f3b27;border-color:var(--g);color:#7ff0b8}
+.seg button.par[aria-pressed=true]{background:#3a1410;border-color:var(--rd);color:#ffb3a9}
+.it{border-top:1px solid var(--ln);padding:14px 0}.it:first-of-type{border:0;padding-top:4px}
+.it .t{font-weight:600;margin-bottom:10px;display:flex;gap:8px;align-items:baseline}
+.it .t small{font-weight:500;color:var(--rd);font-size:11.5px;border:1px solid #5a2620;border-radius:5px;padding:0 5px}
+.opt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.opt button[data-v=ok][aria-pressed=true]{background:#0f3b27;border-color:var(--g);color:#7ff0b8}
+.opt button[data-v=am][aria-pressed=true]{background:#3a2c08;border-color:var(--am);color:#ffd77a}
+.opt button[data-v=vm][aria-pressed=true]{background:#3a1410;border-color:var(--rd);color:#ffb3a9}
+.det{margin-top:10px;display:grid;gap:8px}.det[hidden],[hidden]{display:none!important}
+.fotos{display:flex;gap:8px;flex-wrap:wrap}.fotos img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--ln2)}
+.addf{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border:1px dashed var(--ln2);border-radius:10px;color:var(--mu);cursor:pointer;font-weight:600}
+.addf input{display:none}
+.tudo{width:100%;min-height:48px;margin:2px 0 6px;border-radius:10px;border:1px solid var(--ln2);background:transparent;color:#7ff0b8;font-weight:600;cursor:pointer}
+.foot{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#070b09f5;border-top:1px solid var(--ln);padding:12px 16px calc(12px + env(safe-area-inset-bottom));backdrop-filter:blur(8px)}
+.foot .in{max-width:620px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.foot .res{flex:1;font-size:13px;color:var(--mu)}.foot .res b{color:var(--ink)}
+.env{min-height:56px;padding:0 22px;border:0;border-radius:12px;background:#25d366;color:#04210f;font:700 17px "Space Grotesk",sans-serif;display:flex;align-items:center;gap:10px;cursor:pointer}
+.env svg{width:22px;height:22px}
+.err{color:#ffb3a9;font-size:13.5px;margin-top:8px}
+.hint{color:var(--mu);font-size:13px;margin:8px 0 0}
+.list a{display:flex;gap:12px;align-items:center;padding:14px 4px;border-bottom:1px solid var(--ln);color:inherit;text-decoration:none}
+.list a b{font:700 17px "Space Grotesk",sans-serif;color:var(--c);min-width:78px}
+.list a span{color:var(--mu);font-size:14px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.tabs a{min-height:46px;display:flex;align-items:center;justify-content:center;border:1px solid var(--ln2);border-radius:10px;color:var(--mu);text-decoration:none;font-weight:600}
+.tabs a[aria-current=page]{color:var(--ink);border-color:var(--c);background:var(--p2)}
+dialog{background:var(--p);color:var(--ink);border:1px solid var(--ln2);border-radius:16px;padding:20px;width:min(92vw,460px)}
+dialog::backdrop{background:#000a}
+dialog pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:12px;font:13px/1.45 ui-monospace,Menlo,monospace;max-height:40vh;overflow:auto}
+dialog .bt{display:grid;gap:8px;margin-top:12px}dialog .bt button{min-height:50px;border-radius:10px;border:1px solid var(--ln2);background:var(--p2);font-weight:600;cursor:pointer}
+:focus-visible{outline:3px solid #5fe3a8;outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="top"><i class="dot"></i><div><b id="tEmp">Manutenção da frota</b><br><span id="tSub">Checklist e leitura</span></div></div>
+<main id="app"></main>
+<div class="foot" id="foot" hidden><div class="in"><div class="res" id="res"></div><button class="env" id="env" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3Z"/></svg>Enviar</button></div></div>
+<dialog id="dlg"></dialog>
+<script>
+'use strict';
+const EMP={emt:{nome:'EMT Construtora',grupo:'Manutenção Frota EMT',cor:'#f0b429'},amz:{nome:'Amazônia Agroindústria',grupo:'Manutenção Frota Amazônia',cor:'#00c472'}};
+// Modelos iniciais de checklist diário (itens de inspeção visual do dia; ajustáveis pelos manuais). b = bloqueante: "Problema" propõe parar a máquina.
+const MOD={
+ cam:['Nível de óleo do motor','Água do radiador','Vazamentos (óleo, água, ar, diesel)',['Freios e pressão de ar',1],['Direção',1],'Pneus (calibragem, cortes, sulco)','Luzes, setas e luz de ré','Buzina e alarme de ré','Retrovisores e para-brisa',['Cinto de segurança',1],'Extintor (lacre e validade)','Tacógrafo funcionando','Implemento (caçamba, tanque, munck, betoneira) sem trinca ou vazamento'],
+ leve:['Nível de óleo do motor','Água do radiador','Pneus e estepe',['Freios',1],'Luzes e setas','Buzina','Retrovisores e para-brisa',['Cinto de segurança',1],'Documento no veículo','Lataria e avarias'],
+ moto:['Nível de óleo do motor','Pneus',['Freios',1],'Luzes e setas','Buzina','Retrovisores','Corrente e relação',['Capacete',1],'Documento na moto'],
+ esc:['Nível de óleo do motor','Nível de óleo hidráulico','Água do radiador','Vazamentos em mangueiras e cilindros','Lubrificação (graxa) dos pinos','Esteira ou pneus','Caçamba, dentes e engate','Luzes, buzina e alarme',['Cinto de segurança e cabine (vidros, ROPS)',1],'Extintor','Painel sem alarme aceso'],
+ rolo:['Nível de óleo do motor','Nível de óleo hidráulico','Água do radiador','Vazamentos','Vibração funcionando','Raspadores do cilindro ou pneus','Aspersão de água',['Freio de estacionamento',1],'Luzes e alarme de ré',['Cinto de segurança e ROPS',1],'Extintor'],
+ pes:['Nível de óleo do motor','Nível de óleo hidráulico','Óleo da transmissão','Água do radiador','Vazamentos','Lubrificação (graxa) dos pinos','Pneus ou esteira','Lâmina, caçamba ou mesa e bordas cortantes',['Freios',1],'Luzes e alarme de ré',['Cinto de segurança e ROPS',1],'Extintor'],
+ agro:['Nível de óleo do motor','Óleo hidráulico e da transmissão','Água do radiador','Vazamentos','Lubrificação (graxa)','Pneus ou esteira',['Freios',1],'Luzes e buzina','Alarme de ré',['Cinto de segurança e estrutura de proteção (ROPS)',1],['Proteções de partes móveis (cardã, TDP, correias)',1],'Extintor'],
+ imp:['Pneus (calibragem, cortes, sulco)','Luzes e sinalização',['Engate, quinta roda e pino rei',1],['Freios e ar',1],'Estrutura e caçamba sem trinca','Para-lamas e para-barros'],
+ ger:['Nível de óleo do motor','Vazamentos','Água do radiador','Lubrificação','Funcionamento geral','Proteções e segurança','Extintor']
+};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const num=s=>{s=String(s||'').trim();if(!s)return NaN;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');return Number(s)};
+const fL=v=>Number(v).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+let F=null;
+
+// A página não guarda a frota: o QR de cada máquina leva os dados dela no endereço
+// (#e=emt&i=<id>&p=<patrimônio>&n=<nome>&pl=<placa>&c=h|km&m=<modelo do checklist>).
+function route(){const h=location.hash.slice(1);
+  if(h.includes('=')){const q=new URLSearchParams(h),e=q.get('e');
+    const eq={e:EMP[e]?e:'emt',i:q.get('i')||q.get('p')||'',p:q.get('p')||'',n:q.get('n')||'',pl:q.get('pl')||'',c:['h','km'].includes(q.get('c'))?q.get('c'):'',m:MOD[q.get('m')]?q.get('m'):'ger'};
+    if(eq.i&&eq.n)return form(eq)}
+  lista(h==='amz'?'amz':'emt')}
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+
+function cor(e){document.documentElement.style.setProperty('--c',EMP[e].cor);$('tEmp').textContent=EMP[e].nome}
+
+function lista(e){cor(e);$('tSub').textContent='Checklist diário e leitura';$('foot').hidden=true;
+  $('app').innerHTML='<div class="card"><p><b>Escaneie o QR code colado na máquina.</b></p><p class="hint">O formulário abre direto com os dados dela. Se o QR estiver danificado, avise a manutenção.</p></div>'}
+
+function form(eq){cor(eq.e);$('tSub').textContent='Checklist diário e leitura';
+  const itens=(MOD[eq.m]||MOD.ger).map(x=>Array.isArray(x)?{t:x[0],b:1}:{t:x,b:0});
+  F={eq,itens,r:{},obs:{},fotos:{},leit:'',sit:'op',def:'',dfotos:[],nome:ls.get('ck_nome')||''};
+  let h='<div class="card eqh"><div class="pat">'+esc(eq.p||'s/ código')+'</div><div class="nm">'+esc(eq.n)+'</div>'+(eq.pl?'<span class="pl">'+esc(eq.pl)+'</span>':'')+'</div>'+
+   '<div class="card"><label class="l" for="fNome">Seu nome</label><input id="fNome" autocomplete="name" value="'+esc(F.nome)+'" placeholder="Quem está preenchendo">'+
+   '<div style="margin-top:14px"><span class="l" style="display:block;font-size:13px;color:var(--mu);margin-bottom:6px">A máquina está</span><div class="seg"><button type="button" data-sit="op" aria-pressed="true">Operando</button><button type="button" class="par" data-sit="par" aria-pressed="false">Parada</button></div></div>'+
+   (eq.c?'<div style="margin-top:14px"><label class="l" for="fLeit">'+(eq.c==='h'?'Horímetro agora (h)':'Odômetro agora (km)')+'</label><input id="fLeit" class="big" inputmode="decimal" placeholder="0,0" autocomplete="off"><label class="addf" style="margin-top:8px">📷 Foto do painel (opcional)<input type="file" accept="image/*" capture="environment" data-ft="painel"></label><div class="fotos" id="fp_painel"></div></div>':'')+'</div>'+
+   '<div class="card"><h3 style="font-size:18px;margin-bottom:4px">Checklist do dia</h3><p class="hint" style="margin:0 0 10px">Atenção pede foto ou comentário. Problema pede foto.</p><button type="button" class="tudo" id="tudoOk">Marcar todos como OK</button>'+
+   itens.map((it,i)=>'<div class="it" id="it'+i+'"><div class="t">'+esc(it.t)+(it.b?' <small>segurança</small>':'')+'</div><div class="opt" role="group" aria-label="'+esc(it.t)+'"><button type="button" data-i="'+i+'" data-v="ok" aria-pressed="false">OK</button><button type="button" data-i="'+i+'" data-v="am" aria-pressed="false">Atenção</button><button type="button" data-i="'+i+'" data-v="vm" aria-pressed="false">Problema</button></div><div class="det" id="det'+i+'" hidden><input id="ob'+i+'" placeholder="O que está acontecendo?"><label class="addf">📷 Tirar foto<input type="file" accept="image/*" capture="environment" data-ft="'+i+'"></label><div class="fotos" id="fp_'+i+'"></div></div></div>').join('')+'</div>'+
+   '<div class="card"><label class="l" for="fDef">Outro defeito ou observação (opcional)</label><textarea id="fDef" placeholder="Ex.: barulho no rolamento da roda dianteira"></textarea><label class="addf" style="margin-top:8px">📷 Foto<input type="file" accept="image/*" capture="environment" data-ft="def"></label><div class="fotos" id="fp_def"></div></div>'+
+   '<p class="hint" style="text-align:center">Ao tocar em Enviar, escolha o grupo <b>'+esc(EMP[eq.e].grupo)+'</b> no WhatsApp.</p><p style="text-align:center"><a href="#'+eq.e+'" style="color:var(--mu)">Trocar de máquina</a></p>';
+  $('app').innerHTML=h;$('foot').hidden=false;resumo();
+  $('fNome').addEventListener('input',e=>{F.nome=e.target.value;ls.set('ck_nome',F.nome.trim())});
+  $('fLeit')?.addEventListener('input',e=>F.leit=e.target.value);
+  $('fDef').addEventListener('input',e=>F.def=e.target.value);
+  document.querySelectorAll('[data-sit]').forEach(b=>b.addEventListener('click',()=>{F.sit=b.dataset.sit;document.querySelectorAll('[data-sit]').forEach(x=>x.setAttribute('aria-pressed',x===b))}));
+  document.querySelectorAll('.opt button').forEach(b=>b.addEventListener('click',()=>marcar(+b.dataset.i,b.dataset.v)));
+  $('tudoOk').addEventListener('click',()=>itens.forEach((_,i)=>{if(!F.r[i])marcar(i,'ok')}));
+  itens.forEach((_,i)=>$('ob'+i).addEventListener('input',e=>F.obs[i]=e.target.value));
+  document.querySelectorAll('input[data-ft]').forEach(inp=>inp.addEventListener('change',async()=>{const k=inp.dataset.ft;for(const f of inp.files){const b=await reduzir(f);(F.fotos[k]||(F.fotos[k]=[])).push(b)}inp.value='';mostraFotos(k)}))}
+
+function marcar(i,v){F.r[i]=v;document.querySelectorAll('.opt button[data-i="'+i+'"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+  $('det'+i).hidden=v==='ok';
+  if(v==='vm'&&F.itens[i].b&&F.sit!=='par'){if(confirm('"'+F.itens[i].t+'" é item de segurança. Marcar a máquina como PARADA?')){F.sit='par';document.querySelectorAll('[data-sit]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.sit==='par'))}}
+  resumo()}
+function mostraFotos(k){const el=$('fp_'+k);if(!el)return;el.innerHTML='';(F.fotos[k]||[]).forEach(b=>{const im=new Image();im.alt='';im.src=URL.createObjectURL(b);el.appendChild(im)})}
+function resumo(){const n=F.itens.length,feitos=Object.keys(F.r).length,prob=Object.values(F.r).filter(v=>v!=='ok').length;
+  $('res').innerHTML='<b>'+feitos+' de '+n+'</b> itens'+(prob?' · <b style="color:#ffd77a">'+prob+' com problema</b>':'')}
+
+async function reduzir(file){if(!/^image\//.test(file.type))return file;
+  try{const bmp=await createImageBitmap(file);const k=Math.min(1,1280/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+    return await new Promise(r=>c.toBlob(b=>r(b?new File([b],'foto.jpg',{type:'image/jpeg'}):file),'image/jpeg',.8))}catch(e){return file}}
+
+function validar(){const er=[];const eq=F.eq;
+  if(!F.nome.trim())er.push('Informe seu nome.');
+  if(eq.c){const v=num(F.leit);if(isNaN(v)||v<0)er.push('Informe '+(eq.c==='h'?'o horímetro':'o odômetro')+'.')}
+  const falta=F.itens.map((_,i)=>i).filter(i=>!F.r[i]);if(falta.length)er.push('Faltam '+falta.length+' item(ns) do checklist.');
+  F.itens.forEach((it,i)=>{const v=F.r[i];const temF=(F.fotos[i]||[]).length,temO=(F.obs[i]||'').trim();
+    if(v==='vm'&&!temF)er.push('"'+it.t+'": Problema pede foto.');
+    if(v==='am'&&!temF&&!temO)er.push('"'+it.t+'": Atenção pede foto ou comentário.')});
+  return {er,falta}}
+
+function texto(){const eq=F.eq,d=new Date();const dt=pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()+' '+pad(d.getHours())+':'+pad(d.getMinutes());
+  const v=num(F.leit);const nok=F.itens.map((it,i)=>[it,i]).filter(([_,i])=>F.r[i]!=='ok');
+  let t='🔧 *CHECKLIST '+(eq.e==='emt'?'EMT':'AMAZÔNIA')+'* · *'+(eq.p||'s/ código')+'*\n'+eq.n+(eq.pl?' · '+eq.pl:'')+'\n';
+  t+='📅 '+dt+'\n👷 '+F.nome.trim()+'\n';
+  t+=(F.sit==='par'?'🔴 *MÁQUINA PARADA*':'🟢 Operando')+'\n';
+  if(eq.c)t+='⏱️ '+(eq.c==='h'?'Horímetro':'Odômetro')+': *'+fL(v)+' '+(eq.c==='h'?'h':'km')+'*\n';
+  t+='\n';
+  if(!nok.length)t+='✅ Todos os '+F.itens.length+' itens OK\n';
+  else{for(const [it,i] of nok)t+=(F.r[i]==='vm'?'🔴 *Problema*: ':'🟡 Atenção: ')+it.t+((F.obs[i]||'').trim()?' · '+F.obs[i].trim():'')+'\n';
+    t+='✅ '+(F.itens.length-nok.length)+' itens OK\n'}
+  if(F.def.trim())t+='\n📝 '+F.def.trim()+'\n';
+  const cod=['CK1',eq.e,eq.i,d.toISOString().slice(0,16),eq.c?(isNaN(v)?'':String(v)):'',eq.c||'',F.sit,nok.map(([_,i])=>i+(F.r[i]==='vm'?'V':'A')).join('.')].join('|');
+  t+='\n```'+cod+'```';
+  return t}
+
+function arquivos(){const fs=[];let n=0;for(const k of Object.keys(F.fotos))for(const b of F.fotos[k]){n++;fs.push(new File([b],(F.eq.p||'maq')+'_'+(k==='painel'?'painel':k==='def'?'defeito':'item'+(+k+1))+'_'+n+'.jpg',{type:'image/jpeg'}))}return fs}
+
+$('env').addEventListener('click',async()=>{const {er}=validar();
+  if(er.length){const d=$('dlg');d.innerHTML='<h2 style="font-size:20px;margin-bottom:10px">Falta completar</h2>'+er.slice(0,8).map(e=>'<p class="err" style="margin:6px 0">'+esc(e)+'</p>').join('')+'<div class="bt"><button type="button" id="dOk">Voltar ao formulário</button></div>';d.showModal();$('dOk').onclick=()=>d.close();return}
+  const t=texto(),fs=arquivos();
+  try{await navigator.clipboard.writeText(t)}catch(e){}
+  if(fs.length&&navigator.canShare&&navigator.canShare({files:fs})){
+    try{await navigator.share({files:fs,text:t});enviado(t,fs.length);return}catch(e){if(e&&e.name==='AbortError')return}}
+  if(navigator.share&&!fs.length){try{await navigator.share({text:t});enviado(t,0);return}catch(e){if(e&&e.name==='AbortError')return}}
+  location.href='https://wa.me/?text='+encodeURIComponent(t);setTimeout(()=>enviado(t,fs.length,true),1200)});
+
+function enviado(t,nf,semFotos){const d=$('dlg');
+  d.innerHTML='<h2 style="font-size:20px;margin-bottom:8px">Confira no WhatsApp</h2><p class="hint" style="margin:0 0 10px">Escolha o grupo <b>'+esc(EMP[F.eq.e].grupo)+'</b> e envie.'+(nf&&semFotos?' Este celular não mandou as fotos junto: envie as '+nf+' fotos no grupo logo depois.':'')+' Se o texto não aparecer, toque em colar na conversa: ele já está copiado.</p><pre>'+esc(t)+'</pre><div class="bt"><button type="button" id="dCp">Copiar texto de novo</button><button type="button" id="dNovo">Próxima máquina</button><button type="button" id="dFe">Fechar</button></div>';
+  d.showModal();$('dCp').onclick=async()=>{try{await navigator.clipboard.writeText(t);$('dCp').textContent='Copiado'}catch(e){}};
+  $('dNovo').onclick=()=>{d.close();lista(F.eq.e);scrollTo(0,0)};$('dFe').onclick=()=>d.close()}
+
+route();
+</script>
+</body>
+</html>

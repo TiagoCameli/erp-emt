@@ -35,6 +35,17 @@ const nextConfig: NextConfig = {
    */
   serverExternalPackages: ["pdfmake", "unpdf"],
 
+  /**
+   * Formulário de checklist da frota (22/12/2026). O QR colado na máquina abre
+   * /checklist#<patrimônio>; quem escaneia é apontador ou frentista, sem conta no
+   * ERP, e o envio vai para o grupo de WhatsApp da manutenção. A página é
+   * estática (public/checklist.html), não lê nem grava no banco, e a rota é
+   * pública em ROTAS_PUBLICAS.
+   */
+  async rewrites() {
+    return [{ source: "/checklist", destination: "/checklist.html" }];
+  },
+
   experimental: {
     serverActions: {
       /**
