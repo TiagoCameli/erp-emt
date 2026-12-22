@@ -19,7 +19,8 @@ import { PARAM_DESTINO } from "@/modules/auth/destino";
  * garantido, e redirecionados eles quebram a atualização do worker.
  *
  * `/checklist` é o formulário estático do QR das máquinas (public/checklist.html):
- * quem preenche não tem conta e a página não toca no banco.
+ * quem preenche não tem conta e a página não toca no banco. `/sw-checklist.js` é o
+ * service worker dele, que guarda a página para o QR abrir sem sinal.
  */
 const ROTAS_PUBLICAS = [
   "/login",
@@ -30,6 +31,7 @@ const ROTAS_PUBLICAS = [
   "/sw-campo.js",
   "/campo.webmanifest",
   "/checklist",
+  "/sw-checklist.js",
 ];
 
 /**

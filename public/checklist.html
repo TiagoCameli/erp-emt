@@ -198,6 +198,8 @@ function enviado(t,nf,semFotos){const d=$('dlg');
   $('dNovo').onclick=()=>{d.close();lista(F.eq.e);scrollTo(0,0)};$('dFe').onclick=()=>d.close()}
 
 route();
+// Guarda o formulário no celular para o QR abrir sem sinal depois (public/sw-checklist.js).
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('/sw-checklist.js',{scope:'/checklist'}).catch(()=>{});
 </script>
 </body>
 </html>
