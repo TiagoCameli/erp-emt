@@ -177,11 +177,13 @@ describe("filtrarEntradas", () => {
       excluidoEm: null,
       motivoExclusao: null,
       anexos: 0,
+      lancadoPorId: null,
+      lancadoPorNome: null,
       ...troca,
     };
   }
 
-  const vazio = { busca: "", de: "", ate: "", tanqueIds: [], insumoIds: [], fornecedorIds: [] };
+  const vazio = { busca: "", de: "", ate: "", tanqueIds: [], insumoIds: [], fornecedorIds: [], lancadoPorIds: [] };
 
   it("o período conta o dia de Rio Branco, não o de UTC", () => {
     // 21/09 01:00 UTC = 20/09 20:00 em Rio Branco.
@@ -197,6 +199,16 @@ describe("filtrarEntradas", () => {
     expect(filtrarEntradas(lista, { ...vazio, insumoIds: [DIESEL] }).map((e) => e.id)).toEqual(["a"]);
     expect(filtrarEntradas(lista, { ...vazio, busca: "ipir" }).map((e) => e.id)).toEqual(["b"]);
     expect(filtrarEntradas(lista, { ...vazio, busca: "999" }).map((e) => e.id)).toEqual(["a"]);
+  });
+
+  it("'Lançado por' filtra por quem lançou; importada sem usuário só aparece sem o filtro", () => {
+    const ana = "55555555-5555-4555-8555-555555555555";
+    const lista = [
+      entrada("a", "2026-09-20T12:00:00Z", { lancadoPorId: ana, lancadoPorNome: "Ana" }),
+      entrada("b", "2026-09-20T12:00:00Z"),
+    ];
+    expect(filtrarEntradas(lista, { ...vazio, lancadoPorIds: [ana] }).map((e) => e.id)).toEqual(["a"]);
+    expect(filtrarEntradas(lista, vazio).map((e) => e.id)).toEqual(["a", "b"]);
   });
 
   it("lista do recorte: qualquer um dos marcados; fornecedor sem cadastro não casa", () => {
@@ -245,6 +257,7 @@ describe("lerFiltrosEntradas", () => {
       tanque: `${TANQUE},lixo`,
       combustivel: DIESEL,
       fornecedor: [FORNECEDOR],
+      lancado: `lixo,${FORNECEDOR}`,
       de: "2026-09-30",
       ate: "2026-09-01",
     });
@@ -254,6 +267,7 @@ describe("lerFiltrosEntradas", () => {
       tanqueIds: [TANQUE],
       insumoIds: [DIESEL],
       fornecedorIds: [FORNECEDOR],
+      lancadoPorIds: [FORNECEDOR],
     });
   });
 });

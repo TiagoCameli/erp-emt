@@ -82,7 +82,7 @@ function saida(troca: Partial<SaidaLista> = {}): SaidaLista {
   };
 }
 
-const OPCOES_FILTRO = { tanques: [], equipamentos: [], transportadoras: [], obras: [], combustiveis: [] };
+const OPCOES_FILTRO = { tanques: [], equipamentos: [], transportadoras: [], obras: [], combustiveis: [], usuarios: [] };
 const OPCOES_FORM = { tanques: [], equipamentos: [], transportadoras: [], insumos: [], obras: [] };
 
 function montar(props: Partial<React.ComponentProps<typeof AbastecimentosTabela>> = {}) {

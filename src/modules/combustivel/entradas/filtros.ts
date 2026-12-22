@@ -19,6 +19,8 @@ export interface FiltrosEntradas {
   tanqueIds: readonly string[];
   insumoIds: readonly string[];
   fornecedorIds: readonly string[];
+  /** Quem lançou a entrada (`created_by`). */
+  lancadoPorIds: readonly string[];
 }
 
 export const CHAVES_FILTRO_ENTRADAS = {
@@ -27,6 +29,7 @@ export const CHAVES_FILTRO_ENTRADAS = {
   tanque: "tanque",
   combustivel: "combustivel",
   fornecedor: "fornecedor",
+  lancado: "lancado",
 } as const;
 
 export type FiltrosEntradasUrl = Omit<FiltrosEntradas, "busca">;
@@ -52,6 +55,7 @@ export function lerFiltrosEntradas(params: Parametros, periodoPadrao?: Periodo):
     tanqueIds: lerUuidsDaUrl(params.tanque),
     insumoIds: lerUuidsDaUrl(params.combustivel),
     fornecedorIds: lerUuidsDaUrl(params.fornecedor),
+    lancadoPorIds: lerUuidsDaUrl(params.lancado),
   };
 }
 
@@ -69,6 +73,7 @@ export function facetarEntradas(entradas: readonly EntradaLinha[], filtros: Filt
       tanque: { selecionados: filtros.tanqueIds, chave: (e) => e.tanqueId },
       combustivel: { selecionados: filtros.insumoIds, chave: (e) => e.insumoId },
       fornecedor: { selecionados: filtros.fornecedorIds, chave: (e) => e.fornecedorId },
+      lancado: { selecionados: filtros.lancadoPorIds, chave: (e) => e.lancadoPorId },
     },
     [
       (entrada) => {

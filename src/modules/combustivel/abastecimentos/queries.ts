@@ -261,7 +261,7 @@ export async function facetasAbastecimentos(
         supabase
           .from("combustivel_saidas")
           .select(
-            "id, tanque_id, equipamento_id, transportadora_id, insumo_id, placa, motorista, origem, canal, filtro_obra:abastecimento_alocacoes(centro_custo_id)",
+            "id, tanque_id, equipamento_id, transportadora_id, insumo_id, placa, motorista, created_by, origem, canal, filtro_obra:abastecimento_alocacoes(centro_custo_id)",
           )
           .filter("excluido_em", lixeira, null),
         recorte,

@@ -239,6 +239,11 @@ export function EntradasTabela({
     [entradas],
   );
 
+  const opcoesLancadoPor = React.useMemo(
+    () => distintos(entradas.map((e) => [e.lancadoPorId, e.lancadoPorNome] as [string | null, string | null])),
+    [entradas],
+  );
+
   const totalLitros = somarValoresOperacionais(filtradas.map((e) => e.litros));
   const totalValor = somarValoresOperacionais(filtradas.map((e) => e.valorTotal));
 
@@ -356,6 +361,14 @@ export function EntradasTabela({
             filtrosUrl.insumoIds,
             opcoes("combustivel", opcoesCombustivel),
             "Todos os combustíveis",
+          ),
+          filtroMulti(
+            "lancado",
+            "Lançado por",
+            CHAVE.lancado,
+            filtrosUrl.lancadoPorIds,
+            opcoes("lancado", opcoesLancadoPor),
+            "Todos",
           ),
           {
             ...filtroMulti(
