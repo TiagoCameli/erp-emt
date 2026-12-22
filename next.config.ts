@@ -40,10 +40,14 @@ const nextConfig: NextConfig = {
    * /checklist#<patrimônio>; quem escaneia é apontador ou frentista, sem conta no
    * ERP, e o envio vai para o grupo de WhatsApp da manutenção. A página é
    * estática (public/checklist.html), não lê nem grava no banco, e a rota é
-   * pública em ROTAS_PUBLICAS.
+   * pública em ROTAS_PUBLICAS. /abastecimento é o formulário do QR de abastecimento,
+   * com as mesmas regras.
    */
   async rewrites() {
-    return [{ source: "/checklist", destination: "/checklist.html" }];
+    return [
+      { source: "/checklist", destination: "/checklist.html" },
+      { source: "/abastecimento", destination: "/abastecimento.html" },
+    ];
   },
 
   experimental: {

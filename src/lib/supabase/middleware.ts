@@ -20,7 +20,8 @@ import { PARAM_DESTINO } from "@/modules/auth/destino";
  *
  * `/checklist` é o formulário estático do QR das máquinas (public/checklist.html):
  * quem preenche não tem conta e a página não toca no banco. `/sw-checklist.js` é o
- * service worker dele, que guarda a página para o QR abrir sem sinal.
+ * service worker dele, que guarda a página para o QR abrir sem sinal. `/abastecimento`
+ * é o formulário do QR de abastecimento, com as mesmas regras.
  */
 const ROTAS_PUBLICAS = [
   "/login",
@@ -31,6 +32,7 @@ const ROTAS_PUBLICAS = [
   "/sw-campo.js",
   "/campo.webmanifest",
   "/checklist",
+  "/abastecimento",
   "/sw-checklist.js",
 ];
 

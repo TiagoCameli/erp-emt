@@ -1,6 +1,6 @@
 /*
- * Service worker do formulário de checklist da frota (escopo /checklist).
- * Registrado pela própria public/checklist.html.
+ * Service worker dos formulários da frota (checklist e abastecimento), registrado por
+ * public/checklist.html (escopo /checklist) e public/abastecimento.html (escopo /abastecimento).
  *
  * Faz uma coisa só: o QR da máquina abrir o formulário sem sinal, desde que o
  * celular já tenha aberto /checklist uma vez com internet.
@@ -10,14 +10,17 @@
  *
  * Mudou este arquivo? Suba a VERSAO: é ela que apaga o cache velho.
  */
-const VERSAO = "v1";
+const VERSAO = "v2";
 const CACHE = `erp-checklist-${VERSAO}`;
-const PAGINA = "/checklist";
+const PAGINAS = ["/checklist", "/abastecimento"];
 
 self.addEventListener("install", (evento) => {
   self.skipWaiting();
   evento.waitUntil(
-    caches.open(CACHE).then((c) => c.add(PAGINA)).catch(() => {}),
+    caches
+      .open(CACHE)
+      .then((c) => Promise.all(PAGINAS.map((p) => c.add(p).catch(() => {}))))
+      .catch(() => {}),
   );
 });
 
@@ -41,18 +44,19 @@ self.addEventListener("fetch", (evento) => {
   if (req.method !== "GET" || req.mode !== "navigate") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname !== "/checklist" && url.pathname !== "/checklist.html") return;
+  const pagina = url.pathname.replace(/\.html$/, "");
+  if (!PAGINAS.includes(pagina)) return;
   evento.respondWith(
     fetch(req)
       .then((resp) => {
         if (resp.ok) {
           const copia = resp.clone();
-          caches.open(CACHE).then((c) => c.put(PAGINA, copia));
+          caches.open(CACHE).then((c) => c.put(pagina, copia));
         }
         return resp;
       })
       .catch(() =>
-        caches.match(PAGINA).then(
+        caches.match(pagina).then(
           (guardada) =>
             guardada ||
             new Response(
