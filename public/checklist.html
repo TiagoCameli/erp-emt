@@ -166,14 +166,18 @@ $('env').addEventListener('click',async()=>{const {er}=validar();
   if(er.length){const d=$('dlg');d.innerHTML='<h2 style="font-size:20px;margin-bottom:10px">Falta completar</h2>'+er.slice(0,8).map(e=>'<p class="err" style="margin:6px 0">'+esc(e)+'</p>').join('')+'<div class="bt"><button type="button" id="dOk">Voltar ao formulário</button></div>';d.showModal();$('dOk').onclick=()=>d.close();return}
   const t=texto(),fs=arquivos();
   try{await navigator.clipboard.writeText(t)}catch(e){}
-  if(fs.length&&navigator.canShare&&navigator.canShare({files:fs})){
-    try{await navigator.share({files:fs,text:t});enviado(t,fs.length);return}catch(e){if(e&&e.name==='AbortError')return}}
-  if(navigator.share&&!fs.length){try{await navigator.share({text:t});enviado(t,0);return}catch(e){if(e&&e.name==='AbortError')return}}
-  location.href='https://wa.me/?text='+encodeURIComponent(t);setTimeout(()=>enviado(t,fs.length,true),1200)});
+  // O WhatsApp não aceita link que mande direto para um grupo: o mais perto é abrir o
+  // WhatsApp com o texto pronto (iPhone e Android), e a pessoa só toca no grupo.
+  // As fotos não passam por esse link: vão num segundo toque, pela tela de compartilhar.
+  enviado(t,fs);location.href='https://wa.me/?text='+encodeURIComponent(t)});
 
-function enviado(t,nf,semFotos){const d=$('dlg');
-  d.innerHTML='<h2 style="font-size:20px;margin-bottom:8px">Confira no WhatsApp</h2><p class="hint" style="margin:0 0 10px">Escolha o grupo <b>'+esc(EMP[F.eq.e].grupo)+'</b> e envie.'+(nf&&semFotos?' Este celular não mandou as fotos junto: envie as '+nf+' fotos no grupo logo depois.':'')+' Se o texto não aparecer, toque em colar na conversa: ele já está copiado.</p><pre>'+esc(t)+'</pre><div class="bt"><button type="button" id="dCp">Copiar texto de novo</button><button type="button" id="dNovo">Próxima máquina</button><button type="button" id="dFe">Fechar</button></div>';
-  d.showModal();$('dCp').onclick=async()=>{try{await navigator.clipboard.writeText(t);$('dCp').textContent='Copiado'}catch(e){}};
+function enviado(t,fs){const d=$('dlg'),nf=fs.length,g=esc(EMP[F.eq.e].grupo);
+  d.innerHTML='<h2 style="font-size:20px;margin-bottom:8px">'+(nf?'Agora as fotos':'Confira no WhatsApp')+'</h2><p class="hint" style="margin:0 0 10px">No WhatsApp, toque no grupo <b>'+g+'</b> e envie o texto.'+(nf?' Depois volte aqui e toque em <b>Enviar as '+nf+' fotos</b>, escolha WhatsApp e o mesmo grupo.':'')+' Se o texto não aparecer, cole na conversa: ele já está copiado.</p>'+
+   '<div class="bt">'+(nf?'<button type="button" id="dFt">Enviar as '+nf+' fotos</button>':'')+'<button type="button" id="dWa">Abrir o WhatsApp de novo</button><button type="button" id="dCp">Copiar texto de novo</button><button type="button" id="dNovo">Próxima máquina</button><button type="button" id="dFe">Fechar</button></div>';
+  d.showModal();
+  if(nf)$('dFt').onclick=async()=>{if(navigator.canShare&&navigator.canShare({files:fs})){try{await navigator.share({files:fs,text:(F.eq.p||F.eq.n)+' fotos do checklist'});$('dFt').textContent='Fotos enviadas'}catch(e){}}else{$('dFt').textContent='Este celular não compartilha fotos pelo navegador: mande pela câmera do WhatsApp'}};
+  $('dWa').onclick=()=>{location.href='https://wa.me/?text='+encodeURIComponent(t)};
+  $('dCp').onclick=async()=>{try{await navigator.clipboard.writeText(t);$('dCp').textContent='Copiado'}catch(e){}};
   $('dNovo').onclick=()=>{d.close();lista(F.eq.e);scrollTo(0,0)};$('dFe').onclick=()=>d.close()}
 
 route();
