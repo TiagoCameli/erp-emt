@@ -50,6 +50,7 @@ import type { AnexoDoDocumento } from "@/modules/_shared/anexos/queries";
 import { CAMINHO_DO_PAGAMENTO } from "@/modules/_shared/forma-pagamento";
 import { ROTULO_ORIGEM_DATA } from "@/modules/financeiro/_shared/janela-pagamento";
 import { rotuloOrigemLancamento } from "@/modules/financeiro/lancamentos/schemas";
+import { DadosPagamentoEditor } from "./dados-pagamento-editor";
 import { DefinirParcelasDialog } from "./definir-parcelas-dialog";
 import { DefinirRateioDialog } from "./definir-rateio-dialog";
 import { LancamentoFormDrawer } from "./lancamento-form-drawer";
@@ -843,6 +844,22 @@ export function LancamentoDetalheView({
               ) : null}
             </div>
           </Secao>
+
+          {/* Só no a pagar: é para onde o dinheiro da EMT vai, e é o que quem
+              aprova vê como "Pagar em" no link do WhatsApp. */}
+          {lancamento.tipo === "a_pagar" ? (
+            <Secao titulo="Dados para pagamento">
+              <DadosPagamentoEditor
+                // Remonta quando o valor salvo muda (router.refresh), para o
+                // campo não ficar com o texto antigo.
+                key={lancamento.dadosPagamento ?? ""}
+                lancamentoId={lancamento.id}
+                valorAtual={lancamento.dadosPagamento}
+                podeEditar={podeEditar}
+                temParcelaAprovada={temParcelaAprovada}
+              />
+            </Secao>
+          ) : null}
 
           <Secao
             titulo="Parcelas"

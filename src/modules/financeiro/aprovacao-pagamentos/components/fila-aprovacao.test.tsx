@@ -79,6 +79,7 @@ function parcela(sobrescreve: Partial<ParcelaPendente> = {}): ParcelaPendente {
     rateios: [],
     anexos: 0,
     semNota: false,
+    destino: null,
     ...sobrescreve,
   };
 }

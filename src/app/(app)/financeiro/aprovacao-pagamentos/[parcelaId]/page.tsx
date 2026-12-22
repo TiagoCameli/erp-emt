@@ -8,7 +8,10 @@ import {
 } from "@/modules/_shared/forma-pagamento";
 import { buscarOrdem } from "@/modules/compras/ordens/queries";
 import { PagamentoDetalheView } from "@/modules/financeiro/aprovacao-pagamentos/components/pagamento-detalhe";
-import { lancamentoDaParcela } from "@/modules/financeiro/aprovacao-pagamentos/queries";
+import {
+  destinoDoLancamento,
+  lancamentoDaParcela,
+} from "@/modules/financeiro/aprovacao-pagamentos/queries";
 import {
   buscarLancamento,
   trilhaLancamento,
@@ -81,13 +84,14 @@ export default async function PaginaPagamentoAprovacao({
     "editar",
   );
 
-  const [anexos, trilha, ordem, contas] = await Promise.all([
+  const [anexos, trilha, ordem, contas, destino] = await Promise.all([
     listarAnexosDoDocumento("lancamento", lancamento.id),
     trilhaLancamento(lancamento.id),
     lancamento.origem === "oc" && lancamento.origemId
       ? buscarOrdem(lancamento.origemId)
       : Promise.resolve(null),
     listarContasBancarias(),
+    destinoDoLancamento(lancamento.id),
   ]);
 
   return (
@@ -102,6 +106,7 @@ export default async function PaginaPagamentoAprovacao({
       podeRevisar={podeRevisar}
       podeEditarLancamento={podeEditarLancamento}
       pagamentoDireto={pagamentoDireto}
+      destino={destino}
       // Mesma regra da coluna "Sem nota" da fila: só a OC de origem tem nota, e
       // a ausência dela avisa sem bloquear.
       semNota={lancamento.origem === "oc" && !lancamento.notaRegistrada}

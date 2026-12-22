@@ -11,6 +11,7 @@ import { formatarBRL, formatarData } from "@/lib/formatadores";
 import { rotuloParcela } from "@/modules/financeiro/_shared/formato";
 import { urlTelaInteira } from "@/modules/financeiro/aprovacao-pagamentos/link-aprovacao";
 import type { ParcelaPendente } from "@/modules/financeiro/aprovacao-pagamentos/queries";
+import { DestinoPagamentoTexto } from "./destino-pagamento";
 
 /** Cards por vez. A fila inteira passa de 800 parcelas; o link, de uma dezena. */
 const POR_VEZ = 20;
@@ -194,6 +195,15 @@ export function FilaCelular({
                           rotulo="Sem nota"
                         />
                       ) : null}
+                    </p>
+                    <p className="text-legenda font-medium text-foreground">
+                      <span className="font-normal text-muted-foreground">
+                        Pagar em:{" "}
+                      </span>
+                      <DestinoPagamentoTexto
+                        destino={parcela.destino}
+                        formaPagamentoNome={parcela.formaPagamentoNome}
+                      />
                     </p>
                     {/* Inteira, e não num balão: no celular não há mouse para
                         o tooltip, e a observação é onde vêm o PIX e a data

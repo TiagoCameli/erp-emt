@@ -548,6 +548,11 @@ export interface LancamentoDetalhe {
    */
   numeroDocumento: string | null;
   /** Texto livre do lançamento. Só aparece no detalhe, nunca na lista. */
+  /**
+   * Para onde vai o pagamento, escrito no lançamento (Pix, conta, linha
+   * digitável). Manda sobre o cadastro do fornecedor na aprovação.
+   */
+  dadosPagamento: string | null;
   observacoes: string | null;
   /**
    * Marca de dívida: empréstimo, financiamento ou consórcio. É uma dimensão à
@@ -1938,7 +1943,7 @@ export async function buscarLancamento(
       `id, numero, numero_documento, tipo, origem, origem_id, fornecedor_id,
        colaborador_id,
        cliente_id, categoria_id, forma_pagamento_id, condicao_pagamento_id,
-       descricao, observacoes, e_divida, valor, status, mes_competencia, data_compra,
+       descricao, observacoes, dados_pagamento, e_divida, valor, status, mes_competencia, data_compra,
        created_at, data_vencimento,
        valor_bruto, retencao_iss, retencao_pis, retencao_cofins,
        retencao_csll, retencao_ir, retencao_inss, retencao_outras,
@@ -2091,6 +2096,7 @@ export async function buscarLancamento(
     dataVencimento: data.data_vencimento,
     numeroDocumento: data.numero_documento,
     observacoes: data.observacoes,
+    dadosPagamento: data.dados_pagamento,
     eDivida: data.e_divida,
     parcelas,
     rateios,

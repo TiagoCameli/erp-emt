@@ -9,6 +9,7 @@ import { dataHojeISO } from "@/lib/formatadores";
 import { idSchema } from "@/lib/id";
 import { exigirPermissao } from "@/lib/permissoes";
 import { createClient } from "@/lib/supabase/server";
+import { MAX_DADOS_PAGAMENTO } from "@/modules/_shared/destino-pagamento";
 import {
   lerFiltrosLancamentos,
   parametrosDaQueryString,
@@ -705,6 +706,54 @@ export async function definirContaLancamento(
       "financeiro.lancamentos.definirContaLancamento",
       error,
       error.message || "Não foi possível definir a conta bancária",
+    );
+  }
+
+  revalidatePath(ROTA);
+  revalidatePath("/financeiro/aprovacao-pagamentos");
+  return { ok: true };
+}
+
+/**
+ * Grava para onde vai o pagamento deste lançamento (Pix, conta, linha
+ * digitável): é o que a aprovação mostra, acima do cadastro do fornecedor.
+ *
+ * RPC própria, igual à conta bancária, porque vale para lançamento de qualquer
+ * origem (o de OC não passa pelo formulário). Vazio apaga. O banco recusa
+ * trocar com parcela aprovada aguardando pagamento: quem aprovou viu outro
+ * destino.
+ */
+export async function definirDadosPagamento(
+  lancamentoId: string,
+  texto: string,
+): Promise<ResultadoExclusao> {
+  try {
+    await exigirPermissao(RECURSO, "editar");
+  } catch {
+    return { erro: "Sem permissão para editar lançamentos" };
+  }
+
+  const idValido = idSchema.safeParse(lancamentoId);
+  if (!idValido.success) return { erro: "Lançamento inválido" };
+
+  const limpo = typeof texto === "string" ? texto.trim() : "";
+  if (limpo.length > MAX_DADOS_PAGAMENTO) {
+    return { erro: `Use no máximo ${MAX_DADOS_PAGAMENTO} caracteres` };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("fn_definir_dados_pagamento_lancamento", {
+    p_lanc_id: idValido.data,
+    p_texto: limpo,
+  });
+
+  if (error) {
+    return erroAcao(
+      "financeiro.lancamentos.definirDadosPagamento",
+      error,
+      error.message.startsWith("Ha parcela aprovada")
+        ? "Há parcela aprovada aguardando pagamento. Envie para revisão antes de trocar para onde vai o dinheiro"
+        : "Não foi possível salvar os dados para pagamento",
     );
   }
 

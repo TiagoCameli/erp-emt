@@ -13,6 +13,7 @@ import {
   FormDrawer,
   InputPreco,
   LinhaCampos,
+  SecaoFormulario,
   SelectAtivo,
   submeterComAviso,
 } from "@/components/canonicos";
@@ -24,11 +25,16 @@ import type { FornecedorLista } from "@/modules/cadastros/fornecedores/queries";
 import {
   fornecedorSchema,
   ROTULO_TIPO,
+  ROTULO_TIPO_CONTA,
+  TIPOS_CONTA,
   TIPOS_FORNECEDOR,
   type FornecedorInput,
 } from "@/modules/cadastros/fornecedores/schemas";
 
 const ID_FORM = "form-fornecedor";
+
+/** O Combobox não aceita valor vazio como opção; no form o vazio é "". */
+const SEM_TIPO_CONTA = "sem-tipo-conta";
 
 function valoresPadrao(fornecedor: FornecedorLista | null): FornecedorInput {
   return {
@@ -49,6 +55,11 @@ function valoresPadrao(fornecedor: FornecedorLista | null): FornecedorInput {
       fornecedor?.taxaLitroPadrao != null
         ? String(fornecedor.taxaLitroPadrao).replace(".", ",")
         : "",
+    chavePix: fornecedor?.chavePix ?? "",
+    banco: fornecedor?.banco ?? "",
+    agencia: fornecedor?.agencia ?? "",
+    conta: fornecedor?.conta ?? "",
+    tipoConta: fornecedor?.tipoConta ?? "",
     ativo: fornecedor?.ativo ?? true,
   };
 }
@@ -94,6 +105,7 @@ export function FornecedoresFormDrawer({
   }
 
   const tipoValor = form.watch("tipo");
+  const tipoContaValor = form.watch("tipoConta");
 
   return (
     <FormDrawer
@@ -280,6 +292,99 @@ export function FornecedoresFormDrawer({
             {...form.register("endereco")}
           />
         </CampoFormulario>
+
+        <SecaoFormulario titulo="Dados bancários">
+          <CampoFormulario
+            id="fornecedor-chave-pix"
+            rotulo="Chave Pix"
+            ajuda="Aparece para quem aprova o pagamento, junto com a conta."
+            erro={form.formState.errors.chavePix?.message}
+          >
+            <Input
+              id="fornecedor-chave-pix"
+              autoComplete="off"
+              placeholder="CNPJ, CPF, email, telefone ou chave aleatória"
+              disabled={salvando}
+              {...form.register("chavePix")}
+            />
+          </CampoFormulario>
+
+          <LinhaCampos>
+            <CampoFormulario
+              id="fornecedor-banco"
+              rotulo="Banco"
+              erro={form.formState.errors.banco?.message}
+            >
+              <Input
+                id="fornecedor-banco"
+                autoComplete="off"
+                placeholder="Ex: Banco do Brasil"
+                disabled={salvando}
+                {...form.register("banco")}
+              />
+            </CampoFormulario>
+
+            <CampoFormulario
+              id="fornecedor-agencia"
+              rotulo="Agência"
+              erro={form.formState.errors.agencia?.message}
+            >
+              <Input
+                id="fornecedor-agencia"
+                autoComplete="off"
+                placeholder="0000"
+                disabled={salvando}
+                {...form.register("agencia")}
+              />
+            </CampoFormulario>
+          </LinhaCampos>
+
+          <LinhaCampos>
+            <CampoFormulario
+              id="fornecedor-conta"
+              rotulo="Conta"
+              erro={form.formState.errors.conta?.message}
+            >
+              <Input
+                id="fornecedor-conta"
+                autoComplete="off"
+                placeholder="00000-0"
+                disabled={salvando}
+                {...form.register("conta")}
+              />
+            </CampoFormulario>
+
+            <CampoFormulario
+              id="fornecedor-tipo-conta"
+              rotulo="Tipo de conta"
+              erro={form.formState.errors.tipoConta?.message}
+            >
+              <Combobox
+                valor={tipoContaValor === "" ? SEM_TIPO_CONTA : tipoContaValor}
+                onValorChange={(valor) =>
+                  form.setValue(
+                    "tipoConta",
+                    valor === SEM_TIPO_CONTA
+                      ? ""
+                      : (valor as FornecedorInput["tipoConta"]),
+                    { shouldDirty: true, shouldValidate: true },
+                  )
+                }
+                opcoes={[
+                  { valor: SEM_TIPO_CONTA, rotulo: "Não informado" },
+                  ...TIPOS_CONTA.map((tipo) => ({
+                    valor: tipo,
+                    rotulo: ROTULO_TIPO_CONTA[tipo],
+                  })),
+                ]}
+                placeholder="Não informado"
+                disabled={salvando}
+                className="w-full"
+                id="fornecedor-tipo-conta"
+              />
+            </CampoFormulario>
+          </LinhaCampos>
+        </SecaoFormulario>
 
         <CampoFormulario
           id="fornecedor-observacoes"

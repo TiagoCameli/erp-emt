@@ -59,7 +59,9 @@ import type {
 } from "@/modules/financeiro/lancamentos/queries";
 import { rotuloOrigemLancamento } from "@/modules/financeiro/lancamentos/schemas";
 import type { ContaBancariaOpcao } from "@/modules/financeiro/pagamentos/queries";
+import type { DestinoPagamento } from "@/modules/_shared/destino-pagamento";
 import { AprovarDialog } from "./aprovar-dialog";
+import { DestinoPagamentoTexto } from "./destino-pagamento";
 
 const ROTA_FILA = "/financeiro/aprovacao-pagamentos";
 
@@ -120,6 +122,8 @@ export interface PagamentoDetalheViewProps {
   podeEditarLancamento: boolean;
   /** Nota fiscal da OC de origem ainda não registrada: avisa, não bloqueia. */
   semNota: boolean;
+  /** Chave Pix e/ou conta de quem recebe. Null quando ninguém informou. */
+  destino: DestinoPagamento | null;
   /**
    * Parcela de dinheiro ou cartão, aberta pela aba deles. Não passa pela
    * aprovação: a tela volta para aquela aba e não oferece aprovar, revisar nem
@@ -205,6 +209,7 @@ export function PagamentoDetalheView({
   podeRevisar,
   podeEditarLancamento,
   semNota,
+  destino,
   pagamentoDireto = false,
 }: PagamentoDetalheViewProps) {
   const router = useRouter();
@@ -381,6 +386,7 @@ export function PagamentoDetalheView({
           })),
           anexos: anexos.length,
           semNota,
+          destino,
         },
       ],
       window.location.origin,
@@ -482,6 +488,26 @@ export function PagamentoDetalheView({
               </Linha>
               <Linha rotulo="Valor do lançamento">
                 <MoneyText valor={lancamento.valor} />
+              </Linha>
+              {/* Visível no celular de propósito: é o que quem aprova pelo
+                  link precisa conferir junto com o valor. */}
+              <Linha rotulo="Pagar em">
+                <DestinoPagamentoTexto
+                  destino={destino}
+                  formaPagamentoNome={lancamento.formaPagamentoNome}
+                />
+                {/* Atalho para quem pode corrigir: o campo mora no lançamento,
+                    não aqui, que é tela de conferência. */}
+                {podeEditarLancamento && !pagamentoDireto ? (
+                  <Link
+                    href={`/financeiro/lancamentos/${lancamento.id}`}
+                    className="mt-0.5 block text-legenda font-normal text-primary hover:underline"
+                  >
+                    {destino?.origem === "lancamento"
+                      ? "Editar dados para pagamento"
+                      : "Informar no lançamento"}
+                  </Link>
+                ) : null}
               </Linha>
               <Linha rotulo="Origem" className={recolhido}>
                 {lancamento.origem === "oc" && lancamento.origemId ? (

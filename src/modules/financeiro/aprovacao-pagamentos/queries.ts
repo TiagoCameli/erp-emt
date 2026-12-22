@@ -12,6 +12,11 @@ import {
   tipoFormaPagamento,
   type TipoFormaPagamento,
 } from "@/modules/_shared/forma-pagamento";
+import {
+  destinoDoPagamento,
+  type DadosBancarios,
+  type DestinoPagamento,
+} from "@/modules/_shared/destino-pagamento";
 import type { StatusParcela } from "@/modules/financeiro/_shared/formato";
 
 /** Um centro de custo do rateio, para a composição no tooltip. */
@@ -72,6 +77,13 @@ export interface ParcelaPendente {
    * ver que está liberando dinheiro de uma compra sem nota.
    */
   semNota: boolean;
+  /**
+   * Para onde vai o dinheiro: chave Pix e/ou conta de quem recebe, do cadastro
+   * do fornecedor (ou do colaborador, no RH), com a chave Pix escrita na
+   * observação como reserva. Null quando ninguém informou: a tela e a mensagem
+   * avisam em vez de esconder.
+   */
+  destino: DestinoPagamento | null;
 }
 
 /** O que está fora da fila por lançamento incompleto, para o estado vazio. */
@@ -134,6 +146,35 @@ const EMBED_FORMA = `valor,
        lancamentos!inner(tipo, status, formas_pagamento(tipo))` as const;
 
 /**
+ * Colunas bancárias de quem recebe, iguais em fornecedores e colaboradores
+ * (chave_pix, banco, agencia, conta, tipo_conta). Escritas por extenso em cada
+ * select porque o tipo do PostgREST só lê string literal.
+ */
+interface LinhaBancaria {
+  chave_pix: string | null;
+  banco: string | null;
+  agencia: string | null;
+  conta: string | null;
+  tipo_conta: string | null;
+}
+
+/** Dados bancários de quem recebe: o fornecedor, ou o colaborador no RH. */
+export function dadosBancariosDeQuemRecebe(
+  fornecedor: LinhaBancaria | null,
+  colaborador: LinhaBancaria | null,
+): DadosBancarios | null {
+  const linha = fornecedor ?? colaborador;
+  if (!linha) return null;
+  return {
+    chavePix: linha.chave_pix,
+    banco: linha.banco,
+    agencia: linha.agencia,
+    conta: linha.conta,
+    tipoConta: linha.tipo_conta,
+  };
+}
+
+/**
  * Nome de exibição de quem recebe: o fornecedor (fantasia quando existe, senão
  * razão social) ou, no lançamento do RH (folha, 13º, férias, rescisão), o
  * colaborador.
@@ -176,11 +217,11 @@ export async function listarParcelasPendentes(): Promise<ParcelaPendente[]> {
        lancamento_formas(formas_pagamento(nome, tipo)),
        lancamentos!inner(
          numero, descricao, tipo, status, origem, origem_id,
-         mes_competencia, data_compra, observacoes,
+         mes_competencia, data_compra, observacoes, dados_pagamento,
          categorias_financeiras(nome),
          formas_pagamento(nome, tipo),
-         fornecedores(razao_social, nome_fantasia),
-         colaboradores(nome),
+         fornecedores(razao_social, nome_fantasia, chave_pix, banco, agencia, conta, tipo_conta),
+         colaboradores(nome, chave_pix, banco, agencia, conta, tipo_conta),
          lancamento_rateios(valor, centros_custo(nome))
        )`,
         )
@@ -278,8 +319,44 @@ export async function listarParcelasPendentes(): Promise<ParcelaPendente[]> {
       semNota: Boolean(
         lancamento?.origem === "oc" && origemId && semNota.has(origemId),
       ),
+      destino: destinoDoPagamento(
+        dadosBancariosDeQuemRecebe(
+          lancamento?.fornecedores ?? null,
+          lancamento?.colaboradores ?? null,
+        ),
+        lancamento?.observacoes ?? null,
+        lancamento?.dados_pagamento ?? null,
+      ),
     };
   });
+}
+
+/**
+ * Destino do pagamento de um lançamento, para a tela inteira de uma parcela
+ * (que lê o lançamento por `buscarLancamento`, compartilhada com o Financeiro e
+ * sem os dados bancários). Erro de leitura vira null: a tela mostra "não
+ * informado", que leva a pessoa a conferir antes de aprovar.
+ */
+export async function destinoDoLancamento(
+  lancamentoId: string,
+): Promise<DestinoPagamento | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("lancamentos")
+    .select(
+      `observacoes, dados_pagamento,
+       fornecedores(chave_pix, banco, agencia, conta, tipo_conta),
+       colaboradores(chave_pix, banco, agencia, conta, tipo_conta)`,
+    )
+    .eq("id", lancamentoId)
+    .maybeSingle();
+
+  if (error || !data) return null;
+  return destinoDoPagamento(
+    dadosBancariosDeQuemRecebe(data.fornecedores, data.colaboradores),
+    data.observacoes,
+    data.dados_pagamento,
+  );
 }
 
 /**

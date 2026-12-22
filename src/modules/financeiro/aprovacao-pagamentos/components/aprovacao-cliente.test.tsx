@@ -73,6 +73,7 @@ const parcela: ParcelaPendente = {
   rateios: [],
   anexos: 0,
   semNota: false,
+  destino: null,
 };
 
 const direto: PagamentoDireto = {
